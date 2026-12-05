@@ -2,12 +2,12 @@
  "id": "14",
  "title": "UML Diagrams",
  "tagline": "Giới thiệu 4+1 views và các loại UML diagram thông dụng: use case, class, object, state machine, activity, interaction, deployment.",
- "summary": "Không có một model đơn lẻ nào đủ cho hệ thống không tầm thường; ta dùng một tập nhỏ các model gần như độc lập nhưng vẫn liên quan: 4+1 views (Logical, Implementation, Process, Deployment, với Use-Case View ở giữa). Slide giới thiệu 7 nhóm diagram thông dụng: Use-case diagram, Class diagram, Object diagram, State machine, Activity diagram, Interaction diagrams (sequence), Deployment diagram, kèm ví dụ minh họa: Insurance System, Financial trading, Author/Computer, elevator, printer server, print server và Library.",
+ "summary": "Không có model đơn lẻ nào đủ cho hệ thống không tầm thường; ta dùng một tập nhỏ các model gần như độc lập nhưng vẫn liên quan.\n- 4+1 views: Logical, Implementation, Process, Deployment, với Use-Case View ở giữa.\n- Slide giới thiệu 7 nhóm diagram thông dụng:\n  - Use-case diagram, Class diagram, Object diagram, State machine\n  - Activity diagram, Interaction diagrams (sequence), Deployment diagram\n- Ví dụ minh họa: Insurance System, Financial trading, Author/Computer, elevator, printer server, print server và Library.\n- Phần mở rộng bổ sung:\n  - Phân loại structure/behavior\n  - Ký hiệu đầy đủ của sequence diagram (activation, sync/async/return, create, alt/opt/loop) kèm code Java tương ứng\n  - Activity diagram với swimlane và fork/join\n  - State machine với guard/choice/composite state và cách cài bằng enum\n  - Communication diagram; deployment với artifact trong node\n  - Bảng chọn diagram theo mục đích",
  "sections": [
   {
    "heading": "1. 4+1 UML Views",
    "points": [
-    "Không có model nào đơn lẻ là đủ. Mọi hệ thống không tầm thường nên được tiếp cận qua một tập nhỏ các model gần như độc lập.",
+    "Không có model nào đơn lẻ là đủ.\n- Mọi hệ thống không tầm thường nên được tiếp cận qua một tập nhỏ các model gần như độc lập.",
     "Tạo các model có thể xây dựng và nghiên cứu riêng biệt nhưng vẫn liên quan với nhau.",
     "Logical View: người dùng là Analysts/Designers, quan tâm Structure.",
     "Implementation View: người dùng là Programmers, quan tâm Software management.",
@@ -15,73 +15,533 @@
     "Deployment View: người dùng là System engineering, quan tâm System topology, delivery, installation, communication.",
     "Use-Case View: ở GIỮA, người dùng là End-user, quan tâm Functionality (chức năng)."
    ],
-   "mermaid": "flowchart TD\n  UC([Use-Case View: End-user, Functionality])\n  UC --- L[Logical View: Analysts and Designers, Structure]\n  UC --- I[Implementation View: Programmers, Software management]\n  UC --- P[Process View: System integrators, Performance and scalability]\n  UC --- DV[Deployment View: System engineering, Topology and delivery]",
-   "note": "4+1: bốn view bao quanh (Logical, Implementation, Process, Deployment) và +1 là Use-Case View ở giữa."
+   "note": "4+1: bốn view bao quanh (Logical, Implementation, Process, Deployment) và +1 là Use-Case View ở giữa.",
+   "table": {
+    "title": "4+1 views",
+    "head": [
+     "View",
+     "Người dùng chính",
+     "Quan tâm",
+     "Diagram hay dùng (mở rộng)"
+    ],
+    "rows": [
+     [
+      "Use-Case View (+1, ở giữa)",
+      "End-user",
+      "Functionality",
+      "Use case, activity (cho luồng use case)"
+     ],
+     [
+      "Logical View",
+      "Analysts / Designers",
+      "Structure",
+      "Class, object, sequence, state machine"
+     ],
+     [
+      "Implementation View",
+      "Programmers",
+      "Software management",
+      "Component, package"
+     ],
+     [
+      "Process View",
+      "System integrators",
+      "Performance, scalability, throughput",
+      "Activity, sequence (luồng song song, tiến trình)"
+     ],
+     [
+      "Deployment View",
+      "System engineering",
+      "System topology, delivery, installation, communication",
+      "Deployment"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "4+1 views: Use-Case View ở trung tâm",
+     "src": "flowchart TD\n  L[\"Logical View<br/>Analysts/Designers<br/>Structure\"]\n  I[\"Implementation View<br/>Programmers<br/>Software management\"]\n  UC([\"Use-Case View<br/>End-user<br/>Functionality\"])\n  P[\"Process View<br/>System integrators<br/>Performance, scalability, throughput\"]\n  DV[\"Deployment View<br/>System engineering<br/>Topology, delivery, installation\"]\n  L --- UC\n  I --- UC\n  UC --- P\n  UC --- DV",
+     "caption": "- Bốn view xoay quanh use-case view: các use case là “sợi chỉ” nối và kiểm chứng mọi view còn lại.\n- Cột “diagram hay dùng” trong bảng là bổ sung, không có trên slide."
+    }
+   ]
   },
   {
    "heading": "2. Các diagram thông dụng trong UML",
    "points": [
-    "Slide liệt kê 7 loại: Use-case diagram, Class diagram, Object diagram, State machine, Activity diagram, Interaction diagrams, Deployment diagram.",
-    "Use-case: các actor bên ngoài và kết nối với use case hệ thống cung cấp. Class: cấu trúc tĩnh của các class. Object: các instance của class. State machine: các trạng thái và sự kiện làm đổi trạng thái. Activity: luồng hành động tuần tự. Interaction: tương tác giữa các object. Deployment: kiến trúc vật lý phần cứng và phần mềm."
+    "Slide liệt kê 7 loại:\n- Use-case diagram, Class diagram, Object diagram\n- State machine, Activity diagram\n- Interaction diagrams, Deployment diagram",
+    "Mỗi loại mô tả:\n- Use-case: các actor bên ngoài và kết nối với use case hệ thống cung cấp.\n- Class: cấu trúc tĩnh của các class.\n- Object: các instance của class.\n- State machine: các trạng thái và sự kiện làm đổi trạng thái.\n- Activity: luồng hành động tuần tự.\n- Interaction: tương tác giữa các object.\n- Deployment: kiến trúc vật lý phần cứng và phần mềm.",
+    "Theo chuẩn UML 2.x, các diagram chia hai nhóm:\n- Structure: class, object, package, component, composite structure, deployment, profile.\n- Behavior: use case, activity, state machine, và nhóm con Interaction:\n  - sequence, communication, timing, interaction overview."
+   ],
+   "table": {
+    "title": "7 diagram trên slide: phân loại và câu hỏi trả lời",
+    "head": [
+     "Diagram",
+     "Nhóm",
+     "Trả lời câu hỏi",
+     "Thành phần chính"
+    ],
+    "rows": [
+     [
+      "Use case",
+      "Behavior",
+      "Ai dùng hệ thống để làm gì?",
+      "Actor, use case, association, include/extend"
+     ],
+     [
+      "Class",
+      "Structure",
+      "Có những class nào và liên quan ra sao?",
+      "Class, attribute, operation, association, generalization"
+     ],
+     [
+      "Object",
+      "Structure",
+      "Tại một thời điểm có những object nào, giá trị gì?",
+      "Object `ten : Class`, link, giá trị attribute"
+     ],
+     [
+      "State machine",
+      "Behavior",
+      "Một object đi qua những trạng thái nào?",
+      "State, transition, event, guard, action"
+     ],
+     [
+      "Activity",
+      "Behavior",
+      "Luồng công việc diễn ra theo các bước nào?",
+      "Action, decision, fork/join, swimlane"
+     ],
+     [
+      "Sequence (interaction)",
+      "Behavior / Interaction",
+      "Object nhắn tin cho nhau theo thứ tự nào?",
+      "Lifeline, activation, message, fragment"
+     ],
+     [
+      "Deployment",
+      "Structure",
+      "Phần mềm chạy trên phần cứng nào?",
+      "Node, artifact, communication path"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Phân loại các diagram",
+     "src": "flowchart TD\n  U[\"UML diagram\"] --> ST[\"Structure\"]\n  U --> BE[\"Behavior\"]\n  ST --> C[\"Class\"]\n  ST --> O[\"Object\"]\n  ST --> D[\"Deployment\"]\n  ST --> CP[\"Component, Package,<br/>Composite structure, Profile\"]\n  BE --> UC[\"Use case\"]\n  BE --> A[\"Activity\"]\n  BE --> SM[\"State machine\"]\n  BE --> IN[\"Interaction\"]\n  IN --> SQ[\"Sequence\"]\n  IN --> CO[\"Communication\"]\n  IN --> TI[\"Timing, Interaction overview\"]",
+     "caption": "- Bảy diagram của slide đều nằm trên cây này.\n- Các nút gộp (Component, Package...; Timing...) là phần còn lại của 14 loại trong UML 2.5."
+    }
    ]
   },
   {
    "heading": "3. Use case diagram và Class diagram",
    "points": [
     "Use case diagram: một số actor bên ngoài và kết nối của họ với các use case mà hệ thống cung cấp.",
-    "Ví dụ Insurance System: actor Customer và Salesperson; use case Purchase Policy, Analyze Sales Statistics, Analyze Customer Statistics.",
+    "Ví dụ Insurance System:\n- Actor: Customer và Salesperson.\n- Use case: Purchase Policy, Analyze Sales Statistics, Analyze Customer Statistics.",
     "Class diagram: cấu trúc tĩnh (static structure) của các class trong hệ thống.",
-    "Ví dụ Class diagram for Financial trading: Customer 1 - Owns - 1..* Portfolio; Portfolio 1 - Owns - 1..* Trader; Portfolio 0..* - Contains - 0..* Instrument; Instrument là superclass của Bond, Stock, Stock Option (generalization)."
+    "Ví dụ Class diagram for Financial trading:\n- Customer 1 - Owns - 1..* Portfolio\n- Portfolio 1 - Owns - 1..* Trader\n- Portfolio 0..* - Contains - 0..* Instrument\n- Instrument là superclass của Bond, Stock, Stock Option (generalization)."
    ],
-   "mermaid": "classDiagram\n  Customer \"1\" --> \"1..*\" Portfolio : Owns\n  Portfolio \"1\" --> \"1..*\" Trader : Owns\n  Portfolio \"0..*\" -- \"0..*\" Instrument : Contains\n  Instrument <|-- Bond\n  Instrument <|-- Stock\n  Instrument <|-- StockOption",
-   "note": "Use case diagram = chức năng nhìn từ bên ngoài (actor); class diagram = cấu trúc tĩnh của class."
+   "note": "- Use case diagram = chức năng nhìn từ bên ngoài (actor).\n- Class diagram = cấu trúc tĩnh của class.",
+   "diagrams": [
+    {
+     "title": "Use case diagram: Insurance System (xấp xỉ ký hiệu UML)",
+     "src": "flowchart LR\n  Cus((\"Customer\"))\n  Sal((\"Salesperson\"))\n  subgraph INS[\"Insurance System\"]\n    PP([\"Purchase Policy\"])\n    SS([\"Analyze Sales Statistics\"])\n    CS([\"Analyze Customer Statistics\"])\n  end\n  Cus --- PP\n  Sal --- PP\n  Sal --- SS\n  Sal --- CS",
+     "caption": "- Actor vẽ hình tròn, use case node bo tròn, subgraph là system boundary (Mermaid không có use case diagram gốc).\n- Purchase Policy có cả Customer và Salesperson tham gia.\n- Cách nối actor–use case ở đây là phỏng theo ví dụ kinh điển, cần đối chiếu slide."
+    },
+    {
+     "title": "Class diagram: Financial trading",
+     "src": "classDiagram\n  Customer \"1\" -- \"1..*\" Portfolio : Owns\n  Portfolio \"1\" -- \"1..*\" Trader : Owns\n  Portfolio \"0..*\" -- \"0..*\" Instrument : Contains\n  Instrument <|-- Bond\n  Instrument <|-- Stock\n  Instrument <|-- StockOption",
+     "caption": "Đọc:\n- Một Customer sở hữu ít nhất một Portfolio.\n- Một Portfolio chứa nhiều Instrument và một Instrument có thể nằm trong nhiều Portfolio (nhiều-nhiều).\n- Bond, Stock, StockOption là các kiểu Instrument (generalization)."
+    }
+   ]
   },
   {
    "heading": "4. Object diagram",
    "points": [
     "Object diagram cho thấy một số object instance của các class, thay vì chính các class.",
-    "Ví dụ slide: class diagram có Author (name: String, age: Integer) và Computer (name: String, memory: integer), quan hệ Uses 0..1 - 1..*. Object diagram tương ứng: Bob: Author (name = 'Bob J.', age = 32) liên kết với Bob's Job PC: Computer (name = 'Dell P4', memory = 256) và Bob's Home PC: Computer (name = 'AMD K6', memory = 128).",
+    "Ví dụ slide:\n- Class diagram:\n  - Author (name: String, age: Integer)\n  - Computer (name: String, memory: integer)\n  - Quan hệ Uses 0..1 - 1..*\n- Object diagram tương ứng: Bob: Author (name = 'Bob J.', age = 32) liên kết với:\n  - Bob's Job PC: Computer (name = 'Dell P4', memory = 256)\n  - Bob's Home PC: Computer (name = 'AMD K6', memory = 128)",
     "Ký hiệu object: tên:Class (có gạch chân) cùng giá trị cụ thể của attribute."
    ],
-   "mermaid": "classDiagram\n  class Author {\n    name String\n    age Integer\n  }\n  class Computer {\n    name String\n    memory integer\n  }\n  Author \"0..1\" --> \"1..*\" Computer : Uses",
-   "note": "Class diagram: các class và multiplicity. Object diagram: các instance cụ thể với giá trị thuộc tính."
+   "note": "- Class diagram: các class và multiplicity.\n- Object diagram: các instance cụ thể với giá trị thuộc tính.",
+   "diagrams": [
+    {
+     "title": "Class diagram Author–Computer",
+     "src": "classDiagram\n  class Author {\n    -name : String\n    -age : Integer\n  }\n  class Computer {\n    -name : String\n    -memory : Integer\n  }\n  Author \"0..1\" -- \"1..*\" Computer : Uses",
+     "caption": "- Một Author dùng `1..*` Computer.\n- Một Computer được `0..1` Author dùng."
+    },
+    {
+     "title": "Object diagram tương ứng (xấp xỉ)",
+     "src": "flowchart LR\n  Bob[\"bob : Author<br/>name = Bob J.<br/>age = 32\"]\n  J[\"Bob's Job PC : Computer<br/>name = Dell P4<br/>memory = 256\"]\n  H[\"Bob's Home PC : Computer<br/>name = AMD K6<br/>memory = 128\"]\n  Bob ---|Uses| J\n  Bob ---|Uses| H",
+     "caption": "- Mỗi hộp là MỘT object:\n  - Tên `ten : Class` (UML gạch chân, Mermaid không gạch được).\n  - Ngăn dưới là giá trị cụ thể.\n- Đường nối là link (instance của association).\n- Object diagram phải thỏa multiplicity của class diagram: Bob dùng 2 Computer, hợp với `1..*`."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Code tạo ra đúng object diagram trên",
+     "code": "Author bob = new Author(\"Bob J.\", 32);\nComputer job  = new Computer(\"Dell P4\", 256);\nComputer home = new Computer(\"AMD K6\", 128);\nbob.use(job);\nbob.use(home);   // object diagram = ảnh chụp heap tại thời điểm này",
+     "lang": "java",
+     "explain": "- Class diagram đúng cho MỌI lúc chạy.\n- Object diagram chỉ là một ảnh chụp tại một thời điểm, giống snapshot các object trên heap."
+    }
+   ],
+   "pitfalls": [
+    "Vẽ object sai cách:\n- Không có tên class (`bob` thay vì `bob : Author`).\n- Vẽ cả operation trong object: object diagram chỉ ghi giá trị attribute.",
+    "Vẽ multiplicity trên link của object diagram: link nối hai object cụ thể, không có multiplicity."
+   ]
   },
   {
    "heading": "5. State machine",
    "points": [
-    "State machine cho thấy mọi trạng thái có thể mà object của class có trong một vòng đời, và những event nào làm trạng thái thay đổi.",
-    "Ví dụ slide: state machine cho thang máy (elevator) với các trạng thái On first floor, Moving up, Moving down, Idle, Moving to first floor; các event như go up (floor), go down (floor), arrive at floor, arrive at first floor, time-out."
+    "State machine cho thấy:\n- Mọi trạng thái có thể mà object của class có trong một vòng đời.\n- Những event nào làm trạng thái thay đổi.",
+    "Ví dụ slide: state machine cho thang máy (elevator).\n- Trạng thái: On first floor, Moving up, Moving down, Idle, Moving to first floor.\n- Event: go up (floor), go down (floor), arrive at floor, arrive at first floor, time-out.",
+    "Cú pháp nhãn transition (mở rộng): `event(params) [guard] / action`.\n- Event: kích hoạt transition.\n- Guard: điều kiện boolean phải đúng thì mới chuyển.\n- Action: việc làm ngay khi chuyển.",
+    "Pseudo-state:\n- Initial: chấm đen.\n- Final: chấm đen có viền.\n- Choice: hình thoi, rẽ nhánh theo guard.",
+    "Composite state: state chứa state con bên trong.\n- Transition đi ra từ biên composite áp dụng cho mọi state con.",
+    "Trong state có thể ghi `entry / action`, `exit / action`, `do / activity`."
    ],
-   "mermaid": "flowchart LR\n  S((start)) --> A[On first floor]\n  A -->|go up floor| B[Moving up]\n  B -->|arrive at floor| C[Idle]\n  C -->|go down floor| D[Moving down]\n  D -->|arrive at floor| C\n  C -->|time-out| E[Moving to first floor]\n  E -->|arrive at first floor| A",
-   "note": "State machine = trạng thái + event gây chuyển trạng thái, cho MỘT đối tượng qua vòng đời."
+   "note": "State machine = trạng thái + event gây chuyển trạng thái, cho MỘT đối tượng qua vòng đời.",
+   "table": {
+    "title": "Ký hiệu state machine",
+    "head": [
+     "Thành phần",
+     "Ký hiệu UML",
+     "Ví dụ"
+    ],
+    "rows": [
+     [
+      "Initial state",
+      "Chấm tròn đặc",
+      "Bắt đầu vòng đời object"
+     ],
+     [
+      "Final state",
+      "Chấm tròn đặc có viền",
+      "Object kết thúc vòng đời"
+     ],
+     [
+      "State",
+      "Hình chữ nhật bo góc",
+      "`Idle`, `Moving up`"
+     ],
+     [
+      "Transition",
+      "Mũi tên liền có nhãn `event [guard] / action`",
+      "`go up(floor)`"
+     ],
+     [
+      "Guard",
+      "Biểu thức trong `[ ]`",
+      "`[amount >= total]`"
+     ],
+     [
+      "Choice",
+      "Hình thoi",
+      "Rẽ theo guard sau khi nhận event"
+     ],
+     [
+      "Composite state",
+      "State chứa state con",
+      "`Fulfilling` gồm `Packing`, `InTransit`, `Delivered`"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "State machine thang máy (slide)",
+     "src": "stateDiagram-v2\n  state \"On first floor\" as First\n  state \"Moving up\" as Up\n  state \"Moving down\" as Down\n  state \"Moving to first floor\" as ToFirst\n  [*] --> First\n  First --> Up : go up(floor)\n  Up --> Idle : arrive at floor\n  Idle --> Up : go up(floor)\n  Idle --> Down : go down(floor)\n  Down --> Idle : arrive at floor\n  Idle --> ToFirst : time-out\n  ToFirst --> First : arrive at first floor",
+     "caption": "- Mỗi mũi tên là một transition do event gây ra.\n- Ở Idle quá lâu (time-out) thang tự về tầng 1.\n- Transition `Idle → Moving up` lấy theo ví dụ kinh điển của sơ đồ này; bản cũ của trang thiếu nó."
+    },
+    {
+     "title": "State machine của Order: guard, choice, composite state",
+     "src": "stateDiagram-v2\n  state check <<choice>>\n  [*] --> New\n  New --> check : pay(amount)\n  check --> Paid : [amount >= total] / markPaid()\n  check --> New : [amount < total] / showError()\n  New --> Cancelled : cancel()\n  Paid --> Cancelled : cancel() / refund()\n  Paid --> Fulfilling : ship()\n  state Fulfilling {\n    [*] --> Packing\n    Packing --> InTransit : packed\n    InTransit --> Delivered : delivered\n    Delivered --> [*]\n  }\n  Fulfilling --> Completed\n  Completed --> [*]\n  Cancelled --> [*]",
+     "caption": "- Event `pay(amount)` dẫn tới choice; guard quyết định sang Paid hay ở lại New.\n- Fulfilling là composite state.\n  - Khi state con tới final, completion transition (không có event) đưa Order sang Completed."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Cài đặt state machine Order bằng enum",
+     "code": "enum Status { NEW, PAID, PACKING, IN_TRANSIT, DELIVERED, COMPLETED, CANCELLED }\n\nclass Order {\n    private Status status = Status.NEW;     // initial -> New\n    private final double total;\n    Order(double total) { this.total = total; }\n\n    void pay(double amount) {               // event\n        if (status != Status.NEW) throw new IllegalStateException(\"pay khi \" + status);\n        if (amount >= total) {              // guard [amount >= total]\n            status = Status.PAID;           // action markPaid()\n        } else {                            // guard [amount < total]\n            System.out.println(\"Chưa đủ tiền\");  // action showError(), vẫn NEW\n        }\n    }\n\n    void cancel() {\n        if (status == Status.PAID) refund();\n        if (status == Status.NEW || status == Status.PAID) status = Status.CANCELLED;\n        else throw new IllegalStateException(\"Không hủy được khi \" + status);\n    }\n\n    private void refund() { System.out.println(\"Hoàn \" + total); }\n}",
+     "lang": "java",
+     "explain": "- Mỗi transition thành một nhánh `if` kiểm tra state hiện tại + guard.\n- Event không hợp lệ ở state hiện tại → ném `IllegalStateException`.\n- Thứ tự trong `cancel()`: kiểm tra PAID để refund TRƯỚC khi đổi status."
+    }
+   ],
+   "pitfalls": [
+    "Vẽ state là hành động (`Kiểm tra số dư`).\n- State là tình trạng kéo dài (`Waiting for PIN`).\n- Hành động thuộc activity diagram.",
+    "Dùng state machine để mô tả nhiều object cùng lúc: mỗi state machine mô tả vòng đời của MỘT loại object.",
+    "Viết guard không loại trừ nhau ở choice (`[x >= 0]` và `[x <= 0]`).\n- Khi `x = 0` không biết đi nhánh nào."
+   ]
   },
   {
    "heading": "6. Activity diagram",
    "points": [
-    "Activity diagram cho thấy luồng hành động tuần tự để mô tả: các activity trong một workflow quá trình chung, hoặc các activity flow khác như một use case hoặc luồng điều khiển chi tiết.",
-    "Ví dụ slide: activity diagram cho printer server: kiểm tra disk status (decisionInput); nếu [full] thì hiện MessageBox 'Disk full' trên màn hình rồi kết thúc; nếu [free space] thì hiện MessageBox 'Printing', tạo file PostScript, gọi Printer.Print(file), rồi Remove MessageBox và kết thúc."
+    "Activity diagram cho thấy luồng hành động tuần tự, để mô tả:\n- Các activity trong một workflow quá trình chung, hoặc\n- Các activity flow khác như một use case hoặc luồng điều khiển chi tiết.",
+    "Ví dụ slide: activity diagram cho printer server.\n- Kiểm tra disk status (decisionInput).\n- Nếu [full]: hiện MessageBox 'Disk full' trên màn hình rồi kết thúc.\n- Nếu [free space]:\n  - Hiện MessageBox 'Printing'\n  - Tạo file PostScript\n  - Gọi Printer.Print(file)\n  - Remove MessageBox và kết thúc.",
+    "Ký hiệu (mở rộng):\n- Initial node: chấm đen.\n- Action: hình chữ nhật bo góc.\n- Decision/merge: hình thoi, guard trên nhánh ra.\n- Fork/join: thanh đậm.\n- Activity final: chấm đen có viền.",
+    "Fork, join và decision:\n- Fork tách một luồng thành nhiều luồng chạy SONG SONG.\n- Join đợi TẤT CẢ các luồng vào rồi mới đi tiếp.\n- Decision chỉ chọn MỘT nhánh theo guard.",
+    "Swimlane (partition) chia diagram thành các làn, mỗi làn là một bên chịu trách nhiệm (người, bộ phận, hệ thống)."
    ],
-   "mermaid": "flowchart TD\n  S((start)) --> D{disk status}\n  D -->|full| M1[Show MessageBox Disk full]\n  M1 --> E1((end))\n  D -->|free space| M2[Show MessageBox Printing]\n  M2 --> PS[Create PostScript file]\n  PS --> PR[Printer Print file]\n  PR --> RM[Remove MessageBox]\n  RM --> E2((end))",
-   "note": "Activity diagram giống flowchart: có start, decision (rẽ nhánh), các hành động nối tiếp, end."
+   "note": "Activity diagram giống flowchart: có start, decision (rẽ nhánh), các hành động nối tiếp, end.",
+   "table": {
+    "title": "Decision vs Fork",
+    "head": [
+     "",
+     "Decision / Merge",
+     "Fork / Join"
+    ],
+    "rows": [
+     [
+      "Ký hiệu",
+      "Hình thoi",
+      "Thanh ngang/dọc đậm"
+     ],
+     [
+      "Số nhánh chạy",
+      "Đúng MỘT nhánh có guard đúng",
+      "TẤT CẢ nhánh, song song"
+     ],
+     [
+      "Điểm gộp",
+      "Merge: nhánh nào tới cũng đi tiếp",
+      "Join: đợi đủ mọi nhánh"
+     ],
+     [
+      "Java tương ứng",
+      "`if/else`, `switch`",
+      "Nhiều `Thread` / `CompletableFuture` rồi `join()`"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Activity diagram printer server (slide)",
+     "src": "flowchart TD\n  S((\"start\")) --> D{\"disk status?\"}\n  D -->|\"[full]\"| M1[\"Show MessageBox: Disk full\"]\n  M1 --> E1(((\"end\")))\n  D -->|\"[free space]\"| M2[\"Show MessageBox: Printing\"]\n  M2 --> PS[\"Create PostScript file\"]\n  PS --> PR[\"Printer.Print(file)\"]\n  PR --> RM[\"Remove MessageBox\"]\n  RM --> E2(((\"end\")))",
+     "caption": "- Hình thoi là decision; guard `[full]` / `[free space]` ghi trên nhánh ra và loại trừ nhau.\n- Vòng tròn kép thay cho activity final (chấm đen có viền)."
+    },
+    {
+     "title": "Xử lý đơn hàng: swimlane, decision, fork/join (xấp xỉ)",
+     "src": "flowchart TB\n  subgraph KH[\"Làn: Khách hàng\"]\n    ST((\"start\")) --> A1[\"Đặt hàng\"]\n    A9[\"Nhận hàng\"] --> EN(((\"end\")))\n  end\n  subgraph BH[\"Làn: Hệ thống bán hàng\"]\n    A2[\"Kiểm tra tồn kho\"] --> DC{\"còn hàng?\"}\n    DC -->|\"[không]\"| A3[\"Thông báo hết hàng\"]\n    A3 --> EN2(((\"end\")))\n    DC -->|\"[có]\"| FK[\"== fork ==\"]\n    JN[\"== join ==\"]\n  end\n  subgraph KHO[\"Làn: Kho\"]\n    A4[\"Đóng gói\"]\n    A6[\"Giao hàng\"]\n  end\n  subgraph KT[\"Làn: Kế toán\"]\n    A5[\"Xuất hóa đơn và thu tiền\"]\n  end\n  A1 --> A2\n  FK --> A4\n  FK --> A5\n  A4 --> JN\n  A5 --> JN\n  JN --> A6\n  A6 --> A9",
+     "caption": "- Mỗi subgraph là một swimlane.\n- Nút “fork” và “join” thay cho thanh đậm của UML:\n  - Sau fork, đóng gói và thu tiền chạy song song.\n  - Join đợi cả hai xong mới giao hàng.\n- Decision “còn hàng?” chỉ đi một nhánh."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Fork/join trong Java",
+     "code": "CompletableFuture<Void> pack    = CompletableFuture.runAsync(() -> warehouse.pack(order));\nCompletableFuture<Void> invoice = CompletableFuture.runAsync(() -> accounting.bill(order));\nCompletableFuture.allOf(pack, invoice).join();   // join: đợi cả hai nhánh\nwarehouse.ship(order);",
+     "lang": "java",
+     "explain": "- `runAsync` tương ứng fork (hai nhánh chạy song song).\n- `allOf(...).join()` tương ứng join.\n- Cần Java 8+."
+    }
+   ],
+   "pitfalls": [
+    "Dùng fork khi ý là “hoặc A hoặc B”: đó là decision.\n- Fork nghĩa là làm CẢ HAI song song.",
+    "Quên join: các nhánh song song phải gộp lại trước khi làm bước cần kết quả của cả hai.",
+    "Guard ở hai nhánh decision không loại trừ hoặc không phủ hết trường hợp."
+   ]
   },
   {
-   "heading": "7. Interaction diagram (sequence diagram)",
+   "heading": "7. Interaction diagram: sequence diagram",
    "points": [
     "Interaction diagrams cho thấy tương tác giữa các object trong lúc phần mềm thực thi.",
-    "Ví dụ slide: sequence diagram cho print server (sd DemoConditional) với các lifeline :Computer, :PrinterServer, :Printer, :Queue. Computer gửi Print(file) tới PrinterServer; khối alt: nếu [printer free] thì PrinterServer gọi Print(file) tới Printer; nếu [printer busy] thì Store(file) vào Queue."
+    "Ví dụ slide: sequence diagram cho print server (sd DemoConditional).\n- Lifeline: :Computer, :PrinterServer, :Printer, :Queue.\n- Computer gửi Print(file) tới PrinterServer.\n- Khối alt:\n  - Nếu [printer free]: PrinterServer gọi Print(file) tới Printer.\n  - Nếu [printer busy]: Store(file) vào Queue.",
+    "Lifeline: hộp `ten : Class` (hoặc `:Class`) ở trên cùng và đường đứt thẳng đứng bên dưới.\n- Thời gian trôi từ trên xuống.",
+    "Activation (execution specification): hình chữ nhật mảnh trên lifeline, cho biết object đang thực thi method.",
+    "Message đồng bộ (synchronous): nét liền, đầu mũi tên ĐẶC.\n- Bên gửi đợi tới khi nhận return.\n- Ứng với lời gọi method thường trong Java.",
+    "Message bất đồng bộ (asynchronous): nét liền, đầu mũi tên HỞ; bên gửi không đợi.",
+    "Return message: nét ĐỨT, đầu mũi tên hở, quay về bên gọi.\n- Có thể bỏ khi hiển nhiên.",
+    "Combined fragment: hộp có nhãn ở góc.\n- `alt` = if/else (nhiều nhánh có guard)\n- `opt` = if không else\n- `loop` = vòng lặp\n- `par` = song song\n- `break` = thoát"
    ],
-   "mermaid": "sequenceDiagram\n  participant C as Computer\n  participant PS as PrinterServer\n  participant P as Printer\n  participant Q as Queue\n  C->>PS: Print file\n  alt printer free\n    PS->>P: Print file\n  else printer busy\n    PS->>Q: Store file\n  end",
-   "note": "Sequence diagram thuộc nhóm Interaction diagrams; khối alt thể hiện các nhánh có điều kiện."
+   "note": "- Sequence diagram thuộc nhóm Interaction diagrams; khối `alt` thể hiện các nhánh có điều kiện.\n- Mermaid tự vẽ khung `alt`, nhưng không vẽ được khung `sd DemoConditional` bao toàn diagram.",
+   "table": {
+    "title": "Ký hiệu sequence diagram ↔ Mermaid ↔ Java",
+    "head": [
+     "Thành phần",
+     "Ký hiệu UML",
+     "Mermaid",
+     "Java"
+    ],
+    "rows": [
+     [
+      "Sync message",
+      "Nét liền, mũi tên đặc",
+      "`A->>B: m()`",
+      "`b.m();`"
+     ],
+     [
+      "Async message",
+      "Nét liền, mũi tên hở",
+      "`A-)B: m()`",
+      "`executor.submit(() -> b.m());`"
+     ],
+     [
+      "Return",
+      "Nét đứt, mũi tên hở",
+      "`B-->>A: value`",
+      "`return value;`"
+     ],
+     [
+      "Self message",
+      "Mũi tên vòng về chính lifeline",
+      "`A->>A: check()`",
+      "`this.check();`"
+     ],
+     [
+      "Create",
+      "Mũi tên tới hộp lifeline mới, nhãn `«create»`",
+      "`create participant X` rồi `A->>X: new`",
+      "`X x = new X();`"
+     ],
+     [
+      "Activation",
+      "Thanh mảnh trên lifeline",
+      "`A->>+B` ... `B-->>-A`",
+      "Thời gian method đang chạy"
+     ],
+     [
+      "`alt` / `opt`",
+      "Hộp có guard `[...]`",
+      "`alt ... else ... end`, `opt ... end`",
+      "`if/else`, `if`"
+     ],
+     [
+      "`loop`",
+      "Hộp `loop [điều kiện]`",
+      "`loop ... end`",
+      "`for`, `while`"
+     ],
+     [
+      "`par`",
+      "Hộp chia ngăn chạy song song",
+      "`par ... and ... end`",
+      "Nhiều thread"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "sd DemoConditional: print server (slide)",
+     "src": "sequenceDiagram\n  participant C as :Computer\n  participant PS as :PrinterServer\n  participant P as :Printer\n  participant Q as :Queue\n  C->>+PS: Print(file)\n  alt printer free\n    PS->>+P: Print(file)\n    P-->>-PS: done\n  else printer busy\n    PS->>+Q: Store(file)\n    Q-->>-PS: done\n  end\n  PS-->>-C: done",
+     "caption": "- Khối `alt` có hai toán hạng loại trừ nhau, mỗi toán hạng có guard.\n- Thanh activation cho thấy PrinterServer bận suốt từ khi nhận Print đến khi trả về.\n- Các return `done` được thêm để minh họa; slide không vẽ."
+    },
+    {
+     "title": "Sequence diagram ứng với code OrderService.placeOrder",
+     "src": "sequenceDiagram\n  actor U as Customer\n  participant C as :OrderController\n  participant S as :OrderService\n  participant I as :Inventory\n  participant G as :PaymentGateway\n  participant M as :EmailSender\n  U->>+C: checkout(cart)\n  C->>+S: placeOrder(cart)\n  loop for each item in cart\n    S->>+I: reserve(item)\n    I-->>-S: done\n  end\n  create participant O as order:Order\n  S->>O: new Order(cart)\n  S->>+O: total()\n  O-->>-S: amount\n  S->>+G: charge(amount)\n  G-->>-S: ok\n  alt ok\n    S->>O: markPaid()\n    S-)M: sendConfirmation(order)\n  else not ok\n    S->>O: cancel()\n  end\n  S-->>-C: order\n  C-->>-U: hiển thị kết quả",
+     "caption": "Đọc từ trên xuống theo code bên dưới:\n- `for` → `loop`\n- `new Order` → create (lifeline mới xuất hiện ở đúng độ cao đó)\n- `if/else` → `alt`\n- Gửi email không đợi → async (mũi tên hở `-)`)\n- Return nét đứt."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Code Java của sequence diagram trên",
+     "code": "public class OrderController {\n    private OrderService service;\n    public void checkout(Cart cart) {\n        Order order = service.placeOrder(cart);\n        System.out.println(order.getStatus());   // hiển thị kết quả\n    }\n}\n\npublic class OrderService {\n    private Inventory inventory;\n    private PaymentGateway gateway;\n    private EmailSender mailer;\n    private ExecutorService pool = Executors.newSingleThreadExecutor();\n\n    public Order placeOrder(Cart cart) {\n        for (Item it : cart.getItems()) {          // loop\n            inventory.reserve(it);                 // sync\n        }\n        Order order = new Order(cart);             // create\n        boolean ok = gateway.charge(order.total());\n        if (ok) {                                  // alt [ok]\n            order.markPaid();\n            pool.submit(() -> mailer.sendConfirmation(order));  // async\n        } else {                                   // alt [not ok]\n            order.cancel();\n        }\n        return order;                              // return message\n    }\n}",
+     "lang": "java",
+     "explain": "Trong sequence diagram:\n- `order.total()` được vẽ như một message riêng trả về `amount` TRƯỚC `charge(amount)`.\n  - Lý do: đối số được tính trước khi gọi method.\n- `pool.submit(...)` trả về ngay nên `sendConfirmation` là message async."
+    }
+   ],
+   "pitfalls": [
+    "Dùng `opt` cho if/else.\n- `opt` chỉ có một nhánh; có else phải dùng `alt`.",
+    "Vẽ return bằng nét liền hoặc mũi tên đặc: return là nét ĐỨT.",
+    "Vẽ lifeline là class (`Order`) thay vì object (`order : Order` hoặc `:Order`).",
+    "Đặt message theo thứ tự không khớp code: sequence diagram đọc từ trên xuống đúng thứ tự thực thi."
+   ]
   },
   {
    "heading": "8. Deployment diagram",
    "points": [
     "Deployment diagram cho thấy kiến trúc vật lý của phần cứng và phần mềm trong hệ thống.",
-    "Ví dụ slide (Library): node :AnyClientNode, node :LibraryAppServer() chứa các artifact borrower.jar, librarian.jar và common.jar (hai jar kia phụ thuộc common.jar), và node :LibraryDbServer().",
-    "Các hộp 3D là node (phần cứng/môi trường thực thi); artifact là các file phần mềm được triển khai trên node."
+    "Ví dụ slide (Library):\n- Node :AnyClientNode.\n- Node :LibraryAppServer() chứa các artifact:\n  - borrower.jar, librarian.jar và common.jar\n  - Hai jar kia phụ thuộc common.jar.\n- Node :LibraryDbServer().",
+    "Ký hiệu chính:\n- Các hộp 3D là node (phần cứng/môi trường thực thi).\n- Artifact là các file phần mềm được triển khai trên node.",
+    "Node: hộp 3D, là tài nguyên tính toán.\n- `«device»`: phần cứng.\n- `«executionEnvironment»`: như JVM, application server.\n- Node có thể lồng nhau.",
+    "Artifact: file vật lý triển khai (`.jar`, `.war`, script SQL), vẽ hình chữ nhật có `«artifact»`.",
+    "Communication path: đường nối giữa node, có thể ghi giao thức (HTTP, JDBC).",
+    "Dependency giữa artifact (nét đứt mũi tên hở): `borrower.jar` và `librarian.jar` cần `common.jar`."
    ],
-   "mermaid": "flowchart LR\n  Client[AnyClientNode] --- App[LibraryAppServer]\n  App --- Db[LibraryDbServer]\n  Client --- Db\n  App -.- A1[borrower.jar]\n  App -.- A2[librarian.jar]\n  App -.- A3[common.jar]",
-   "note": "Deployment diagram = phần cứng (node) + phần mềm (artifact) triển khai lên node."
+   "note": "Deployment diagram = phần cứng (node) + phần mềm (artifact) triển khai lên node.",
+   "diagrams": [
+    {
+     "title": "Deployment diagram Library (xấp xỉ)",
+     "src": "flowchart LR\n  subgraph CN[\":AnyClientNode\"]\n    UI[\"client\"]\n  end\n  subgraph AS[\":LibraryAppServer\"]\n    A1[\"«artifact»<br/>borrower.jar\"]\n    A2[\"«artifact»<br/>librarian.jar\"]\n    A3[\"«artifact»<br/>common.jar\"]\n  end\n  subgraph DB[\":LibraryDbServer\"]\n    D1[\"database\"]\n  end\n  CN ---|\"HTTP\"| AS\n  AS ---|\"JDBC\"| DB\n  A1 -.->|\"«use»\"| A3\n  A2 -.->|\"«use»\"| A3",
+     "caption": "- Subgraph thay cho hộp 3D của node; artifact nằm BÊN TRONG node được deploy.\n- Mũi tên nét đứt là dependency giữa các jar.\n- Giao thức HTTP/JDBC và nút client/database là ví dụ thêm, slide không ghi."
+    }
+   ],
+   "pitfalls": [
+    "Nhầm deployment diagram với component diagram.\n- Deployment nói chạy Ở ĐÂU (node vật lý).\n- Component nói phần mềm gồm những khối LOGIC nào.",
+    "Vẽ class vào trong node: trong node là artifact (file), không phải class."
+   ]
+  },
+  {
+   "heading": "9. Communication diagram (mở rộng)",
+   "points": [
+    "Communication diagram (UML 1.x gọi là collaboration diagram) là interaction diagram:\n- Chứa cùng thông tin với sequence diagram.\n- Nhưng nhấn mạnh LIÊN KẾT giữa các object.",
+    "Không có trục thời gian; thứ tự message thể hiện bằng số thứ tự lồng nhau: `1`, `1.1`, `1.2`, `2`...\n- `1.1` là message được gửi bên trong khi xử lý message `1`.",
+    "Chọn diagram nào:\n- Communication: khi muốn thấy “ai nói chuyện với ai”.\n- Sequence: khi muốn thấy rõ thứ tự thời gian và fragment `alt`/`loop`."
+   ],
+   "diagrams": [
+    {
+     "title": "Communication diagram của placeOrder (xấp xỉ)",
+     "src": "flowchart LR\n  C[\":OrderController\"] -->|\"1: placeOrder(cart)\"| S[\":OrderService\"]\n  S -->|\"1.1*: reserve(item)\"| I[\":Inventory\"]\n  S -->|\"1.2: new Order(cart)<br/>1.3: total()<br/>1.5: markPaid()\"| O[\"order : Order\"]\n  S -->|\"1.4: charge(amount)\"| G[\":PaymentGateway\"]",
+     "caption": "- Đường nối là link giữa object; nhãn là message đánh số.\n- `1.1*` nghĩa là lặp (tương ứng `loop`).\n- Thông tin giống sequence diagram ở mục 7 (nhánh [ok]) nhưng không còn trục thời gian."
+    }
+   ]
+  },
+  {
+   "heading": "10. Chọn diagram nào cho mục đích nào (mở rộng)",
+   "table": {
+    "title": "Bảng chọn diagram",
+    "head": [
+     "Mục đích",
+     "Diagram",
+     "Gợi ý nhận diện trong đề"
+    ],
+    "rows": [
+     [
+      "Liệt kê chức năng hệ thống cung cấp cho ai",
+      "Use case",
+      "“người dùng có thể...”, actor, chức năng"
+     ],
+     [
+      "Thiết kế các class, thuộc tính, quan hệ",
+      "Class",
+      "“thiết kế lớp”, kế thừa, has-a"
+     ],
+     [
+      "Minh họa object cụ thể tại một thời điểm",
+      "Object",
+      "“ví dụ cụ thể”, giá trị thuộc tính"
+     ],
+     [
+      "Thứ tự gọi method giữa các object trong một kịch bản",
+      "Sequence",
+      "“gọi”, “gửi yêu cầu”, “trả về”, theo thời gian"
+     ],
+     [
+      "Ai liên kết với ai khi cộng tác",
+      "Communication",
+      "nhấn vào cấu trúc liên kết"
+     ],
+     [
+      "Quy trình nghiệp vụ, thuật toán, việc song song, nhiều bộ phận",
+      "Activity",
+      "“quy trình”, “các bước”, “đồng thời”, phòng ban"
+     ],
+     [
+      "Vòng đời của một object và event làm đổi trạng thái",
+      "State machine",
+      "“trạng thái”, “chuyển sang”, đơn hàng/thang máy/đèn giao thông"
+     ],
+     [
+      "Chia hệ thống thành khối phần mềm và interface",
+      "Component",
+      "module, service, API"
+     ],
+     [
+      "Phần mềm được cài trên máy/server nào",
+      "Deployment",
+      "server, node, `.jar`, mạng"
+     ]
+    ]
+   },
+   "pitfalls": [
+    "Nhầm activity diagram và state machine:\n- Dùng activity diagram để mô tả trạng thái của một object (hay dùng state machine).\n- Ngược lại, dùng state machine để mô tả quy trình nhiều bộ phận.",
+    "Dùng use case diagram để thể hiện thứ tự các bước: thứ tự thuộc activity/sequence.",
+    "Dùng class diagram để mô tả dữ liệu cụ thể (“An 20 tuổi”): đó là object diagram."
+   ]
   }
  ],
  "terms": [
@@ -124,14 +584,62 @@
   {
    "term": "Deployment diagram",
    "def": "Kiến trúc vật lý của phần cứng (node) và phần mềm (artifact)."
+  },
+  {
+   "term": "Lifeline",
+   "def": "Hộp `ten : Class` và đường đứt thẳng đứng biểu diễn một object tham gia sequence diagram."
+  },
+  {
+   "term": "Activation",
+   "def": "Thanh mảnh trên lifeline cho biết object đang thực thi một method."
+  },
+  {
+   "term": "Synchronous / Asynchronous message",
+   "def": "- Sync: mũi tên đặc, bên gửi đợi return (gọi method thường).\n- Async: mũi tên hở, bên gửi không đợi."
+  },
+  {
+   "term": "Return message",
+   "def": "Nét đứt mũi tên hở, trả kết quả về bên gọi."
+  },
+  {
+   "term": "Combined fragment",
+   "def": "Khung `alt` (if/else), `opt` (if), `loop` (lặp), `par` (song song) trong sequence diagram."
+  },
+  {
+   "term": "Guard",
+   "def": "Điều kiện boolean trong `[ ]` quyết định transition/nhánh có được đi hay không."
+  },
+  {
+   "term": "Composite state",
+   "def": "State chứa các state con bên trong."
+  },
+  {
+   "term": "Fork / Join",
+   "def": "Thanh đậm trong activity diagram:\n- Fork tách luồng song song.\n- Join đợi mọi luồng."
+  },
+  {
+   "term": "Swimlane (partition)",
+   "def": "Làn trong activity diagram chỉ bên chịu trách nhiệm từng action."
+  },
+  {
+   "term": "Node / Artifact",
+   "def": "- Node: tài nguyên tính toán (máy, server, JVM).\n- Artifact: file phần mềm triển khai lên node."
+  },
+  {
+   "term": "Communication diagram",
+   "def": "Interaction diagram nhấn mạnh liên kết giữa object, message đánh số `1`, `1.1`..."
   }
  ],
  "examTips": [
-  "4+1 views: nhớ đủ 5 view và người dùng/mối quan tâm tương ứng; Use-Case View ở giữa (end-user, functionality).",
-  "Ghép nhanh diagram với nội dung: use case = actor + chức năng; class = cấu trúc tĩnh; object = instance; state machine = trạng thái + event; activity = luồng hành động; sequence = tương tác theo thời gian; deployment = phần cứng/phần mềm vật lý.",
-  "Phân biệt class diagram (các class, multiplicity) và object diagram (các instance cụ thể, giá trị thuộc tính).",
-  "Sequence diagram thuộc nhóm Interaction diagrams; khối alt biểu diễn rẽ nhánh có điều kiện.",
-  "Slide liệt kê 7 diagram thông dụng: use-case, class, object, state machine, activity, interaction, deployment."
+  "4+1 views: nhớ đủ 5 view và người dùng/mối quan tâm tương ứng.\n- Use-Case View ở giữa (end-user, functionality).",
+  "Ghép nhanh diagram với nội dung:\n- use case = actor + chức năng\n- class = cấu trúc tĩnh\n- object = instance\n- state machine = trạng thái + event\n- activity = luồng hành động\n- sequence = tương tác theo thời gian\n- deployment = phần cứng/phần mềm vật lý",
+  "Phân biệt:\n- Class diagram: các class, multiplicity.\n- Object diagram: các instance cụ thể, giá trị thuộc tính.",
+  "- Sequence diagram thuộc nhóm Interaction diagrams.\n- Khối alt biểu diễn rẽ nhánh có điều kiện.",
+  "Slide liệt kê 7 diagram thông dụng: use-case, class, object, state machine, activity, interaction, deployment.",
+  "Code → sequence:\n- Gọi method = sync (mũi tên đặc)\n- `return` = nét đứt\n- `for/while` = `loop`\n- `if` = `opt`, `if/else` = `alt`\n- `new` = create\n- `this.m()` = self message",
+  "- Decision chọn MỘT nhánh.\n- Fork chạy TẤT CẢ nhánh song song, join đợi đủ.",
+  "Nhãn transition: `event [guard] / action`.",
+  "- Structure: class, object, component, deployment, package.\n- Behavior: use case, activity, state machine, interaction (sequence, communication...)."
  ],
  "quiz": [
   {
@@ -243,6 +751,237 @@
    ],
    "answer": 3,
    "explain": "Instrument là superclass; Bond, Stock, Stock Option nối với nó bằng generalization (tam giác rỗng)."
+  },
+  {
+   "q": "Khi vẽ sequence diagram cho đoạn code sau, khối `if` nên dùng combined fragment nào?\n\n```java\nvoid placeOrder(Cart cart) {\n    double total = cart.getTotal();\n    if (total > 0) {\n        payment.charge(total);\n    }\n}\n```",
+   "options": [
+    "`alt`",
+    "`loop`",
+    "`opt`",
+    "`par`"
+   ],
+   "answer": 2,
+   "explain": "`if` không có `else` → `opt` (một toán hạng, chạy hoặc không).\n- `alt` dùng khi có nhiều nhánh loại trừ như if/else.\n- `loop` cho vòng lặp.\n- `par` cho song song."
+  },
+  {
+   "q": "Đoạn code sau vẽ thành sequence diagram thì phần thân `for` nằm trong fragment nào?\n\n```java\nfor (Item it : cart.getItems()) {\n    inventory.reserve(it);\n}\n```",
+   "options": [
+    "`opt`",
+    "`loop`",
+    "`alt`",
+    "`break`"
+   ],
+   "answer": 1,
+   "explain": "Vòng lặp → `loop`, có thể ghi guard như `[for each item]`.\n- Mỗi lần lặp gửi một message `reserve(item)` tới `:Inventory`."
+  },
+  {
+   "q": "Return message trong sequence diagram được vẽ thế nào?",
+   "options": [
+    "Nét đứt, đầu mũi tên hở, quay về bên gọi",
+    "Nét liền, đầu mũi tên đặc",
+    "Nét liền, đầu mũi tên hở",
+    "Hình chữ nhật mảnh trên lifeline"
+   ],
+   "answer": 0,
+   "explain": "Return = nét đứt.\n- Nét liền mũi tên đặc là sync message.\n- Nét liền mũi tên hở là async.\n- Hình chữ nhật mảnh là activation."
+  },
+  {
+   "q": "Message bất đồng bộ (asynchronous) khác message đồng bộ ở điểm nào?",
+   "options": [
+    "Async luôn có return message nét đứt",
+    "Async chỉ dùng cho self message",
+    "Async vẽ nét đứt",
+    "Bên gửi async không đợi bên nhận xử lý xong; ký hiệu đầu mũi tên hở"
+   ],
+   "answer": 3,
+   "explain": "Khác nhau ở chỗ bên gửi có đợi hay không:\n- Sync: mũi tên đặc, bên gửi bị chặn tới khi có kết quả (như gọi method thường).\n- Async: mũi tên hở, bên gửi tiếp tục ngay.\n- Cả hai đều nét liền; nét đứt là return."
+  },
+  {
+   "q": "Thanh hình chữ nhật mảnh trên lifeline (activation) cho biết điều gì?",
+   "options": [
+    "Object đã bị hủy",
+    "Khoảng thời gian object đang thực thi một method",
+    "Object là một actor",
+    "Message bị lỗi"
+   ],
+   "answer": 1,
+   "explain": "Activation (execution specification) bắt đầu khi object nhận message và kết thúc khi trả về.\n- Object bị hủy được ký hiệu bằng dấu X ở cuối lifeline."
+  },
+  {
+   "q": "Cho đoạn code sau, `main` gọi `a.run()`. Ngay SAU message `foo()` (từ `:A` tới `:B`), message tiếp theo được gửi là gì?\n\n```java\nclass A {\n    B b;\n    void run() { b.foo(); b.bar(); }\n}\nclass B {\n    C c;\n    void foo() { c.baz(); }\n    void bar() { }\n}\n```",
+   "options": [
+    "`bar()` từ `:A` tới `:B`",
+    "Return từ `:B` về `:A`",
+    "`baz()` từ `:B` tới `:C`",
+    "`run()` từ `:A` tới `:B`"
+   ],
+   "answer": 2,
+   "explain": "Lời gọi sync: khi `foo()` đang chạy, nó gọi `c.baz()` trước.\n- Thứ tự: `run()` → `foo()` → `baz()` → return baz → return foo → `bar()`.\n- `bar()` chỉ được gửi sau khi `foo()` trả về."
+  },
+  {
+   "q": "Trong sequence diagram, dòng `Order o = new Order(cart);` được biểu diễn thế nào?",
+   "options": [
+    "Message tạo (create) tới một lifeline mới xuất hiện ngay tại độ cao đó",
+    "Lifeline `Order` có sẵn ở đầu diagram và nhận message `new`",
+    "Fragment `opt`",
+    "Không vẽ vì constructor không phải method"
+   ],
+   "answer": 0,
+   "explain": "Object được tạo giữa chừng thì hộp lifeline của nó bắt đầu ở đúng thời điểm message create.\n- Message create thường nét đứt, nhãn `«create»` hoặc `new`.\n- Lifeline có sẵn ở đỉnh nghĩa là object tồn tại từ trước."
+  },
+  {
+   "q": "Lời gọi `this.validate()` bên trong một method được vẽ thế nào trong sequence diagram?",
+   "options": [
+    "Message tới lifeline mới",
+    "Return message",
+    "Fragment `par`",
+    "Self message: mũi tên vòng quay lại chính lifeline đó"
+   ],
+   "answer": 3,
+   "explain": "Gọi method của chính object → self message (thường kèm một activation lồng trên cùng lifeline)."
+  },
+  {
+   "q": "Trong activity diagram, sau một FORK có hai nhánh A và B, điều gì xảy ra?",
+   "options": [
+    "Chỉ một trong hai nhánh chạy tùy guard",
+    "A chạy xong rồi B mới chạy",
+    "Không nhánh nào chạy cho tới khi có join",
+    "A và B chạy song song (đồng thời)"
+   ],
+   "answer": 3,
+   "explain": "Fork tách luồng điều khiển thành các luồng song song.\n- Chọn một nhánh theo guard là decision.\n- Join là nơi đợi các nhánh xong."
+  },
+  {
+   "q": "Điểm khác nhau giữa JOIN và MERGE trong activity diagram?",
+   "options": [
+    "Join đợi TẤT CẢ luồng song song tới mới đi tiếp; merge cho đi tiếp ngay khi một nhánh tới",
+    "Join là hình thoi, merge là thanh đậm",
+    "Hai ký hiệu như nhau",
+    "Merge đợi tất cả, join chỉ đợi một"
+   ],
+   "answer": 0,
+   "explain": "Join và merge gộp hai kiểu luồng khác nhau:\n- Join (thanh đậm) đồng bộ các luồng do fork tạo ra.\n- Merge (hình thoi) gộp các nhánh loại trừ của decision, chỉ một nhánh thực sự tới."
+  },
+  {
+   "q": "Trong activity diagram, swimlane (partition) dùng để làm gì?",
+   "options": [
+    "Biểu diễn vòng lặp",
+    "Biểu diễn trạng thái object",
+    "Chia action theo bên chịu trách nhiệm (người, bộ phận, hệ thống)",
+    "Biểu diễn phần cứng"
+   ],
+   "answer": 2,
+   "explain": "Mỗi làn là một bên thực hiện; action nằm trong làn nào là do bên đó làm.\n- Rất hợp cho quy trình nghiệp vụ nhiều phòng ban."
+  },
+  {
+   "q": "Transition có nhãn `pay(amount) [amount >= total] / markPaid()`. Phần `[amount >= total]` là gì?",
+   "options": [
+    "Event",
+    "Action",
+    "State",
+    "Guard"
+   ],
+   "answer": 3,
+   "explain": "Cú pháp `event [guard] / action`:\n- `pay(amount)` là event.\n- `[amount >= total]` là guard (phải đúng mới chuyển).\n- `markPaid()` là action thực hiện khi chuyển."
+  },
+  {
+   "q": "Trong state machine thang máy của slide, thang đang ở `Idle` và xảy ra event `time-out`. Thang chuyển sang state nào?",
+   "options": [
+    "On first floor",
+    "Moving to first floor",
+    "Moving down",
+    "Vẫn ở Idle"
+   ],
+   "answer": 1,
+   "explain": "Theo slide: `Idle --time-out--> Moving to first floor`.\n- Sau đó `arrive at first floor` mới đưa về `On first floor`."
+  },
+  {
+   "q": "Composite state `Fulfilling` chứa `Packing`, `InTransit`, `Delivered`. Một transition đi RA từ biên của `Fulfilling` có ý nghĩa gì?",
+   "options": [
+    "Chỉ áp dụng khi đang ở `Packing`",
+    "Áp dụng dù object đang ở bất kỳ state con nào của `Fulfilling`",
+    "Không hợp lệ trong UML",
+    "Biến `Fulfilling` thành final state"
+   ],
+   "answer": 1,
+   "explain": "Transition từ composite state được thừa hưởng bởi mọi state con.\n- Nhờ vậy không phải vẽ cùng một mũi tên ra từ từng state con."
+  },
+  {
+   "q": "Cần mô tả vòng đời của một đơn hàng: Mới → Đã thanh toán → Đang giao → Hoàn tất, có thể bị hủy. Nên dùng diagram nào?",
+   "options": [
+    "State machine diagram",
+    "Class diagram",
+    "Deployment diagram",
+    "Use case diagram"
+   ],
+   "answer": 0,
+   "explain": "Vòng đời và các event làm đổi trạng thái của MỘT object → state machine.\n- Class diagram chỉ có thể ghi `status` là attribute, không thể hiện chuyển trạng thái."
+  },
+  {
+   "q": "Cần mô tả quy trình xử lý đơn: khách đặt, kho đóng gói SONG SONG với kế toán thu tiền, rồi giao hàng. Diagram phù hợp nhất?",
+   "options": [
+    "Object diagram",
+    "Deployment diagram",
+    "Activity diagram với swimlane và fork/join",
+    "Class diagram"
+   ],
+   "answer": 2,
+   "explain": "Quy trình nhiều bên, có việc song song → activity diagram.\n- Swimlane cho các bên.\n- Fork/join cho song song."
+  },
+  {
+   "q": "Communication diagram khác sequence diagram ở điểm nào?",
+   "options": [
+    "Communication diagram mô tả phần cứng",
+    "Communication diagram không có message",
+    "Communication diagram là structure diagram",
+    "Cùng thông tin tương tác nhưng nhấn mạnh liên kết giữa object; thứ tự thể hiện bằng số `1`, `1.1`, `2`..."
+   ],
+   "answer": 3,
+   "explain": "Cả hai đều là interaction diagram (behavior).\n- Sequence có trục thời gian dọc.\n- Communication bỏ trục thời gian, dùng số thứ tự lồng nhau trên các link."
+  },
+  {
+   "q": "Trong deployment diagram thư viện, `borrower.jar` là gì?",
+   "options": [
+    "Node",
+    "Actor",
+    "Component interface",
+    "Artifact được deploy lên node `:LibraryAppServer`"
+   ],
+   "answer": 3,
+   "explain": "File phần mềm triển khai (`.jar`) là artifact.\n- Node là tài nguyên tính toán (server) chứa artifact."
+  },
+  {
+   "q": "Class diagram thường thuộc view nào trong 4+1 views?",
+   "options": [
+    "Deployment View",
+    "Process View",
+    "Logical View",
+    "Implementation View"
+   ],
+   "answer": 2,
+   "explain": "Logical View dành cho analysts/designers, quan tâm Structure: class diagram là diagram chính của view này.\n- Implementation view thiên về component/package.\n- Deployment view thiên về node."
+  },
+  {
+   "q": "Trong object diagram, `bob : Author` có `age = 32`, nối với hai object `Computer`. Phát biểu nào đúng?",
+   "options": [
+    "Mỗi hộp là một object cụ thể; đường nối là link, instance của association `Uses`",
+    "Mỗi hộp là một class",
+    "Đường nối phải ghi multiplicity `1..*`",
+    "Object diagram mô tả thứ tự gọi method"
+   ],
+   "answer": 0,
+   "explain": "Object diagram là ảnh chụp các instance:\n- Tên dạng `ten : Class` (gạch chân).\n- Giá trị attribute cụ thể.\n- Link không mang multiplicity.\n- Thứ tự gọi method là việc của sequence diagram."
+  },
+  {
+   "q": "Trong activity diagram printer server của slide, nếu disk status là `[full]` thì điều gì xảy ra?",
+   "options": [
+    "Vẫn tạo PostScript file rồi in",
+    "Hiện MessageBox “Disk full” rồi kết thúc, không gọi `Printer.Print(file)`",
+    "Lưu file vào Queue",
+    "Quay lại kiểm tra disk status mãi mãi"
+   ],
+   "answer": 1,
+   "explain": "Nhánh `[full]` chỉ hiện thông báo Disk full rồi tới activity final.\n- Lưu vào Queue là nhánh `[printer busy]` trong sequence diagram print server, không phải activity diagram này."
   }
  ]
 }

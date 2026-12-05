@@ -5,7 +5,7 @@ import { useState } from 'react';
 import { ORDER, allCards, allQuestions, shuffle, type Lecture } from '../lib/data';
 import { Cards } from './Cards';
 import { Quiz } from './Quiz';
-import { CodeBlock, Diagram, Fmt } from './Rich';
+import { CodeBlock, DataTable, Diagram, Fmt } from './Rich';
 import { useStore } from './StoreProvider';
 
 type Tab = 'summary' | 'terms' | 'cards' | 'quiz';
@@ -46,8 +46,41 @@ function Summary({ d }: { d: Lecture }) {
               ))}
             </ul>
           )}
+          {[...(s.table ? [s.table] : []), ...(s.tables || [])].map((t, j) => (
+            <DataTable key={`t${j}`} {...t} />
+          ))}
           {s.code && <CodeBlock src={s.code} />}
           {s.mermaid && <Diagram src={s.mermaid} />}
+          {(s.diagrams || []).map((g, j) => (
+            <Diagram key={`g${j}`} {...g} />
+          ))}
+          {(s.examples || []).map((ex, j) => (
+            <div className="example" key={`e${j}`}>
+              {ex.title && (
+                <div className="example-title">
+                  <Fmt text={ex.title} />
+                </div>
+              )}
+              <CodeBlock src={ex.code} lang={ex.lang} />
+              {ex.explain && (
+                <div className="example-explain">
+                  <Fmt text={ex.explain} />
+                </div>
+              )}
+            </div>
+          ))}
+          {s.pitfalls && s.pitfalls.length > 0 && (
+            <div className="pitfalls">
+              <b>Sai lầm hay gặp</b>
+              <ul>
+                {s.pitfalls.map((p, j) => (
+                  <li key={j}>
+                    <Fmt text={p} />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {s.note && (
             <div className="note">
               <b>Lưu ý: </b>
@@ -131,9 +164,9 @@ export function LectureView({ lecture: d }: { lecture: Lecture }) {
               <b>
                 <Fmt text={t.term} />
               </b>
-              <p>
+              <div className="term-def">
                 <Fmt text={t.def} />
-              </p>
+              </div>
             </div>
           ))}
         </div>

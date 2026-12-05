@@ -2,116 +2,411 @@
  "id": "05",
  "title": "Some Techniques in Class Building",
  "tagline": "Overloading method/constructor, this, final và static, varargs và cơ chế truyền tham số pass-by-value trong Java.",
- "summary": "Bài này trình bày các kỹ thuật xây dựng class: method overloading (cùng tên, khác signature) và constructor overloading kết hợp từ khoá this để gọi constructor khác. Tiếp theo là constant member (final, static final) và phân biệt thành viên static (dùng chung cho cả class) với thành viên instance (riêng từng object), kèm quy tắc static context. Cuối cùng là varargs và cách Java truyền đối số: luôn pass-by-value, với object thì truyền bản copy của reference nên sửa trạng thái object có hiệu lực nhưng gán lại/hoán đổi reference thì không.",
+ "summary": "Bài này trình bày các kỹ thuật xây dựng class:\n- Method overloading: cùng tên, khác signature\n  - Luật compiler chọn method: khớp đúng → widening → boxing → varargs\n- Constructor overloading kết hợp `this(...)` để gọi constructor khác (constructor chaining)\n- `final`:\n  - Hằng, field gán một lần\n  - Method không override, class không kế thừa\n- Thành viên `static` (dùng chung cho cả class) và thành viên instance (riêng từng object)\n  - Quy tắc static context và thứ tự khởi tạo\n- Varargs\n- Cách Java truyền đối số: luôn pass-by-value\n  - Với object: truyền bản copy của reference\n  - Sửa trạng thái object có hiệu lực; gán lại/hoán đổi reference thì không",
  "sections": [
   {
-   "heading": "Method overloading (nạp chồng phương thức)",
+   "heading": "1. Method overloading (nạp chồng phương thức)",
    "points": [
     "Overloading: các method trong cùng một class có cùng tên nhưng khác signature.",
-    "Signature của method gồm: tên method + số lượng tham số + kiểu của các tham số (kiểu trả về KHÔNG nằm trong signature).",
-    "Nếu số tham số bằng nhau thì kiểu tham số phải khác nhau.",
-    "Chỉ coi là overloading khi các method thuộc cùng một class; chỉ nên dùng cho các method cùng mô tả một loại công việc, không lạm dụng.",
-    "Lúc compile, compiler dựa vào số lượng/kiểu đối số để chọn method phù hợp; nếu không có method nào hoặc có nhiều hơn một method phù hợp thì báo lỗi.",
-    "Lợi ích: cùng một tên cho cùng một tác vụ, lập trình viên chỉ nhớ một tên (vd System.out.println() có ~10 phiên bản: boolean, char[], char, double, float, int, long, Object, String và không tham số)."
+    "Signature của method gồm:\n- Tên method\n- Số lượng tham số\n- Kiểu (và thứ tự kiểu) của các tham số\n- KHÔNG nằm trong signature: kiểu trả về, access modifier, tên tham số, `static`",
+    "Nếu số tham số bằng nhau thì kiểu tham số phải khác nhau:\n- Đổi thứ tự kiểu cũng tạo signature khác\n- `m(int, String)` và `m(String, int)` là overload hợp lệ",
+    "Slide:\n- Chỉ coi là overloading khi các method thuộc cùng một class\n- Chỉ nên dùng cho các method cùng mô tả một loại công việc, không lạm dụng\n- (Thực tế subclass cũng có thể overload method kế thừa từ lớp cha.)",
+    "Overloading được quyết định lúc compile (static binding):\n- Compiler dựa vào số lượng/kiểu KHAI BÁO của đối số để chọn method\n- Báo lỗi biên dịch nếu:\n  - Không có method nào phù hợp, hoặc\n  - Có nhiều method phù hợp mà không cái nào cụ thể hơn (ambiguous)",
+    "Lợi ích: cùng một tên cho cùng một tác vụ, lập trình viên chỉ nhớ một tên\n- Vd `System.out.println()` có 10 phiên bản: `boolean`, `char[]`, `char`, `double`, `float`, `int`, `long`, `Object`, `String` và không tham số"
    ],
    "code": "class MyDate {\n    int year, month, day;\n    public boolean setMonth(int m) { /* ... */ return true; }\n    public boolean setMonth(String s) { /* ... */ return true; }\n}\npublic class Test {\n    public static void main(String args[]) {\n        MyDate d = new MyDate();\n        d.setMonth(9);\n        d.setMonth(\"September\");\n    }\n}",
-   "note": "Chỉ khác kiểu trả về hoặc khác access modifier hoặc khác tên tham số thì KHÔNG phải overloading mà là lỗi trùng method (duplicate). Với test(String a, int b): test(String b, int a), private int test(String a, int b) đều trùng signature."
+   "table": {
+    "title": "Cho sẵn public double test(String a, int b). Khai báo thêm nào hợp lệ?",
+    "head": [
+     "Khai báo thêm",
+     "Kết quả",
+     "Lý do"
+    ],
+    "rows": [
+     [
+      "`double test(int b)`",
+      "Overload hợp lệ",
+      "Khác số tham số"
+     ],
+     [
+      "`double test(int b, String a)`",
+      "Overload hợp lệ",
+      "Khác thứ tự kiểu"
+     ],
+     [
+      "`double test(String a, long b)`",
+      "Overload hợp lệ",
+      "Khác kiểu tham số thứ hai"
+     ],
+     [
+      "`int test(String a, int b)`",
+      "Lỗi trùng method",
+      "Chỉ khác kiểu trả về"
+     ],
+     [
+      "`private double test(String a, int b)`",
+      "Lỗi trùng method",
+      "Chỉ khác access modifier"
+     ],
+     [
+      "`double test(String x, int y)`",
+      "Lỗi trùng method",
+      "Chỉ khác tên tham số"
+     ],
+     [
+      "`static double test(String a, int b)`",
+      "Lỗi trùng method",
+      "`static` không thuộc signature"
+     ]
+    ]
+   },
+   "note": "Chỉ khác kiểu trả về, khác access modifier hoặc khác tên tham số thì KHÔNG phải overloading mà là lỗi trùng method (duplicate).\n- Với `test(String a, int b)`: `test(String b, int a)`, `private int test(String a, int b)` đều trùng signature"
   },
   {
-   "heading": "Chọn method khi overload với kiểu nguyên thủy",
+   "heading": "2. Compiler chọn method nào khi overload",
    "points": [
-    "Compiler ưu tiên method khớp đúng kiểu; nếu không có thì mở rộng (widening) kiểu đối số lên kiểu gần nhất: byte -> short -> int -> long -> float -> double; char -> int -> long -> float -> double.",
-    "Với f1 có đủ char/byte/short/int/long/float/double: f1(5) gọi f1(int); f1(char) gọi f1(char); f1(byte) gọi f1(byte); f1(float) gọi f1(float).",
-    "Với f2 chỉ có short/int/long/float: f2(5) -> int; char x -> f2(int) (char là unsigned 0..2^16-1 nên không vừa short); byte y -> f2(short); float z -> f2(float).",
-    "f2(5.5): 5.5 là double, không có f2(double) và double không tự thu hẹp xuống float/long -> lỗi biên dịch."
+    "Compiler ưu tiên method khớp đúng kiểu; nếu không có thì mở rộng (widening) kiểu đối số lên kiểu gần nhất:\n- `byte` → `short` → `int` → `long` → `float` → `double`\n- `char` → `int` → `long` → `float` → `double`",
+    "Với `f1` có đủ `char`/`byte`/`short`/`int`/`long`/`float`/`double`:\n- `f1(5)` gọi `f1(int)`\n- `f1(char)` gọi `f1(char)`\n- `f1(byte)` gọi `f1(byte)`\n- `f1(float)` gọi `f1(float)`",
+    "Với `f2` chỉ có `short`/`int`/`long`/`float`:\n- `f2(5)` → `int`\n- `char x` → `f2(int)`\n  - `char` là unsigned $0$ đến $2^{16}-1$ nên không vừa `short`\n- `byte y` → `f2(short)`\n- `float z` → `f2(float)`",
+    "`f2(5.5)` → lỗi biên dịch:\n- `5.5` là `double`, không có `f2(double)`\n- `double` không tự thu hẹp xuống `float`/`long`",
+    "(mở rộng) Luật đầy đủ chia 3 giai đoạn:\n- (1) Chỉ khớp đúng + widening\n- (2) Cho thêm boxing/unboxing (`int` ↔ `Integer`)\n- (3) Cho thêm varargs\n- Giai đoạn nào có ứng viên thì dừng ở đó và chọn method cụ thể nhất (most specific)\n- Vì vậy widening thắng boxing, boxing thắng varargs",
+    "Most specific: method A cụ thể hơn B nếu mọi đối số hợp lệ cho A cũng hợp lệ cho B\n- Vd `m(int)` cụ thể hơn `m(long)`, `m(String)` cụ thể hơn `m(Object)`\n- Nếu không phân định được → ambiguous",
+    "Boxing chỉ đi tới đúng wrapper rồi mới widening reference:\n- `int` → `Integer` → `Number`/`Object`: được\n- `int` → `Long`: không được"
    ],
    "code": "void f2(short x) { prt(\"f2(short)\"); }\nvoid f2(int x)   { prt(\"f2(int)\"); }\nvoid f2(long x)  { prt(\"f2(long)\"); }\nvoid f2(float x) { prt(\"f2(float)\"); }\n\nf2(5);                 // f2(int)\nchar x = 'a'; f2(x);   // f2(int)\nbyte y = 0;   f2(y);   // f2(short)\nfloat z = 0;  f2(z);   // f2(float)\n// f2(5.5);           // loi bien dich",
-   "note": "Phạm vi: byte -128..127; short -2^15..2^15-1; char 0..2^16-1 (unsigned); int -2^31..2^31-1."
+   "table": {
+    "title": "Thứ tự ưu tiên khi chọn overload",
+    "head": [
+     "Ưu tiên",
+     "Cách khớp",
+     "Ví dụ: gọi m(5)",
+     "Được chọn"
+    ],
+    "rows": [
+     [
+      "1",
+      "Khớp đúng kiểu",
+      "`m(int)` và `m(long)`",
+      "`m(int)`"
+     ],
+     [
+      "2",
+      "Widening primitive",
+      "`m(long)` và `m(Integer)`",
+      "`m(long)`"
+     ],
+     [
+      "3",
+      "Boxing/unboxing (rồi widening reference)",
+      "`m(Object)` và `m(int...)`",
+      "`m(Object)` (qua `Integer`)"
+     ],
+     [
+      "4",
+      "Varargs",
+      "chỉ có `m(int...)`",
+      "`m(int...)`"
+     ],
+     [
+      "—",
+      "Không giai đoạn nào khớp",
+      "chỉ có `m(Long)`",
+      "Lỗi biên dịch"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Quy trình chọn method overload",
+     "src": "flowchart TD\n  S[\"Gọi m(args)\"] --> P1{\"Giai đoạn 1<br/>khớp đúng hoặc widening<br/>không boxing, không varargs\"}\n  P1 -->|\"có ứng viên\"| MS[\"Chọn method cụ thể nhất\"]\n  P1 -->|\"không\"| P2{\"Giai đoạn 2<br/>cho phép boxing/unboxing\"}\n  P2 -->|\"có ứng viên\"| MS\n  P2 -->|\"không\"| P3{\"Giai đoạn 3<br/>cho phép varargs\"}\n  P3 -->|\"có ứng viên\"| MS\n  P3 -->|\"không\"| E1[\"Lỗi biên dịch<br/>no suitable method found\"]\n  MS --> Q{\"Có duy nhất một<br/>method cụ thể nhất?\"}\n  Q -->|\"có\"| OK[\"Gọi method đó\"]\n  Q -->|\"không\"| E2[\"Lỗi biên dịch<br/>reference to m is ambiguous\"]",
+     "caption": "- Compiler dừng ở giai đoạn sớm nhất có ứng viên, kể cả khi giai đoạn sau có method 'khớp hơn' về mặt trực giác.\n- Toàn bộ quyết định diễn ra lúc biên dịch."
+    },
+    {
+     "title": "Widening primitive dùng khi chọn overload",
+     "src": "flowchart LR\n  BY[byte] --> SH[short]\n  SH --> IN[int]\n  CH[char] --> IN\n  IN --> LO[long]\n  LO --> FL[float]\n  FL --> DO[double]",
+     "caption": "Đối số được nâng theo chiều mũi tên tới method gần nhất.\n- `char` không có mũi tên sang `short` nên `f2(char)` nhảy tới `f2(int)`\n- `double` ở cuối chuỗi nên không có đường xuống `float`"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Các tình huống hay ra thi",
+     "code": "static void a(long x)    { System.out.println(\"long\"); }\nstatic void a(Integer x) { System.out.println(\"Integer\"); }\n// a(5);   -> long     (widening thắng boxing)\n\nstatic void b(Object o)  { System.out.println(\"Object\"); }\nstatic void b(int... x)  { System.out.println(\"varargs\"); }\n// b(5);   -> Object   (boxing int->Integer->Object thắng varargs)\n\nstatic void c(Object o)  { System.out.println(\"Object\"); }\nstatic void c(String s)  { System.out.println(\"String\"); }\n// c(null); -> String  (String cụ thể hơn Object)\n\nstatic void e(String s)  { }\nstatic void e(Integer i) { }\n// e(null); -> lỗi biên dịch: ambiguous\n\nstatic void g(long a, int b) { }\nstatic void g(int a, long b) { }\n// g(1, 1); -> lỗi biên dịch: ambiguous"
+    }
+   ],
+   "pitfalls": [
+    "Nghĩ `m(5)` sẽ chọn `m(Integer)` vì 'giống kiểu hơn' `m(long)`: sai, widening luôn được xét trước boxing.",
+    "Nghĩ `int` tự boxing thành `Long`: không có chuyển đổi đó."
+   ],
+   "note": "Phạm vi:\n- `byte`: $-128$ đến $127$\n- `short`: $-2^{15}$ đến $2^{15}-1$\n- `char`: $0$ đến $2^{16}-1$ (unsigned)\n- `int`: $-2^{31}$ đến $2^{31}-1$"
   },
   {
-   "heading": "Constructor overloading và từ khoá this",
+   "heading": "3. Constructor overloading và từ khoá this",
    "points": [
-    "Constructor thường được overload để khởi tạo đối tượng theo nhiều cách khác nhau (số lượng constructor tuỳ ý, tuân theo nguyên tắc overloading).",
-    "this tham chiếu đến đối tượng hiện tại; truy cập attribute/method qua toán tử '.', ví dụ this.owner = owner; để phân biệt tham số và thuộc tính trùng tên.",
-    "Trong constructor, this(parameters) gọi constructor khác của cùng class; PHẢI là câu lệnh đầu tiên trong constructor.",
-    "Ví dụ Ship: constructor nhiều tham số gọi constructor ít tham số hơn qua this(...) để tránh lặp code."
+    "Constructor thường được overload để khởi tạo đối tượng theo nhiều cách khác nhau:\n- Số lượng constructor tuỳ ý\n- Tuân theo nguyên tắc overloading",
+    "`this` tham chiếu đến đối tượng hiện tại:\n- Truy cập attribute/method qua toán tử `.`\n- Vd `this.owner = owner;` để phân biệt tham số và thuộc tính trùng tên",
+    "Trong constructor, `this(parameters)` gọi constructor khác của cùng class (constructor chaining):\n- PHẢI là câu lệnh đầu tiên trong constructor\n- Chỉ được gọi trong constructor (không gọi trong method thường)",
+    "Ví dụ `Ship`: constructor nhiều tham số gọi constructor ít tham số hơn qua `this(...)`:\n- Tránh lặp code\n- Logic khởi tạo chung chỉ viết một chỗ",
+    "Không được tạo vòng lặp gọi nhau:\n- `A() { this(1); }` và `A(int x) { this(); }` → lỗi biên dịch recursive constructor invocation"
    ],
    "code": "public class BankAccount {\n    private String owner;\n    private double balance;\n    public BankAccount() { owner = \"noname\"; }\n    public BankAccount(String o, double b) { owner = o; balance = b; }\n}\n\npublic class Ship {\n    private double x = 0.0, y = 0.0;\n    private double speed = 1.0, direction = 0.0;\n    public String name;\n    public Ship(String name) { this.name = name; }\n    public Ship(String name, double x, double y) {\n        this(name); this.x = x; this.y = y;\n    }\n    public Ship(String name, double x, double y,\n                double speed, double direction) {\n        this(name, x, y);\n        this.speed = speed;\n        this.direction = direction;\n    }\n}",
    "mermaid": "flowchart LR\n  A[\"Ship 5 tham so\"] -->|this name x y| B[\"Ship 3 tham so\"]\n  B -->|this name| C[\"Ship 1 tham so\"]",
-   "note": "this(...) phải là lệnh đầu tiên; không thể gọi this(...) và super(...) cùng lúc trong một constructor. Thứ tự thực thi: constructor ở cuối chuỗi (ít tham số nhất) chạy xong trước, rồi mới đến phần thân của constructor gọi nó."
-  },
-  {
-   "heading": "Constant members (final)",
-   "points": [
-    "Constant member: attribute/method không thể thay đổi giá trị/nội dung trong quá trình sử dụng.",
-    "Cú pháp: access_modifier final data_type CONSTANT_VARIABLE = value;",
-    "Hằng liên quan đến cả class thường khai báo là static final để truy cập dễ dàng; quy ước tên viết HOA toàn bộ.",
-    "Với mảng khai báo final, tham chiếu không đổi được sang mảng khác (nội dung phần tử vẫn sửa được)."
+   "diagrams": [
+    {
+     "title": "Thứ tự chạy khi new Ship với 5 tham số",
+     "src": "sequenceDiagram\n  participant M as main\n  participant C5 as Ship 5 tham số\n  participant C3 as Ship 3 tham số\n  participant C1 as Ship 1 tham số\n  M->>C5: new Ship(\"Titanic\", 1, 2, 3, 90)\n  C5->>C3: this(name, x, y) - dòng đầu tiên\n  C3->>C1: this(name) - dòng đầu tiên\n  C1->>C1: super(), khởi tạo field, gán this.name\n  C1-->>C3: xong\n  C3->>C3: gán this.x, this.y\n  C3-->>C5: xong\n  C5->>C5: gán this.speed, this.direction\n  C5-->>M: reference tới object Ship",
+     "caption": "- Lời gọi đi xuống từ constructor nhiều tham số tới ít tham số.\n- Phần thân chạy theo chiều ngược lại: constructor cuối chuỗi xong trước.\n- Khởi tạo field (`x = 0.0`, `speed = 1.0`...) chạy ở constructor cuối chuỗi, trước thân của nó."
+    }
    ],
-   "code": "final double PI = 3.141592653589793;\npublic final int VAL_THREE = 39;\nprivate final int[] A = { 1, 2, 3, 4, 5, 6 };\npublic static final int MAX_SIZE = 100;   // hang cua class",
-   "note": "final áp dụng cho biến = gán đúng một lần. final với reference chỉ cố định reference, không cố định trạng thái đối tượng."
-  },
-  {
-   "heading": "Static (classifier) member vs instance member",
-   "points": [
-    "Instance member: thuộc từng đối tượng; mỗi object có bản copy riêng; chỉ truy cập qua object; giá trị khác nhau giữa các object.",
-    "Static (class/classifier) member: thuộc cả class, dùng chung (shared) cho mọi object; truy cập qua tên class mà không cần tạo object; giá trị giống nhau cho mọi object.",
-    "Sửa giá trị static qua một object sẽ thay đổi giá trị đó cho TẤT CẢ object của class.",
-    "Static method chỉ truy cập được static attribute và gọi được static method trong cùng class (không dùng được thành viên instance, không dùng this).",
-    "Gọi instance member từ static context -> lỗi: non-static variable/method cannot be referenced from a static context.",
-    "Ví dụ trong thư viện: JOptionPane.showMessageDialog(...), JOptionPane.ERROR_MESSAGE, Math.PI, MyUtils.mean(arr)."
+   "pitfalls": [
+    "Đặt `this(...)` sau một lệnh khác → lỗi call to this must be first statement in constructor.",
+    "Gọi `this(...)` trong method thường → lỗi biên dịch."
    ],
-   "code": "class TestStatic {\n    public static int iStatic;\n    public int iNonStatic;\n}\npublic class TestS {\n    public static void main(String[] args) {\n        TestStatic obj1 = new TestStatic();\n        obj1.iStatic = 10; obj1.iNonStatic = 11;\n        System.out.println(obj1.iStatic + \",\" + obj1.iNonStatic); // 10,11\n        TestStatic obj2 = new TestStatic();\n        System.out.println(obj2.iStatic + \",\" + obj2.iNonStatic); // 10,0\n        obj2.iStatic = 12;\n        System.out.println(obj1.iStatic + \",\" + obj1.iNonStatic); // 12,11\n    }\n}\n\npublic class Demo {\n    int i = 0;\n    void increase() { i++; }\n    public static void main(String[] args) {\n        increase();            // LOI: non-static method in static context\n        System.out.println(i); // LOI: non-static variable in static context\n    }\n}",
-   "note": "Bẫy hay thi: static field dùng chung nên obj2 thấy iStatic = 10 dù chỉ obj1 gán; còn iNonStatic của obj2 là giá trị mặc định 0."
+   "note": "- `this(...)` phải là lệnh đầu tiên; không thể gọi `this(...)` và `super(...)` cùng lúc trong một constructor.\n- Thứ tự thực thi:\n  - Constructor ở cuối chuỗi (ít tham số nhất) chạy xong trước\n  - Rồi mới đến phần thân của constructor gọi nó\n- Quy tắc 'lệnh đầu tiên' áp dụng cho Java 8–21\n  - Java 25 (flexible constructor bodies) cho phép một số lệnh không dùng `this` đứng trước"
   },
   {
-   "heading": "Variable arguments (varargs)",
+   "heading": "4. Constant members (final)",
    "points": [
-    "Varargs cho phép truyền số lượng đối số tuỳ ý: methodName(data_type... parameterName).",
-    "Bên trong method, tham số varargs được xem như một mảng (dùng .length, chỉ số []).",
-    "Có thể truyền một mảng hoặc một dãy các đối số rời; cũng có thể truyền 0 đối số.",
-    "Ví dụ chuẩn: System.out.printf(String format, Object... args)."
+    "Constant member: attribute không thể thay đổi giá trị sau khi gán.\n- Với method, `final` nghĩa là không được override ở subclass (không phải 'nội dung không đổi')",
+    "Cú pháp: `access_modifier final data_type CONSTANT_VARIABLE = value;`",
+    "Hằng liên quan đến cả class thường khai báo là `static final`:\n- Truy cập dễ dàng qua tên class và chỉ có một bản\n- Quy ước tên viết HOA toàn bộ (`MAX_SIZE`)",
+    "Quy tắc gán field `final`:\n- Field `final` không gán lúc khai báo (blank final): phải được gán đúng một lần trong MỌI constructor\n- `static final`: phải gán lúc khai báo hoặc trong static block",
+    "Với mảng/object khai báo `final`:\n- Tham chiếu không đổi được sang mảng/object khác\n- Nội dung phần tử, state object vẫn sửa được"
+   ],
+   "table": {
+    "title": "final áp dụng cho từng loại",
+    "head": [
+     "Đặt final trước",
+     "Ý nghĩa",
+     "Ví dụ lỗi"
+    ],
+    "rows": [
+     [
+      "Biến local / tham số",
+      "Chỉ gán được một lần",
+      "`final int x = 1; x = 2;`"
+     ],
+     [
+      "Field",
+      "Gán đúng một lần (khai báo hoặc constructor)",
+      "Setter gán lại field `final`"
+     ],
+     [
+      "Reference",
+      "Không trỏ sang object khác; state object vẫn đổi được",
+      "`final int[] A = {1}; A = new int[2];`"
+     ],
+     [
+      "Method (mở rộng)",
+      "Subclass không override được",
+      "Override method `final` của cha"
+     ],
+     [
+      "Class (mở rộng)",
+      "Không kế thừa được (vd `String`, `Math`)",
+      "`class MyString extends String`"
+     ]
+    ]
+   },
+   "code": "final double PI = 3.141592653589793;\npublic final int VAL_THREE = 39;\nprivate final int[] A = { 1, 2, 3, 4, 5, 6 };\npublic static final int MAX_SIZE = 100;   // hang cua class\n\nA[0] = 10;            // OK: sửa phần tử\n// A = new int[3];    // LỖI: không đổi được reference final",
+   "diagrams": [
+    {
+     "title": "final reference: khoá mũi tên, không khoá object",
+     "src": "flowchart LR\n  subgraph Ref[\"field final A\"]\n    AR[\"A - final\"]\n  end\n  subgraph Heap\n    O1[\"int[6]<br/>10, 2, 3, 4, 5, 6\"]\n    O2[\"int[3] mới\"]\n  end\n  AR -->|\"cố định\"| O1\n  AR -.-x|\"A = new int[3] lỗi\"| O2",
+     "caption": "- `final` cố định giá trị của biến; với reference đó là địa chỉ object.\n- Nội dung object (phần tử mảng) vẫn sửa được."
+    }
+   ],
+   "note": "- `final` áp dụng cho biến = gán đúng một lần.\n- `final` với reference chỉ cố định reference, không cố định trạng thái đối tượng."
+  },
+  {
+   "heading": "5. Static (classifier) member vs instance member",
+   "points": [
+    "Instance member: thuộc từng đối tượng\n- Mỗi object có bản copy riêng\n- Chỉ truy cập qua object\n- Giá trị khác nhau giữa các object",
+    "Static (class/classifier) member: thuộc cả class\n- Dùng chung (shared) cho mọi object; giá trị giống nhau cho mọi object\n- Truy cập qua tên class mà không cần tạo object\n- Chỉ có MỘT bản duy nhất, được tạo khi class được nạp",
+    "Sửa giá trị static qua một object sẽ thay đổi giá trị đó cho TẤT CẢ object của class.\n- Java cho phép viết `obj.iStatic` nhưng nên viết `TestStatic.iStatic` cho rõ",
+    "Static method chỉ truy cập TRỰC TIẾP được static attribute và gọi được static method trong cùng class:\n- Không dùng được thành viên instance, không dùng `this`\n- Muốn dùng instance member thì phải tạo/nhận một object rồi gọi qua object đó",
+    "Gọi instance member trực tiếp từ static context → lỗi: non-static variable/method cannot be referenced from a static context.",
+    "Ngược lại, instance method dùng được cả static lẫn instance member.",
+    "Ví dụ trong thư viện: `JOptionPane.showMessageDialog(...)`, `JOptionPane.ERROR_MESSAGE`, `Math.PI`, `Math.sqrt(x)`, `MyUtils.mean(arr)`."
+   ],
+   "table": {
+    "title": "Static vs instance",
+    "head": [
+     "",
+     "static",
+     "instance"
+    ],
+    "rows": [
+     [
+      "Thuộc về",
+      "Class",
+      "Từng object"
+     ],
+     [
+      "Số bản sao",
+      "1 cho cả class",
+      "1 cho mỗi object"
+     ],
+     [
+      "Khi nào tạo",
+      "Khi class được nạp (1 lần)",
+      "Mỗi lần `new`"
+     ],
+     [
+      "Cách truy cập",
+      "`ClassName.member`",
+      "`object.member`"
+     ],
+     [
+      "Có `this`?",
+      "Không",
+      "Có"
+     ],
+     [
+      "Truy cập trực tiếp member khác",
+      "Chỉ static",
+      "Cả static và instance"
+     ],
+     [
+      "Ví dụ",
+      "Bộ đếm số object, hằng `MAX_SIZE`, `Math.sqrt`",
+      "`name`, `balance` của từng tài khoản"
+     ]
+    ]
+   },
+   "code": "class TestStatic {\n    public static int iStatic;\n    public int iNonStatic;\n}\npublic class TestS {\n    public static void main(String[] args) {\n        TestStatic obj1 = new TestStatic();\n        obj1.iStatic = 10; obj1.iNonStatic = 11;\n        System.out.println(obj1.iStatic + \",\" + obj1.iNonStatic); // 10,11\n        TestStatic obj2 = new TestStatic();\n        System.out.println(obj2.iStatic + \",\" + obj2.iNonStatic); // 10,0\n        obj2.iStatic = 12;\n        System.out.println(obj1.iStatic + \",\" + obj1.iNonStatic); // 12,11\n    }\n}\n\npublic class Demo {\n    int i = 0;\n    void increase() { i++; }\n    public static void main(String[] args) {\n        increase();            // LOI: non-static method in static context\n        System.out.println(i); // LOI: non-static variable in static context\n        Demo d = new Demo();   // cách đúng: tạo object\n        d.increase();\n        System.out.println(d.i);   // 1\n    }\n}",
+   "diagrams": [
+    {
+     "title": "Bộ nhớ sau khi obj2.iStatic = 12",
+     "src": "flowchart LR\n  subgraph CLS[\"Vùng class TestStatic - 1 bản\"]\n    ST[\"static iStatic = 12\"]\n  end\n  subgraph Stack\n    R1[\"obj1\"]\n    R2[\"obj2\"]\n  end\n  subgraph Heap\n    O1[\"object 1<br/>iNonStatic = 11\"]\n    O2[\"object 2<br/>iNonStatic = 0\"]\n  end\n  R1 --> O1\n  R2 --> O2\n  O1 -.->|\"dùng chung\"| ST\n  O2 -.->|\"dùng chung\"| ST",
+     "caption": "- Mỗi object có ô `iNonStatic` riêng, nhưng chỉ có một ô `iStatic` gắn với class.\n- Đọc `obj1.iStatic` hay `obj2.iStatic` đều là cùng một ô."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Đếm số object đã tạo bằng static",
+     "code": "class Counter {\n    static int count = 0;   // dùng chung\n    int id;                 // riêng từng object\n    Counter() { count++; id = count; }\n}\nCounter a = new Counter();\nCounter b = new Counter();\nCounter c = new Counter();\nSystem.out.println(a.id + \" \" + c.id + \" \" + Counter.count);   // 1 3 3"
+    }
+   ],
+   "note": "Bẫy hay thi:\n- Static field dùng chung nên `obj2` thấy `iStatic = 10` dù chỉ `obj1` gán\n- Còn `iNonStatic` của `obj2` là giá trị mặc định 0"
+  },
+  {
+   "heading": "6. Thứ tự khởi tạo: static và instance (mở rộng)",
+   "points": [
+    "Lần đầu class được dùng (tạo object, gọi static method, truy cập static field):\n- JVM nạp class và chạy khởi tạo static (gán static field, static block `static { }`)\n- Theo thứ tự viết, CHỈ MỘT LẦN",
+    "Mỗi lần `new`, theo thứ tự:\n- Field nhận giá trị mặc định\n- (Gọi constructor cha)\n- Chạy khởi tạo field và instance block `{ }` theo thứ tự viết\n- Thân constructor",
+    "Nếu constructor bắt đầu bằng `this(...)`, khởi tạo field chỉ chạy một lần, ở constructor cuối chuỗi."
+   ],
+   "examples": [
+    {
+     "title": "Static block, instance block, constructor",
+     "code": "class A {\n    static { System.out.print(\"S \"); }\n    { System.out.print(\"I \"); }\n    A() { System.out.print(\"C \"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new A();\n        new A();   // in ra: S I C I C\n    }\n}",
+     "explain": "- Static block chạy một lần khi class `A` được nạp.\n- Instance block chạy trước thân constructor ở MỖI lần `new`."
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "Trình tự khởi tạo",
+     "src": "flowchart TD\n  U[\"Lần đầu dùng class A\"] --> SI[\"Khởi tạo static field và static block<br/>chỉ 1 lần\"]\n  SI --> N[\"new A(...)\"]\n  N --> DF[\"Cấp phát, mọi field = giá trị mặc định\"]\n  DF --> FI[\"Khởi tạo field + instance block<br/>theo thứ tự viết\"]\n  FI --> CB[\"Thân constructor\"]\n  CB --> R[\"Trả về reference\"]\n  R -->|\"new A() lần nữa\"| N",
+     "caption": "Mũi tên quay lại `new A(...)` cho thấy lần tạo object thứ hai không chạy lại phần static."
+    }
+   ]
+  },
+  {
+   "heading": "7. Variable arguments (varargs)",
+   "points": [
+    "Varargs cho phép truyền số lượng đối số tuỳ ý: `methodName(data_type... parameterName)`.",
+    "Bên trong method, tham số varargs được xem như một mảng (dùng `.length`, chỉ số `[]`).",
+    "Cách truyền đối số cho varargs:\n- Một mảng\n- Một dãy các đối số rời\n- 0 đối số: nhận mảng rỗng, `length == 0`, không phải `null`",
+    "Mỗi method chỉ có tối đa MỘT tham số varargs và nó phải đứng CUỐI danh sách tham số:\n- `m(String s, int... a)` hợp lệ\n- `m(int... a, String s)` lỗi",
+    "Trong overloading, varargs được xét sau cùng (giai đoạn 3).",
+    "Ví dụ chuẩn:\n- `System.out.printf(String format, Object... args)`\n- `main(String... args)` cũng hợp lệ"
    ],
    "code": "public Polygon polygonFrom(Point... corners) {\n    int numberOfSides = corners.length;\n    double squareOfSide1 = (corners[1].x - corners[0].x) * (corners[1].x - corners[0].x)\n                         + (corners[1].y - corners[0].y) * (corners[1].y - corners[0].y);\n    double lengthOfSide1 = Math.sqrt(squareOfSide1);\n    // tao va tra ve Polygon noi cac Point\n}\n\nPoint points[] = { new Point(1,2), new Point(3,4), new Point(5,6) };\npolygonFrom(points);                      // truyen mang\npolygonFrom(new Point(1,2), new Point(3,4), new Point(5,6)); // truyen day doi so",
-   "note": "Khác với khai báo Point[] corners (bắt buộc truyền một mảng), Point... corners cho phép gọi bằng dãy đối số."
+   "examples": [
+    {
+     "title": "Tổng tuỳ ý số đối số",
+     "code": "static int sum(int... nums) {\n    int s = 0;\n    for (int n : nums) s += n;\n    return s;\n}\nsum();                    // 0   (nums.length == 0)\nsum(1, 2, 3);             // 6\nsum(new int[]{4, 5});     // 9"
+    }
+   ],
+   "note": "Khác với khai báo `Point[] corners` (bắt buộc truyền một mảng), `Point... corners` cho phép gọi bằng dãy đối số."
   },
   {
-   "heading": "Passing arguments: Java luôn là pass-by-value",
+   "heading": "8. Passing arguments: Java luôn là pass-by-value",
    "points": [
-    "C++ có truyền giá trị và con trỏ/tham chiếu; Java chỉ có pass-by-value cho mọi kiểu dữ liệu.",
-    "Kiểu nguyên thủy: truyền bản copy của giá trị -> sửa tham số hình thức (formal) không ảnh hưởng đối số thực (actual). Vì vậy hàm swap(int, int) không hoán đổi được biến của người gọi.",
-    "Kiểu tham chiếu (array, object): truyền bản copy của reference. Sau khi truyền, object có ít nhất 2 reference trỏ tới.",
-    "Sửa trạng thái bên trong object qua tham số (vd f2.setValue(888)) -> người gọi thấy thay đổi.",
-    "Gán lại tham số sang object mới (f3 = new Num(777)) hoặc hoán đổi hai tham số -> chỉ đổi bản copy reference, đối số gốc không đổi."
+    "Cách truyền tham số:\n- C++ có truyền giá trị và con trỏ/tham chiếu\n- Java chỉ có pass-by-value cho mọi kiểu dữ liệu",
+    "Kiểu nguyên thủy: truyền bản copy của giá trị\n- Sửa tham số hình thức (formal) không ảnh hưởng đối số thực (actual)\n- Vì vậy hàm `swap(int, int)` không hoán đổi được biến của người gọi",
+    "Kiểu tham chiếu (array, object): truyền bản copy của reference\n- Sau khi truyền, object có ít nhất 2 reference trỏ tới (của người gọi và của tham số)",
+    "Sửa trạng thái bên trong object qua tham số → người gọi thấy thay đổi vì cùng một object\n- Vd `f2.setValue(888)`, `arr[0] = 100`",
+    "Chỉ đổi bản copy reference, đối số gốc không đổi khi:\n- Gán lại tham số sang object mới (`f3 = new Num(777)`)\n- Hoán đổi hai tham số",
+    "`String` và wrapper (`Integer`...) là immutable:\n- Mọi 'thay đổi' đều tạo object mới và gán vào tham số cục bộ\n- Nên người gọi không thấy (`s = s + \"!\"` trong method không đổi chuỗi bên ngoài)"
    ],
    "code": "public void changeValues(int f1, Num f2, Num f3) {\n    f1 = 999;                 // chi doi ban copy\n    f2.setValue(888);         // sua object that\n    f3 = new Num(777);        // chi doi reference cuc bo\n}\n// main: a1 = 111; a2 = new Num(222); a3 = new Num(333);\n// goi changeValues(a1, a2, a3):\n// trong method: f1,f2,f3 = 999, 888, 777\n// sau khi goi : a1,a2,a3 = 111, 888, 333\n\npublic static void tricky(Point arg1, Point arg2) {\n    arg1.setX(100); arg1.setY(100);\n    Point temp = arg1;\n    arg1 = arg2; arg2 = temp;   // chi hoan doi reference cuc bo\n}\n// pnt1 = (0,0), pnt2 = (0,0) -> sau tricky: pnt1 = (100,100), pnt2 = (0,0)",
-   "note": "Câu hỏi kinh điển: 'Java pass by value hay by reference?' -> luôn by value; với object là pass reference BY VALUE. Hoán đổi reference trong method không có tác dụng bên ngoài."
+   "diagrams": [
+    {
+     "title": "changeValues: bộ nhớ ngay trước khi method kết thúc",
+     "src": "flowchart LR\n  subgraph MAIN[\"Stack frame main\"]\n    A1[\"a1 = 111\"]\n    A2[\"a2\"]\n    A3[\"a3\"]\n  end\n  subgraph CV[\"Stack frame changeValues\"]\n    F1[\"f1 = 999\"]\n    F2[\"f2\"]\n    F3[\"f3\"]\n  end\n  subgraph Heap\n    N1[\"Num value = 888<br/>ban đầu 222\"]\n    N2[\"Num value = 333\"]\n    N3[\"Num value = 777\"]\n  end\n  A2 --> N1\n  F2 --> N1\n  A3 --> N2\n  F3 --> N3",
+     "caption": "Cách đọc:\n- `f1` là bản copy của 111 nên đổi thành 999 không ảnh hưởng `a1`\n- `f2` cùng trỏ object của `a2` nên `setValue(888)` có hiệu lực\n- `f3` ban đầu trỏ object 333 (copy reference của `a3`)\n  - Sau `f3 = new Num(777)` thì trỏ object mới; `a3` vẫn trỏ 333\n- Method kết thúc, frame `changeValues` bị huỷ, object 777 thành rác"
+    },
+    {
+     "title": "tricky: hoán đổi reference chỉ có tác dụng bên trong",
+     "src": "flowchart LR\n  subgraph MAIN[\"Stack frame main\"]\n    P1[\"pnt1\"]\n    P2[\"pnt2\"]\n  end\n  subgraph TR[\"Stack frame tricky - sau khi hoán đổi\"]\n    G1[\"arg1\"]\n    G2[\"arg2\"]\n  end\n  subgraph Heap\n    O1[\"Point x = 100, y = 100\"]\n    O2[\"Point x = 0, y = 0\"]\n  end\n  P1 --> O1\n  P2 --> O2\n  G1 --> O2\n  G2 --> O1",
+     "caption": "- `setX`/`setY` chạy khi `arg1` còn trỏ object của `pnt1` nên object đó thành (100,100).\n- Sau đó chỉ hai mũi tên của `arg1`, `arg2` đổi chỗ.\n- Mũi tên của `pnt1`, `pnt2` giữ nguyên."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Swap không hoạt động vs sửa field thì hoạt động",
+     "code": "class Num { int v; Num(int v) { this.v = v; } }\n\nstatic void swapRef(Num a, Num b) { Num t = a; a = b; b = t; }      // vô tác dụng\nstatic void swapVal(Num a, Num b) { int t = a.v; a.v = b.v; b.v = t; } // có tác dụng\n\nNum x = new Num(1), y = new Num(2);\nswapRef(x, y);\nSystem.out.println(x.v + \" \" + y.v);   // 1 2\nswapVal(x, y);\nSystem.out.println(x.v + \" \" + y.v);   // 2 1",
+     "explain": "- `swapRef` chỉ đổi hai bản copy reference.\n- `swapVal` đi theo reference vào sửa field của chính hai object nên người gọi thấy."
+    }
+   ],
+   "pitfalls": [
+    "Nói 'Java truyền object by reference': sai thuật ngữ.\n- Java truyền reference BY VALUE\n- Nếu là by reference thật thì `swapRef` đã hoạt động",
+    "Tưởng `s = s.toUpperCase()` trong method sẽ đổi chuỗi của người gọi."
+   ],
+   "note": "Câu hỏi kinh điển: 'Java pass by value hay by reference?'\n- Luôn by value; với object là pass reference BY VALUE\n- Hoán đổi reference trong method không có tác dụng bên ngoài"
   }
  ],
  "terms": [
   {
    "term": "Method overloading",
-   "def": "Nhiều method cùng tên trong cùng class nhưng khác signature (số lượng hoặc kiểu tham số)."
+   "def": "Nhiều method cùng tên trong cùng class nhưng khác signature (số lượng hoặc kiểu tham số); chọn lúc biên dịch."
   },
   {
    "term": "Method signature",
-   "def": "Tên method + số lượng và kiểu các tham số; không gồm kiểu trả về."
+   "def": "Tên method + số lượng, kiểu và thứ tự kiểu các tham số; không gồm kiểu trả về, modifier, tên tham số."
+  },
+  {
+   "term": "Most specific method",
+   "def": "Trong các overload phù hợp, method có kiểu tham số hẹp nhất được chọn; không xác định được thì lỗi ambiguous."
+  },
+  {
+   "term": "Boxing / unboxing",
+   "def": "Tự chuyển giữa primitive và wrapper (`int` ↔ `Integer`); khi chọn overload được xét sau widening."
   },
   {
    "term": "Constructor overloading",
    "def": "Nhiều constructor với tham số khác nhau để khởi tạo đối tượng theo nhiều cách."
   },
   {
+   "term": "Constructor chaining",
+   "def": "Constructor gọi constructor khác bằng `this(...)` (phải là lệnh đầu tiên) để tái sử dụng logic khởi tạo."
+  },
+  {
    "term": "this",
-   "def": "Tham chiếu đến đối tượng hiện tại; this(...) gọi constructor khác cùng class và phải là câu lệnh đầu tiên."
+   "def": "Tham chiếu đến đối tượng hiện tại; `this(...)` gọi constructor khác cùng class và phải là câu lệnh đầu tiên."
   },
   {
    "term": "final",
-   "def": "Khai báo hằng/không đổi sau khi gán; hằng của class thường là static final, tên viết HOA."
+   "def": "- Biến/field gán đúng một lần\n- Method `final` không override được\n- Class `final` không kế thừa được\n- Hằng của class thường là `static final`, tên viết HOA"
+  },
+  {
+   "term": "Blank final",
+   "def": "Field `final` không gán lúc khai báo, bắt buộc gán đúng một lần trong mọi constructor."
   },
   {
    "term": "static (classifier) member",
-   "def": "Thành viên thuộc class, dùng chung cho mọi object, truy cập qua tên class không cần tạo object."
+   "def": "Thành viên thuộc class, chỉ một bản dùng chung cho mọi object, truy cập qua tên class không cần tạo object."
   },
   {
    "term": "Instance member",
@@ -119,11 +414,15 @@
   },
   {
    "term": "Static context",
-   "def": "Ngữ cảnh static (vd main) không dùng được thành viên instance trực tiếp -> lỗi biên dịch."
+   "def": "Ngữ cảnh static (vd `main`) không dùng được thành viên instance trực tiếp và không có `this` → lỗi biên dịch."
+  },
+  {
+   "term": "Static block",
+   "def": "Khối `static { }` chạy một lần khi class được nạp, dùng khởi tạo static field."
   },
   {
    "term": "Varargs",
-   "def": "Tham số số lượng tuỳ ý, cú pháp type... name; bên trong là một mảng."
+   "def": "Tham số số lượng tuỳ ý, cú pháp `type... name`:\n- Bên trong là một mảng\n- Phải là tham số cuối và duy nhất"
   },
   {
    "term": "Pass-by-value",
@@ -131,15 +430,18 @@
   },
   {
    "term": "Formal vs actual argument",
-   "def": "Formal: tham số khai báo trong method; actual: đối số thực lúc gọi. Sửa formal không đổi actual."
+   "def": "- Formal: tham số khai báo trong method\n- Actual: đối số thực lúc gọi\n- Gán lại formal không đổi actual"
   }
  ],
  "examTips": [
-  "Overloading chỉ xét tên + danh sách kiểu tham số; khác kiểu trả về hoặc access modifier mà cùng tham số -> lỗi biên dịch, không phải overloading.",
-  "Chọn method overload với kiểu nguyên thủy: khớp chính xác trước, sau đó widening; char không widening được sang short; double không tự xuống float/long.",
-  "this(...) phải đứng đầu constructor; thứ tự in ra thường là constructor được gọi (đích) chạy xong trước thân constructor gọi nó.",
-  "Static: giá trị dùng chung cho mọi object; static method không truy cập được instance member (lỗi non-static ... static context).",
-  "Pass-by-value: swap hai int không có tác dụng; sửa trạng thái object qua tham số có tác dụng; gán lại/hoán đổi reference tham số không có tác dụng bên ngoài."
+  "Overloading chỉ xét tên + danh sách kiểu tham số.\n- Khác kiểu trả về hoặc access modifier mà cùng tham số → lỗi biên dịch, không phải overloading",
+  "Chọn method overload với kiểu nguyên thủy: khớp chính xác trước, sau đó widening.\n- `char` không widening được sang `short`\n- `double` không tự xuống `float`/`long`",
+  "Thứ tự: khớp đúng → widening → boxing → varargs.\n- `m(long)` thắng `m(Integer)`\n- `m(Object)` thắng `m(int...)`\n- `m(null)` với `m(String)` và `m(Integer)` là ambiguous",
+  "`this(...)` phải đứng đầu constructor.\n- Thứ tự in ra thường là: constructor được gọi (đích) chạy xong trước thân constructor gọi nó",
+  "Static: giá trị dùng chung cho mọi object.\n- Static method không truy cập trực tiếp được instance member (lỗi non-static ... static context)\n- Nhưng dùng được qua một object",
+  "`final`:\n- `final int[] A`: sửa `A[0]` được, gán `A = ...` thì lỗi\n- Field `final` phải gán trong mọi constructor",
+  "Varargs:\n- Tối đa một, đứng cuối\n- Gọi không đối số nhận mảng rỗng",
+  "Pass-by-value:\n- Swap hai `int` không có tác dụng\n- Sửa trạng thái object qua tham số có tác dụng\n- Gán lại/hoán đổi reference tham số không có tác dụng bên ngoài"
  ],
  "quiz": [
   {
@@ -151,87 +453,87 @@
     "Chỉ tên của các tham số"
    ],
    "answer": 1,
-   "explain": "Signature = tên + số lượng + kiểu tham số. Kiểu trả về, access modifier, tên tham số không tham gia phân biệt overloading."
+   "explain": "Signature = tên + số lượng + kiểu tham số.\n- Kiểu trả về, access modifier, tên tham số không tham gia phân biệt overloading"
   },
   {
-   "q": "Cho method public double test(String a, int b). Method nào dưới đây là overload hợp lệ của nó (trong cùng class)?",
+   "q": "Cho method `public double test(String a, int b)`. Method nào dưới đây là overload hợp lệ của nó (trong cùng class)?",
    "options": [
-    "private int test(String a, int b)",
-    "void test(String b, int a)",
-    "double test(int b)",
-    "public double test(String x, int y)"
+    "`private int test(String a, int b)`",
+    "`void test(String b, int a)`",
+    "`double test(int b)`",
+    "`public double test(String x, int y)`"
    ],
    "answer": 2,
-   "explain": "Ba phương án còn lại đều có cùng signature test(String, int) nên gây lỗi trùng method. test(int) có số tham số khác nên hợp lệ."
+   "explain": "`test(int)` có số tham số khác nên là overload hợp lệ.\n- Ba phương án còn lại đều có cùng signature `test(String, int)` → lỗi trùng method\n  - Chỉ khác kiểu trả về, modifier hoặc tên tham số"
   },
   {
-   "q": "Cho các method overload sau:\nvoid f2(short x){System.out.println(\"short\");}\nvoid f2(int x){System.out.println(\"int\");}\nvoid f2(long x){System.out.println(\"long\");}\nvoid f2(float x){System.out.println(\"float\");}\nĐoạn char x = 'a'; f2(x); in ra gì?",
+   "q": "Cho các method overload sau. Với `char x = 'a';`, lời gọi `f2(x)` in ra gì?\n\n```java\nvoid f2(short x) { System.out.println(\"short\"); }\nvoid f2(int x)   { System.out.println(\"int\"); }\nvoid f2(long x)  { System.out.println(\"long\"); }\nvoid f2(float x) { System.out.println(\"float\"); }\n```",
    "options": [
-    "short",
-    "long",
-    "Lỗi biên dịch vì không có f2(char)",
-    "int"
+    "`short`",
+    "`long`",
+    "Lỗi biên dịch vì không có `f2(char)`",
+    "`int`"
    ],
    "answer": 3,
-   "explain": "char (0..65535, unsigned) không thể widening sang short, nên được mở rộng sang kiểu gần nhất là int -> in \"int\"."
+   "explain": "In `int`.\n- `char` (0 đến 65535, unsigned) không thể widening sang `short`\n- Nên được mở rộng sang kiểu gần nhất là `int`"
   },
   {
-   "q": "Với các method f2(short), f2(int), f2(long), f2(float) như trên, lời gọi f2(5.5) cho kết quả gì?",
+   "q": "Với các method `f2(short)`, `f2(int)`, `f2(long)`, `f2(float)` như trên, lời gọi `f2(5.5)` cho kết quả gì?",
    "options": [
-    "Lỗi biên dịch vì 5.5 là double và không tự thu hẹp xuống float/long/int",
-    "Gọi f2(float)",
-    "Gọi f2(int) sau khi cắt phần thập phân",
-    "Gọi f2(long)"
+    "Lỗi biên dịch vì `5.5` là `double` và không tự thu hẹp xuống `float`/`long`/`int`",
+    "Gọi `f2(float)`",
+    "Gọi `f2(int)` sau khi cắt phần thập phân",
+    "Gọi `f2(long)`"
    ],
    "answer": 0,
-   "explain": "Literal 5.5 có kiểu double. Java không tự động narrowing double xuống float/long/int nên không có method phù hợp -> compile error."
+   "explain": "Compile error.\n- Literal `5.5` có kiểu `double`\n- Java không tự động narrowing `double` xuống `float`/`long`/`int` nên không có method phù hợp"
   },
   {
-   "q": "Đoạn code sau in ra gì?\nclass A {\n  A() { this(\"x\"); System.out.print(\"1 \"); }\n  A(String s) { System.out.print(\"2 \"); }\n}\n... new A();",
+   "q": "Đoạn code sau in ra gì khi chạy `new A();`?\n\n```java\nclass A {\n    A() { this(\"x\"); System.out.print(\"1 \"); }\n    A(String s) { System.out.print(\"2 \"); }\n}\n```",
    "options": [
-    "1 2",
-    "1",
-    "2 1",
-    "Lỗi biên dịch vì this(...) không dùng được trong constructor"
+    "`1 2`",
+    "`1`",
+    "`2 1`",
+    "Lỗi biên dịch vì `this(...)` không dùng được trong constructor"
    ],
    "answer": 2,
-   "explain": "A() gọi this(\"x\") trước -> A(String) chạy và in \"2 \", sau đó mới tới lệnh in \"1 \" của A()."
+   "explain": "In `2 1`. Trace:\n- `A()` gọi `this(\"x\")` trước → `A(String)` chạy và in `2 `\n- Sau đó mới tới lệnh in `1 ` của `A()`"
   },
   {
-   "q": "Đoạn code sau in ra gì?\nclass T { static int s; int n; }\nT a = new T(); a.s = 10; a.n = 11;\nT b = new T(); b.s++; b.n++;\nSystem.out.println(a.s + \",\" + a.n + \" \" + b.s + \",\" + b.n);",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass T { static int s; int n; }\n// main:\nT a = new T(); a.s = 10; a.n = 11;\nT b = new T(); b.s++; b.n++;\nSystem.out.println(a.s + \",\" + a.n + \" \" + b.s + \",\" + b.n);\n```",
    "options": [
-    "10,11 11,1",
-    "11,11 11,1",
-    "10,11 1,1",
-    "11,11 11,0"
+    "`10,11 11,1`",
+    "`11,11 11,1`",
+    "`10,11 1,1`",
+    "`11,11 11,0`"
    ],
    "answer": 1,
-   "explain": "s là static dùng chung: a.s = 10 rồi b.s++ -> 11 cho cả a và b. n là instance: a.n = 11; b.n bắt đầu 0, b.n++ -> 1."
+   "explain": "Kết quả `11,11 11,1`. Trace:\n- `s` là static dùng chung: `a.s = 10` rồi `b.s++` → 11 cho cả `a` và `b`\n- `n` là instance: `a.n = 11`\n- `b.n` bắt đầu 0, `b.n++` → 1"
   },
   {
-   "q": "Kết quả biên dịch/chạy của đoạn code sau?\npublic class Demo {\n  int i = 0;\n  void increase() { i++; }\n  public static void main(String[] args) {\n    increase();\n    System.out.println(i);\n  }\n}",
+   "q": "Kết quả biên dịch/chạy của đoạn code sau?\n\n```java\npublic class Demo {\n    int i = 0;\n    void increase() { i++; }\n    public static void main(String[] args) {\n        increase();\n        System.out.println(i);\n    }\n}\n```",
    "options": [
-    "In ra 1",
-    "In ra 0",
+    "In ra `1`",
+    "In ra `0`",
     "Biên dịch được nhưng ném exception khi chạy",
     "Lỗi biên dịch: non-static method/variable không thể tham chiếu từ static context"
    ],
    "answer": 3,
-   "explain": "main là static, không có đối tượng nên không gọi trực tiếp được increase() hay dùng i (instance member) -> compile error."
+   "explain": "Compile error.\n- `main` là static, không có đối tượng hiện tại\n- Nên không gọi trực tiếp được `increase()` hay dùng `i` (instance member)"
   },
   {
-   "q": "Đoạn code sau in ra gì?\nstatic void swap(int a, int b) { int t = a; a = b; b = t; }\n...\nint x = 1, y = 2;\nswap(x, y);\nSystem.out.println(x + \" \" + y);",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void swap(int a, int b) { int t = a; a = b; b = t; }\n// main:\nint x = 1, y = 2;\nswap(x, y);\nSystem.out.println(x + \" \" + y);\n```",
    "options": [
-    "1 2",
-    "2 1",
-    "1 1",
-    "2 2"
+    "`1 2`",
+    "`2 1`",
+    "`1 1`",
+    "`2 2`"
    ],
    "answer": 0,
-   "explain": "Java pass-by-value: swap chỉ hoán đổi hai bản copy a, b; x và y của người gọi không đổi."
+   "explain": "In `1 2` vì Java pass-by-value.\n- `swap` chỉ hoán đổi hai bản copy `a`, `b`\n- `x` và `y` của người gọi không đổi"
   },
   {
-   "q": "Cho Point có setX, setY và constructor Point(x, y).\npublic static void tricky(Point arg1, Point arg2) {\n  arg1.setX(100); arg1.setY(100);\n  Point temp = arg1; arg1 = arg2; arg2 = temp;\n}\nTrong main: Point pnt1 = new Point(0,0), pnt2 = new Point(0,0); tricky(pnt1, pnt2);\nSau lời gọi, giá trị của pnt1 và pnt2 là gì?",
+   "q": "Cho `Point` có `setX`, `setY` và constructor `Point(x, y)`. Sau lời gọi `tricky(pnt1, pnt2)` dưới đây, giá trị của `pnt1` và `pnt2` là gì?\n\n```java\npublic static void tricky(Point arg1, Point arg2) {\n    arg1.setX(100); arg1.setY(100);\n    Point temp = arg1; arg1 = arg2; arg2 = temp;\n}\n// main:\nPoint pnt1 = new Point(0, 0), pnt2 = new Point(0, 0);\ntricky(pnt1, pnt2);\n```",
    "options": [
     "pnt1 = (100,100), pnt2 = (0,0)",
     "pnt1 = (0,0), pnt2 = (100,100)",
@@ -239,18 +541,260 @@
     "pnt1 = (0,0), pnt2 = (0,0)"
    ],
    "answer": 0,
-   "explain": "arg1.setX/setY sửa chính object mà pnt1 trỏ tới -> (100,100). Việc hoán đổi arg1, arg2 chỉ đổi bản copy reference cục bộ nên pnt2 vẫn (0,0)."
+   "explain": "`pnt1` = (100,100), `pnt2` = (0,0).\n- `arg1.setX`/`setY` sửa chính object mà `pnt1` trỏ tới → (100,100)\n- Hoán đổi `arg1`, `arg2` chỉ đổi bản copy reference cục bộ nên `pnt2` vẫn (0,0)"
   },
   {
-   "q": "Đoạn code sau in ra gì?\nstatic int count(int... a) { return a.length; }\n...\nSystem.out.println(count() + \",\" + count(1,2,3) + \",\" + count(new int[]{7,8}));",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic int count(int... a) { return a.length; }\n// main:\nSystem.out.println(count() + \",\" + count(1, 2, 3) + \",\" + count(new int[]{7, 8}));\n```",
    "options": [
-    "Lỗi biên dịch vì count() không có đối số",
-    "0,3,2",
-    "0,3,1",
-    "1,3,2"
+    "Lỗi biên dịch vì `count()` không có đối số",
+    "`0,3,2`",
+    "`0,3,1`",
+    "`1,3,2`"
    ],
    "answer": 1,
-   "explain": "Varargs xem như mảng: không đối số -> length 0; ba đối số -> 3; truyền một mảng int[] 2 phần tử -> 2."
+   "explain": "In `0,3,2` vì varargs được xem như mảng:\n- Không đối số → mảng rỗng, `length` 0\n- Ba đối số → 3\n- Truyền một mảng `int[]` 2 phần tử → dùng chính mảng đó, `length` 2"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void m(long x)    { System.out.print(\"long\"); }\nstatic void m(Integer x) { System.out.print(\"Integer\"); }\npublic static void main(String[] args) { m(5); }\n```",
+   "options": [
+    "`Integer`",
+    "`long`",
+    "Lỗi biên dịch: ambiguous",
+    "`Integer` rồi `long`"
+   ],
+   "answer": 1,
+   "explain": "In `long`.\n- Giai đoạn 1 (không boxing) đã có ứng viên `m(long)` nhờ widening `int` → `long`\n- Compiler dừng ở đó, không xét `m(Integer)` (cần boxing, giai đoạn 2)\n- Không ambiguous vì hai method thuộc hai giai đoạn khác nhau"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void m(int... x) { System.out.print(\"varargs\"); }\nstatic void m(double x) { System.out.print(\"double\"); }\npublic static void main(String[] args) { m(5); }\n```",
+   "options": [
+    "`double`",
+    "`varargs`",
+    "Lỗi biên dịch: ambiguous",
+    "`5.0`"
+   ],
+   "answer": 0,
+   "explain": "In `double`.\n- `m(double)` khớp ở giai đoạn 1 nhờ widening `int` → `double`\n- Varargs chỉ được xét ở giai đoạn 3 nên không được chọn dù `int...` 'giống kiểu' hơn"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void m(Object o) { System.out.print(\"Object\"); }\nstatic void m(int... a) { System.out.print(\"varargs\"); }\npublic static void main(String[] args) { m(5); }\n```",
+   "options": [
+    "`varargs`",
+    "Lỗi biên dịch: `int` không phải `Object`",
+    "`Object`",
+    "Lỗi biên dịch: ambiguous"
+   ],
+   "answer": 2,
+   "explain": "In `Object`.\n- Giai đoạn 1: không có ứng viên (`int` sang `Object` cần boxing)\n- Giai đoạn 2: boxing `int` → `Integer`, rồi `Integer` là `Object` → `m(Object)` phù hợp\n- Varargs (giai đoạn 3) không cần xét"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void m(Object o) { System.out.print(\"Object\"); }\nstatic void m(String s) { System.out.print(\"String\"); }\npublic static void main(String[] args) { m(null); }\n```",
+   "options": [
+    "`Object`",
+    "Lỗi biên dịch: ambiguous",
+    "`NullPointerException`",
+    "`String`"
+   ],
+   "answer": 3,
+   "explain": "In `String`.\n- `null` phù hợp với cả hai\n- `String` là subclass của `Object` nên `m(String)` cụ thể hơn → được chọn\n- Không ném exception vì method không dùng tới tham số"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\nstatic void m(String s)  { System.out.print(\"String\"); }\nstatic void m(Integer i) { System.out.print(\"Integer\"); }\npublic static void main(String[] args) { m(null); }\n```",
+   "options": [
+    "`String`",
+    "`Integer`",
+    "Lỗi biên dịch: reference to m is ambiguous",
+    "`NullPointerException`"
+   ],
+   "answer": 2,
+   "explain": "Lỗi biên dịch ambiguous.\n- `null` hợp lệ cho cả `String` và `Integer`\n- Hai kiểu không có quan hệ cha-con nên không method nào cụ thể hơn\n- Sửa bằng cách ép `m((String) null)`"
+  },
+  {
+   "q": "Lời gọi `g(1, 1)` cho kết quả gì?\n\n```java\nstatic void g(long a, int b) { System.out.print(\"A\"); }\nstatic void g(int a, long b) { System.out.print(\"B\"); }\n```",
+   "options": [
+    "In `A`",
+    "In `B`",
+    "In `AB`",
+    "Lỗi biên dịch: ambiguous"
+   ],
+   "answer": 3,
+   "explain": "Lỗi biên dịch ambiguous.\n- Cả hai đều phù hợp ở giai đoạn 1 (mỗi cái widening một tham số)\n- `g(long, int)` không cụ thể hơn `g(int, long)` và ngược lại\n- Compiler không 'đếm số lần widening'"
+  },
+  {
+   "q": "Class chỉ có duy nhất `static void m(Long x)`. Lời gọi `m(5)` cho kết quả gì?",
+   "options": [
+    "Lỗi biên dịch: `int` không chuyển được sang `Long`",
+    "Gọi `m(Long)` với giá trị `5L`",
+    "Ném `ClassCastException`",
+    "Gọi `m(Long)` với `null`"
+   ],
+   "answer": 0,
+   "explain": "Lỗi biên dịch.\n- Boxing `int` chỉ ra `Integer`; `Integer` không phải subclass của `Long`\n- Widening `int` → `long` rồi boxing → `Long` không được phép trong lời gọi method\n- Viết `m(5L)` thì hợp lệ"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void f(int x)    { System.out.print(\"int\"); }\nstatic void f(double x) { System.out.print(\"double\"); }\npublic static void main(String[] args) { f('a'); }\n```",
+   "options": [
+    "`double`",
+    "`int`",
+    "Lỗi biên dịch vì không có `f(char)`",
+    "`a`"
+   ],
+   "answer": 1,
+   "explain": "In `int`.\n- `char` widening được sang cả `int` và `double`\n- `f(int)` cụ thể hơn (mọi `int` đều hợp lệ cho `double`) nên được chọn"
+  },
+  {
+   "q": "Cặp khai báo nào trong cùng một class biên dịch được?",
+   "options": [
+    "`int sum(int a, int b)` và `long sum(int a, int b)`",
+    "`void show(int x)` và `void show(int y)`",
+    "`void print(String s, int n)` và `void print(int n, String s)`",
+    "`public void run()` và `private void run()`"
+   ],
+   "answer": 2,
+   "explain": "Cặp `print` biên dịch được: đổi thứ tự kiểu tham số tạo signature khác → overload hợp lệ.\n- Ba cặp còn lại có cùng signature → lỗi already defined\n  - Chỉ khác kiểu trả về, tên tham số, hoặc access modifier"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\npublic class P {\n    int x;\n    P() { x = 1; this(5); }\n    P(int x) { this.x = x; }\n}\n```",
+   "options": [
+    "Biên dịch được, `new P().x` là 5",
+    "Biên dịch được, `new P().x` là 1",
+    "Lỗi biên dịch: `this(...)` phải là lệnh đầu tiên",
+    "Lỗi runtime: StackOverflowError"
+   ],
+   "answer": 2,
+   "explain": "Lỗi biên dịch: lời gọi `this(...)` phải là câu lệnh đầu tiên trong thân constructor.\n- Ở đây có `x = 1;` đứng trước\n- Đúng với Java 8–21 mà môn học dùng; Java 25 mới nới lỏng quy tắc này bằng flexible constructor bodies"
+  },
+  {
+   "q": "`new Ship();` in ra gì?\n\n```java\nclass Ship {\n    Ship() { this(\"A\"); System.out.print(\"1\"); }\n    Ship(String n) { this(n, 0); System.out.print(\"2\"); }\n    Ship(String n, int s) { System.out.print(\"3\"); }\n}\n```",
+   "options": [
+    "`123`",
+    "`321`",
+    "`1`",
+    "`312`"
+   ],
+   "answer": 1,
+   "explain": "In `321`: thân chạy theo thứ tự ngược với chiều gọi. Trace:\n- `Ship()` gọi ngay `Ship(String)`\n- `Ship(String)` gọi ngay `Ship(String, int)` in `3`\n- Quay về `Ship(String)` in `2`\n- Rồi về `Ship()` in `1`"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\npublic class A {\n    A() { this(1); }\n    A(int x) { this(); }\n}\n```",
+   "options": [
+    "Biên dịch được, `new A()` lặp vô hạn",
+    "Biên dịch được, chạy bình thường",
+    "Lỗi biên dịch: recursive constructor invocation",
+    "Biên dịch được, `new A()` ném `StackOverflowError`"
+   ],
+   "answer": 2,
+   "explain": "Lỗi biên dịch recursive constructor invocation.\n- Compiler phát hiện hai constructor gọi vòng tròn qua `this(...)` và báo lỗi ngay lúc biên dịch\n- Nên không có chuyện chạy rồi mới tràn stack"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass Counter {\n    static int count = 0;\n    int id;\n    Counter() { count++; id = count; }\n}\n// main:\nCounter a = new Counter();\nCounter b = new Counter();\nCounter c = new Counter();\nSystem.out.println(a.id + \" \" + c.id + \" \" + Counter.count + \" \" + a.count);\n```",
+   "options": [
+    "`1 1 3 1`",
+    "`3 3 3 3`",
+    "`1 3 3 1`",
+    "`1 3 3 3`"
+   ],
+   "answer": 3,
+   "explain": "In `1 3 3 3`. Trace:\n- `count` static dùng chung, tăng lên 1, 2, 3 qua ba lần `new`\n- `id` là instance, lưu giá trị `count` tại thời điểm tạo: `a.id` = 1, `c.id` = 3\n- `Counter.count` và `a.count` cùng là một ô static = 3"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\npublic class Demo {\n    int i = 0;\n    void increase() { i++; }\n    public static void main(String[] args) {\n        Demo d = new Demo();\n        d.increase();\n        d.increase();\n        System.out.println(d.i);\n    }\n}\n```",
+   "options": [
+    "Lỗi biên dịch: non-static từ static context",
+    "`0`",
+    "`1`",
+    "`2`"
+   ],
+   "answer": 3,
+   "explain": "In `2`.\n- Static method không dùng TRỰC TIẾP được instance member\n- Nhưng hoàn toàn dùng được qua một object cụ thể (`d.increase()`, `d.i`)\n- Gọi hai lần → `i` = 2"
+  },
+  {
+   "q": "Dòng nào gây lỗi biên dịch?\n\n```java\nfinal int[] A = {1, 2, 3};\nA[0] = 10;            // (1)\nA[1]++;               // (2)\nA = new int[]{4};     // (3)\n```",
+   "options": [
+    "(1)",
+    "(3)",
+    "(1) và (2)",
+    "Không dòng nào"
+   ],
+   "answer": 1,
+   "explain": "Chỉ dòng (3) lỗi: `final` chỉ cố định reference `A`.\n- Sửa phần tử (1), (2) hợp lệ\n- Gán `A` sang mảng mới (3) là gán lại biến `final` → lỗi"
+  },
+  {
+   "q": "Từ khoá `final` đặt trước một method có ý nghĩa gì?",
+   "options": [
+    "Subclass không được override method đó",
+    "Method chỉ được gọi một lần",
+    "Method không được overload",
+    "Method trả về hằng số"
+   ],
+   "answer": 0,
+   "explain": "`final` method không thể bị override ở lớp con.\n- Vẫn overload được (khác signature)\n- Gọi bao nhiêu lần cũng được\n- 'Constant' chỉ đúng với biến/field `final`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void change(int[] arr, int n) {\n    arr[0] = 100;\n    n = 100;\n    arr = new int[]{-1};\n}\n// main:\nint[] a = {1, 2};\nint n = 1;\nchange(a, n);\nSystem.out.println(a[0] + \" \" + n + \" \" + a.length);\n```",
+   "options": [
+    "`-1 1 1`",
+    "`100 100 2`",
+    "`100 1 2`",
+    "`1 1 2`"
+   ],
+   "answer": 2,
+   "explain": "In `100 1 2`. Trace:\n- `arr` là bản copy reference tới mảng của `a` nên `arr[0] = 100` sửa mảng thật\n- `n = 100` chỉ đổi bản copy\n- `arr = new int[]{-1}` chỉ đổi reference cục bộ\n- `a` vẫn trỏ mảng cũ {100, 2} có `length` 2"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void addBang(String s) { s = s + \"!\"; }\n// main:\nString t = \"Hi\";\naddBang(t);\nSystem.out.println(t);\n```",
+   "options": [
+    "`Hi!`",
+    "`Hi`",
+    "`null`",
+    "Lỗi biên dịch"
+   ],
+   "answer": 1,
+   "explain": "In `Hi` vì `String` immutable.\n- `s + \"!\"` tạo String mới và chỉ gán vào tham số cục bộ `s`\n- `t` vẫn trỏ chuỗi `Hi`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void addBang(StringBuilder sb) { sb.append(\"!\"); }\n// main:\nStringBuilder sb = new StringBuilder(\"Hi\");\naddBang(sb);\nSystem.out.println(sb);\n```",
+   "options": [
+    "`Hi`",
+    "Lỗi biên dịch",
+    "`!`",
+    "`Hi!`"
+   ],
+   "answer": 3,
+   "explain": "In `Hi!` vì `StringBuilder` là mutable.\n- Tham số `sb` là bản copy reference trỏ cùng object\n- `append` sửa chính object đó nên người gọi thấy `Hi!`\n- So sánh với câu dùng `String` để thấy khác biệt"
+  },
+  {
+   "q": "Cho `class Num { int v; Num(int v) { this.v = v; } }`. Đoạn code sau in ra gì?\n\n```java\nstatic void swapVal(Num a, Num b) { int t = a.v; a.v = b.v; b.v = t; }\n// main:\nNum x = new Num(1), y = new Num(2);\nswapVal(x, y);\nSystem.out.println(x.v + \" \" + y.v);\n```",
+   "options": [
+    "`2 1`",
+    "`1 2`",
+    "`2 2`",
+    "`1 1`"
+   ],
+   "answer": 0,
+   "explain": "In `2 1`: đây là cách 'swap' có tác dụng trong Java.\n- Khác với hoán đổi reference, method đi theo reference để sửa FIELD của chính hai object\n- `x` giữ 2, `y` giữ 1"
+  },
+  {
+   "q": "Khai báo method nào hợp lệ?",
+   "options": [
+    "`void m(String s, int... a)`",
+    "`void m(int... a, String s)`",
+    "`void m(int... a, int... b)`",
+    "`void m(int a...)`"
+   ],
+   "answer": 0,
+   "explain": "Chỉ `void m(String s, int... a)` hợp lệ.\n- Varargs phải là tham số cuối cùng\n- Mỗi method chỉ có một varargs\n- Dấu `...` đặt sau kiểu, trước tên"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass A {\n    static { System.out.print(\"S \"); }\n    { System.out.print(\"I \"); }\n    A() { System.out.print(\"C \"); }\n}\npublic class Main {\n    public static void main(String[] args) {\n        new A();\n        new A();\n    }\n}\n```",
+   "options": [
+    "`S I C S I C `",
+    "`I C I C `",
+    "`S C I C I `",
+    "`S I C I C `"
+   ],
+   "answer": 3,
+   "explain": "Kết quả: `S I C I C `.\n- Static block chạy một lần khi class `A` được nạp (lần `new` đầu tiên)\n- Mỗi lần `new`, instance block `{ }` chạy trước thân constructor"
   }
  ]
 }

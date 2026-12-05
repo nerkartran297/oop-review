@@ -2,48 +2,265 @@
  "id": "03",
  "title": "UML & Use case diagram",
  "tagline": "UML là ngôn ngữ mô hình hóa thống nhất; use case diagram mô tả chức năng phần mềm qua actor và use case.",
- "summary": "Bài mở đầu bằng lý do cần mô hình hóa (model là bản đơn giản hóa của thực tế) và lý do ra đời UML như một ngôn ngữ thống nhất, chuẩn OMG, do 3 chuyên gia của Rational Software tạo ra. UML dùng để Visualizing, Specifying, Constructing và Documenting các artifact của hệ thống phần mềm. Tiếp đó là mô hình hóa yêu cầu bằng use case: software behavior được ghi lại trong use case, mỗi use case mô tả chuỗi hành động phần mềm thực hiện để trả về kết quả có giá trị cho một actor. Cuối cùng là use case diagram với ba thành phần chính: actor (nằm NGOÀI phần mềm), use case, và communicates-association (đường nối, mũi tên chỉ bên khởi tạo).",
+ "summary": "Bài này gồm 4 phần chính và phần mở rộng:\n- Lý do cần mô hình hóa: model là bản đơn giản hóa của thực tế.\n- Lý do ra đời UML:\n  - ngôn ngữ thống nhất, chuẩn OMG\n  - do 3 chuyên gia của Rational Software tạo ra\n  - dùng để Visualizing, Specifying, Constructing và Documenting các artifact của hệ thống phần mềm\n- Mô hình hóa yêu cầu bằng use case:\n  - software behavior được ghi lại trong use case\n  - mỗi use case mô tả chuỗi hành động phần mềm thực hiện để trả về kết quả có giá trị cho một actor\n- Use case diagram với ba thành phần chính:\n  - actor (nằm NGOÀI phần mềm)\n  - use case\n  - communicates-association (đường nối, mũi tên chỉ bên khởi tạo)\n- Phần mở rộng bổ sung:\n  - phân loại 14 diagram UML 2.x (structure vs behavior)\n  - actor chính/phụ và actor generalization\n  - quan hệ include/extend/generalization giữa use case\n  - mô tả use case dạng bảng\n  - ví dụ hoàn chỉnh (ATM, thư viện, cửa hàng online) và các lỗi vẽ hay gặp",
  "sections": [
   {
    "heading": "1. Model và vì sao phải mô hình hóa",
    "points": [
     "Model là một sự đơn giản hóa của thực tế (ví dụ: mô hình máy bay).",
-    "Modeling đạt 4 mục đích: (1) visualize hệ thống như mong muốn, (2) specify cấu trúc hoặc hành vi, (3) có template dẫn dắt việc xây dựng hệ thống, (4) document các quyết định đã đưa ra.",
-    "Ta xây model cho hệ thống phức tạp vì không thể hiểu toàn bộ hệ thống cùng lúc; model giúp hiểu rõ hơn hệ thống đang phát triển.",
-    "Ví dụ so sánh: máy bay giấy (không cần model) và máy bay chiến đấu (bắt buộc phải có model).",
-    "Nhiều nhóm phần mềm không model: bắt tay code ngay từ yêu cầu, làm nhiều giờ hơn, viết nhiều code hơn, không có kiến trúc được lên kế hoạch -> dễ thất bại. Modeling là điểm chung của các dự án thành công."
+    "Modeling đạt 4 mục đích:\n- (1) visualize hệ thống như mong muốn\n- (2) specify cấu trúc hoặc hành vi\n- (3) có template dẫn dắt việc xây dựng hệ thống\n- (4) document các quyết định đã đưa ra",
+    "Ta xây model cho hệ thống phức tạp:\n- vì không thể hiểu toàn bộ hệ thống cùng lúc\n- model giúp hiểu rõ hơn hệ thống đang phát triển",
+    "Ví dụ so sánh:\n- máy bay giấy: không cần model\n- máy bay chiến đấu: bắt buộc phải có model",
+    "Nhiều nhóm phần mềm không model -> dễ thất bại:\n- bắt tay code ngay từ yêu cầu\n- làm nhiều giờ hơn, viết nhiều code hơn\n- không có kiến trúc được lên kế hoạch\n- Ngược lại, modeling là điểm chung của các dự án thành công."
    ],
-   "note": "Modeling = hiểu, đặc tả, hướng dẫn xây dựng và tài liệu hóa; KHÔNG phải để chương trình chạy nhanh hơn."
+   "note": "Modeling = hiểu, đặc tả, hướng dẫn xây dựng và tài liệu hóa; KHÔNG phải để chương trình chạy nhanh hơn.",
+   "table": {
+    "title": "Code ngay vs mô hình hóa trước",
+    "head": [
+     "Tiêu chí",
+     "Bắt tay code ngay",
+     "Có model"
+    ],
+    "rows": [
+     [
+      "Hiểu hệ thống",
+      "Mỗi người hiểu một kiểu, chỉ có trong đầu",
+      "Có bản vẽ chung để thảo luận"
+     ],
+     [
+      "Kiến trúc",
+      "Không được lên kế hoạch, mọc dần theo code",
+      "Được thiết kế trước, có template dẫn dắt"
+     ],
+     [
+      "Chi phí sửa sai",
+      "Phát hiện muộn (lúc đã code), sửa tốn kém",
+      "Phát hiện sớm trên giấy, sửa rẻ"
+     ],
+     [
+      "Tài liệu",
+      "Gần như không có",
+      "Model chính là tài liệu các quyết định"
+     ],
+     [
+      "Phù hợp",
+      "Bài nhỏ kiểu máy bay giấy",
+      "Hệ thống phức tạp kiểu máy bay chiến đấu"
+     ]
+    ]
+   },
+   "pitfalls": [
+    "Nghĩ modeling là “vẽ cho đẹp” hay để tăng hiệu năng.\n- Model phục vụ hiểu, đặc tả, dẫn dắt xây dựng và lưu quyết định.",
+    "Model không phải bản sao đầy đủ của thực tế.\n- Model tốt là model bỏ bớt chi tiết không cần cho mục đích đang xét."
+   ]
   },
   {
    "heading": "2. Vì sao có UML (lịch sử)",
    "points": [
-    "Thập niên 1980: phân tích và thiết kế cấu trúc cổ điển; thập niên 1990: phân tích và thiết kế hướng đối tượng.",
-    "Giữa thập niên 1990 có hơn 50 phương pháp OO với nhiều định dạng thiết kế khác nhau (Fusion, Shlaer-Mellor, ROOM, Coad-Yourdon, ...) -> cần một ngôn ngữ mô hình hóa thống nhất.",
-    "Ba phương pháp đóng góp chính: Booch91 (Grady Booch: conception, architecture), OOSE (Ivar Jacobson: use cases), OMT (Jim Rumbaugh: analysis).",
-    "UML là chuẩn hóa thành một ngôn ngữ thống nhất duy nhất; là chuẩn của Object Management Group (OMG), do 3 chuyên gia ở Rational Software tạo ra.",
-    "Các mốc phiên bản trên slide: UML 0.9 (6/1996), UML 1.0 (1/1997), UML 1.1 (9/1997), UML 1.5 (3/2003), UML 2.0 (2004)."
-   ]
+    "Lịch sử phương pháp:\n- Thập niên 1980: phân tích và thiết kế cấu trúc cổ điển\n- Thập niên 1990: phân tích và thiết kế hướng đối tượng",
+    "Giữa thập niên 1990 có hơn 50 phương pháp OO với nhiều định dạng thiết kế khác nhau:\n- ví dụ Fusion, Shlaer-Mellor, ROOM, Coad-Yourdon, ...\n- -> cần một ngôn ngữ mô hình hóa thống nhất",
+    "Ba phương pháp đóng góp chính:\n- Booch91 (Grady Booch): conception, architecture\n- OOSE (Ivar Jacobson): use cases\n- OMT (Jim Rumbaugh): analysis",
+    "UML là chuẩn hóa thành một ngôn ngữ thống nhất duy nhất:\n- là chuẩn của Object Management Group (OMG)\n- do 3 chuyên gia ở Rational Software tạo ra",
+    "Các mốc phiên bản trên slide:\n- UML 0.9 (6/1996)\n- UML 1.0 (1/1997)\n- UML 1.1 (9/1997)\n- UML 1.5 (3/2003)\n- UML 2.0 (2004)"
+   ],
+   "diagrams": [
+    {
+     "title": "Từ ba phương pháp tới UML",
+     "src": "flowchart LR\n  B[\"Booch91<br/>Grady Booch\"] --> U09\n  O[\"OOSE<br/>Ivar Jacobson<br/>use case\"] --> U09\n  R[\"OMT<br/>Jim Rumbaugh\"] --> U09\n  U09[\"UML 0.9<br/>6/1996\"] --> U10[\"UML 1.0<br/>1/1997\"]\n  U10 --> U11[\"UML 1.1<br/>9/1997, OMG chuẩn hóa\"]\n  U11 --> U15[\"UML 1.5<br/>3/2003\"]\n  U15 --> U20[\"UML 2.0<br/>2004\"]\n  U20 -.-> U25[\"UML 2.5.1<br/>12/2017, ngoài slide\"]",
+     "caption": "- Ba phương pháp OO hợp nhất thành UML; từ bản 1.1 UML là chuẩn của OMG.\n- Nút nét đứt (2.5.1, phiên bản hiện hành) không có trên slide."
+    }
+   ],
+   "note": "- Ba “amigos” Booch, Jacobson, Rumbaugh cùng làm ở Rational Software.\n- Use case đến từ OOSE của Jacobson.\n- Ngoài slide:\n  - UML 1.1 được OMG chính thức chấp nhận cuối năm 1997\n  - bản hiện hành là UML 2.5.1"
   },
   {
    "heading": "3. UML là gì: 4 vai trò",
    "points": [
     "UML là ngôn ngữ để Visualizing, Specifying, Constructing và Documenting các artifact của hệ thống phần mềm.",
-    "Visualizing: trao đổi mô hình khái niệm dễ sai nếu mỗi người dùng một ngôn ngữ; có những điều chỉ hiểu được khi xây model; explicit model giúp giao tiếp.",
+    "Visualizing:\n- trao đổi mô hình khái niệm dễ sai nếu mỗi người dùng một ngôn ngữ\n- có những điều chỉ hiểu được khi xây model\n- explicit model giúp giao tiếp",
     "Specifying: model chính xác (precise), không nhập nhằng (unambiguous) và đầy đủ (complete).",
-    "Constructing: model nối trực tiếp với ngôn ngữ lập trình (Java, C++, Visual Basic...), với bảng RDBMS hoặc persistent store của OODBMS; hỗ trợ forward engineering và reverse engineering.",
-    "Documenting: tài liệu hóa kiến trúc, yêu cầu, kiểm thử (tests), lập kế hoạch dự án, quản lý phát hành (release management).",
+    "Constructing:\n- model nối trực tiếp với ngôn ngữ lập trình (Java, C++, Visual Basic...)\n- với bảng RDBMS hoặc persistent store của OODBMS\n- hỗ trợ forward engineering và reverse engineering",
+    "Documenting: tài liệu hóa\n- kiến trúc, yêu cầu, kiểm thử (tests)\n- lập kế hoạch dự án, quản lý phát hành (release management)",
     "Một số diagram trên slide: Use Case Diagram, Class Diagram, Sequence Diagram, Deployment Diagram."
+   ],
+   "table": {
+    "title": "4 vai trò của UML",
+    "head": [
+     "Vai trò",
+     "Ý nghĩa",
+     "Ví dụ"
+    ],
+    "rows": [
+     [
+      "Visualizing",
+      "Vẽ ra để mọi người cùng “nhìn thấy” một mô hình, tránh hiểu nhầm khi mỗi người dùng một ngôn ngữ",
+      "Vẽ class diagram để cả nhóm thống nhất các lớp `Student`, `Course`"
+     ],
+     [
+      "Specifying",
+      "Đặc tả chính xác, không nhập nhằng, đầy đủ",
+      "Ghi rõ multiplicity `1..*`, kiểu dữ liệu, visibility"
+     ],
+     [
+      "Constructing",
+      "Ánh xạ trực tiếp sang code/DB; forward và reverse engineering",
+      "Sinh skeleton Java từ class diagram; dựng diagram từ code có sẵn"
+     ],
+     [
+      "Documenting",
+      "Lưu lại kiến trúc, yêu cầu, test, kế hoạch, release",
+      "Use case specification làm cơ sở viết test case"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Forward và reverse engineering",
+     "src": "flowchart LR\n  M[\"UML model<br/>class diagram\"] -->|forward engineering| C[\"Code Java<br/>class, field, method\"]\n  C -->|reverse engineering| M\n  M -->|ánh xạ| DB[\"Bảng RDBMS\"]",
+     "caption": "- Constructing: từ model sinh code (forward), từ code dựng lại model (reverse).\n- Đây là lý do UML không chỉ là “tranh vẽ”."
+    }
+   ]
+  },
+  {
+   "heading": "3b. UML 2.x có những loại diagram nào? (mở rộng)",
+   "points": [
+    "UML 2.x chia diagram thành 2 nhóm lớn:\n- Structure diagram: cấu trúc tĩnh (có những gì, liên quan thế nào)\n- Behavior diagram: hành vi động (chuyện gì xảy ra theo thời gian)",
+    "Trong Behavior có nhóm con Interaction diagram (tương tác giữa các object qua message):\n- sequence, communication, timing, interaction overview",
+    "Số loại diagram:\n- UML 2.0 có 13 loại\n- UML 2.2 thêm Profile diagram thành 14 loại (7 structure + 7 behavior)",
+    "Use case diagram thuộc nhóm BEHAVIOR (mô tả chức năng, hành vi hệ thống nhìn từ ngoài), dù trông khá “tĩnh”.",
+    "Môn học tập trung vào: Use case, Class, Object, Sequence, Activity, State machine, Deployment."
+   ],
+   "table": {
+    "title": "14 loại diagram của UML 2.5",
+    "head": [
+     "Nhóm",
+     "Diagram",
+     "Trả lời câu hỏi"
+    ],
+    "rows": [
+     [
+      "Structure",
+      "Class",
+      "Có những class nào, thuộc tính, phương thức, quan hệ?"
+     ],
+     [
+      "Structure",
+      "Object",
+      "Tại một thời điểm có những object cụ thể nào, giá trị ra sao?"
+     ],
+     [
+      "Structure",
+      "Package",
+      "Các phần tử được nhóm thành package nào, package phụ thuộc nhau ra sao?"
+     ],
+     [
+      "Structure",
+      "Component",
+      "Hệ thống gồm những component nào, cung cấp/yêu cầu interface gì?"
+     ],
+     [
+      "Structure",
+      "Composite structure",
+      "Cấu trúc bên trong một class gồm part, port nào?"
+     ],
+     [
+      "Structure",
+      "Deployment",
+      "Phần mềm (artifact) chạy trên phần cứng (node) nào?"
+     ],
+     [
+      "Structure",
+      "Profile",
+      "Mở rộng UML bằng stereotype riêng thế nào?"
+     ],
+     [
+      "Behavior",
+      "Use case",
+      "Ai (actor) dùng hệ thống để làm gì (use case)?"
+     ],
+     [
+      "Behavior",
+      "Activity",
+      "Luồng công việc diễn ra theo các bước, rẽ nhánh, song song thế nào?"
+     ],
+     [
+      "Behavior",
+      "State machine",
+      "Một object đi qua những trạng thái nào, event nào làm đổi trạng thái?"
+     ],
+     [
+      "Behavior / Interaction",
+      "Sequence",
+      "Các object gửi message cho nhau theo thứ tự thời gian thế nào?"
+     ],
+     [
+      "Behavior / Interaction",
+      "Communication",
+      "Object nào liên kết với object nào, message đánh số ra sao?"
+     ],
+     [
+      "Behavior / Interaction",
+      "Timing",
+      "Trạng thái thay đổi theo trục thời gian chính xác ra sao?"
+     ],
+     [
+      "Behavior / Interaction",
+      "Interaction overview",
+      "Ghép nhiều interaction thành luồng lớn kiểu activity?"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Cây phân loại UML diagram",
+     "src": "flowchart TD\n  D[\"UML diagram\"] --> S[\"Structure diagram<br/>cấu trúc tĩnh\"]\n  D --> B[\"Behavior diagram<br/>hành vi động\"]\n  S --> S1[\"Class\"]\n  S --> S2[\"Object\"]\n  S --> S3[\"Package\"]\n  S --> S4[\"Component\"]\n  S --> S5[\"Composite structure\"]\n  S --> S6[\"Deployment\"]\n  S --> S7[\"Profile\"]\n  B --> B1[\"Use case\"]\n  B --> B2[\"Activity\"]\n  B --> B3[\"State machine\"]\n  B --> I[\"Interaction diagram\"]\n  I --> I1[\"Sequence\"]\n  I --> I2[\"Communication\"]\n  I --> I3[\"Timing\"]\n  I --> I4[\"Interaction overview\"]",
+     "caption": "Nhớ theo câu hỏi:\n- “có gì” → structure\n- “xảy ra thế nào” → behavior\n- Interaction là nhánh con của behavior."
+    }
+   ],
+   "pitfalls": [
+    "Xếp use case diagram vào nhóm structure.\n- Sai: theo chuẩn UML nó là behavior diagram.",
+    "Nghĩ sequence diagram là một nhóm riêng ngang hàng behavior.\n- Nó là một interaction diagram, mà interaction thuộc behavior."
    ]
   },
   {
    "heading": "4. Requirement modeling với use case",
    "points": [
-    "Mục đích của requirement: thống nhất với khách hàng và stakeholders về việc phần mềm phải làm gì; giúp developer hiểu yêu cầu; xác định phạm vi (delimit) phần mềm; làm cơ sở lập kế hoạch các iteration, ước lượng chi phí và thời gian; định nghĩa giao diện người dùng.",
-    "Software behavior là cách phần mềm hành động và phản ứng; gồm các action và activity của phần mềm.",
-    "Software behavior được ghi lại bằng use case; use case mô tả tương tác giữa phần mềm và (các phần của) môi trường của nó.",
-    "Lợi ích của use-case model: Communication (giữa End User, Domain Expert, Users...), Identification, Verification.",
-    "Hai khái niệm chính: Actor (bất cứ thứ gì tương tác với phần mềm) và Use Case (chuỗi sự kiện phần mềm thực hiện, cho ra kết quả quan sát được, có giá trị với một actor cụ thể)."
+    "Mục đích của requirement:\n- thống nhất với khách hàng và stakeholders về việc phần mềm phải làm gì\n- giúp developer hiểu yêu cầu\n- xác định phạm vi (delimit) phần mềm\n- làm cơ sở lập kế hoạch các iteration, ước lượng chi phí và thời gian\n- định nghĩa giao diện người dùng",
+    "Software behavior là cách phần mềm hành động và phản ứng.\n- Gồm các action và activity của phần mềm.",
+    "Software behavior được ghi lại bằng use case.\n- Use case mô tả tương tác giữa phần mềm và (các phần của) môi trường của nó.",
+    "Lợi ích của use-case model:\n- Communication (giữa End User, Domain Expert, Users...)\n- Identification\n- Verification",
+    "Hai khái niệm chính:\n- Actor: bất cứ thứ gì tương tác với phần mềm\n- Use Case: chuỗi sự kiện phần mềm thực hiện, cho ra kết quả quan sát được, có giá trị với một actor cụ thể"
+   ],
+   "table": {
+    "title": "Use case model nói gì và KHÔNG nói gì",
+    "head": [
+     "Use case model mô tả",
+     "Use case model KHÔNG mô tả"
+    ],
+    "rows": [
+     [
+      "Phần mềm làm GÌ cho ai (functional requirement)",
+      "Phần mềm làm THẾ NÀO bên trong (class, thuật toán, DB)"
+     ],
+     [
+      "Ranh giới: cái gì trong hệ thống, cái gì ở ngoài (actor)",
+      "Thứ tự các use case được thực hiện"
+     ],
+     [
+      "Kết quả có giá trị mà actor nhận được",
+      "Chi tiết giao diện như nút bấm, màu sắc"
+     ],
+     [
+      "Cơ sở để ước lượng, lập kế hoạch iteration, viết test",
+      "Yêu cầu phi chức năng như hiệu năng (ghi ở tài liệu bổ sung)"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Use case model gồm những gì",
+     "src": "flowchart TD\n  UCM[\"Use-case model\"] --> UCD[\"Use-case diagram<br/>actor, use case, quan hệ\"]\n  UCM --> SPEC[\"Use-case specification<br/>mô tả bằng chữ từng use case\"]\n  SPEC --> F1[\"Tiền điều kiện, hậu điều kiện\"]\n  SPEC --> F2[\"Luồng chính, luồng thay thế\"]\n  UCD --> USE1[\"Communication với khách hàng\"]\n  SPEC --> USE2[\"Verification: làm cơ sở test\"]",
+     "caption": "- Diagram chỉ là “mục lục”; phần lớn thông tin nằm trong mô tả use case (xem mục 9).\n- Hai thứ cộng lại phục vụ Communication, Identification, Verification."
+    }
    ]
   },
   {
@@ -51,36 +268,350 @@
    "points": [
     "Actor đại diện cho các vai trò (roles) mà người dùng phần mềm có thể đóng.",
     "Actor có thể là người, máy, phần mềm khác, thiết bị ngoại vi, thậm chí database.",
-    "Actor có thể chủ động trao đổi thông tin với phần mềm, có thể là bên cung cấp thông tin, hoặc bên nhận thông tin thụ động.",
+    "Actor có thể:\n- chủ động trao đổi thông tin với phần mềm\n- là bên cung cấp thông tin\n- hoặc là bên nhận thông tin thụ động",
     "Actor KHÔNG thuộc phần mềm: actors are EXTERNAL.",
-    "Actor là vai trò, không phải con người cụ thể: Charlie (giáo sư toán, sinh viên kinh tế) và Jodie (sinh viên khoa học) đều đóng vai Student; Charlie còn đóng thêm vai Professor.",
-    "Cách tìm actor: chú ý danh từ trong mô tả bài toán, lấy chủ thể của hành động làm Actor; không thừa không thiếu so với mô tả; tên actor phải nói rõ vai trò và trách nhiệm.",
+    "Actor là vai trò, không phải con người cụ thể:\n- Charlie (giáo sư toán, sinh viên kinh tế) và Jodie (sinh viên khoa học) đều đóng vai Student\n- Charlie còn đóng thêm vai Professor",
+    "Cách tìm actor:\n- chú ý danh từ trong mô tả bài toán, lấy chủ thể của hành động làm Actor\n- không thừa không thiếu so với mô tả\n- tên actor phải nói rõ vai trò và trách nhiệm",
     "Bài tập slide: Internet banking system, actor gồm Customer, Bank officer, Bank consortium, EVN software..."
    ],
-   "note": "Một người có thể là nhiều actor, và nhiều người có thể cùng là một actor (actor = role)."
+   "note": "Actor = role, nên:\n- một người có thể là nhiều actor\n- nhiều người có thể cùng là một actor",
+   "table": {
+    "title": "Các loại actor",
+    "head": [
+     "Loại",
+     "Đặc điểm",
+     "Ví dụ (ATM)"
+    ],
+    "rows": [
+     [
+      "Primary actor (actor chính)",
+      "Khởi tạo use case để đạt mục tiêu của mình; thường vẽ bên TRÁI hệ thống",
+      "`Customer` rút tiền"
+     ],
+     [
+      "Secondary / supporting actor (actor phụ)",
+      "Hệ thống cần nó để hoàn thành use case; thường vẽ bên PHẢI",
+      "`Bank system` xác nhận số dư"
+     ],
+     [
+      "Actor là người",
+      "Một vai trò của con người",
+      "`Customer`, `Bank officer`"
+     ],
+     [
+      "Actor là hệ thống/thiết bị",
+      "Phần mềm khác, thiết bị ngoại vi, database bên ngoài",
+      "`EVN software`, `Bank consortium`"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Actor là role, không phải con người",
+     "src": "flowchart LR\n  Charlie[\"Charlie<br/>người thật\"] -.->|đóng vai| Student((\"Student\"))\n  Charlie -.->|đóng vai| Professor((\"Professor\"))\n  Jodie[\"Jodie<br/>người thật\"] -.->|đóng vai| Student",
+     "caption": "- Hình chữ nhật là người thật, hình tròn là actor (role).\n- Charlie đóng 2 role; Student được 2 người đóng.\n- Trên diagram chỉ vẽ actor, không vẽ Charlie hay Jodie."
+    },
+    {
+     "title": "Actor generalization (xấp xỉ ký hiệu UML)",
+     "src": "flowchart LR\n  Student((\"Student\")) ==>|generalization| Member((\"Member\"))\n  Lecturer((\"Lecturer\")) ==>|generalization| Member\n  subgraph LIB[\"Library System\"]\n    S([\"Search book\"])\n    R([\"Reserve book\"])\n    Q([\"Request new book\"])\n  end\n  Member --- S\n  Member --- R\n  Lecturer --- Q",
+     "caption": "Mermaid không có hình người que và tam giác rỗng:\n- actor vẽ hình tròn\n- mũi tên đậm nhãn generalization thay cho nét liền tam giác rỗng chỉ về actor cha\nCách đọc:\n- Student và Lecturer thừa hưởng mọi use case của Member\n- riêng Lecturer có thêm Request new book"
+    },
+    {
+     "title": "Bài tập slide: Internet banking (ví dụ minh họa)",
+     "src": "flowchart LR\n  Cus((\"Customer\"))\n  Off((\"Bank officer\"))\n  subgraph IB[\"Internet Banking System\"]\n    L([\"Log in\"])\n    T([\"Transfer money\"])\n    P([\"Pay electricity bill\"])\n    M([\"Manage customer accounts\"])\n  end\n  Con((\"Bank consortium\"))\n  EVN((\"EVN software\"))\n  Cus --> L\n  Cus --> T\n  Cus --> P\n  Off --> M\n  T --- Con\n  P --- EVN",
+     "caption": "- Actor chính (Customer, Bank officer) bên trái khởi tạo use case.\n- Actor phụ bên phải:\n  - Bank consortium cho chuyển liên ngân hàng\n  - EVN software cho thanh toán tiền điện\n- Slide chỉ cho danh sách actor; các use case ở đây là ví dụ."
+    }
+   ],
+   "pitfalls": [
+    "Đặt actor bên trong system boundary.\n- Actor luôn ở NGOÀI hệ thống.",
+    "Đặt tên actor theo người cụ thể (`Mr. Nam`) hoặc chức danh mơ hồ (`User` cho mọi thứ) thay vì role rõ trách nhiệm.",
+    "Vẽ database của chính hệ thống thành actor.\n- Database chỉ là actor khi nó là hệ thống BÊN NGOÀI mà phần mềm phải giao tiếp.",
+    "Nhầm hướng actor generalization.\n- Tam giác chỉ về actor TỔNG QUÁT (cha), không phải actor con."
+   ]
   },
   {
    "heading": "6. Use case",
    "points": [
-    "Use case là tập các use-case instance; mỗi instance là một chuỗi hành động phần mềm thực hiện, cho ra kết quả quan sát được có giá trị với một actor cụ thể.",
+    "Use case là tập các use-case instance.\n- Mỗi instance là một chuỗi hành động phần mềm thực hiện\n- cho ra kết quả quan sát được có giá trị với một actor cụ thể",
     "Use case mô hình hóa một dialogue giữa một hoặc nhiều actor và phần mềm.",
     "Use case mô tả các hành động phần mềm thực hiện để mang lại giá trị cho actor.",
     "Ký hiệu: hình elip chứa tên use case.",
-    "Cách tìm use case: chú ý động từ trong mô tả bài toán, lấy chuỗi hành động làm use case; không thừa không thiếu; kiểm tra tính nhất quán giữa use case và actor liên quan; khảo sát để khách hàng, đại diện nghiệp vụ, analyst và developer đều hiểu tên và mô tả use case."
+    "Cách tìm use case:\n- chú ý động từ trong mô tả bài toán, lấy chuỗi hành động làm use case\n- không thừa không thiếu\n- kiểm tra tính nhất quán giữa use case và actor liên quan\n- khảo sát để khách hàng, đại diện nghiệp vụ, analyst và developer đều hiểu tên và mô tả use case"
    ],
-   "note": "Actor tìm từ DANH TỪ (chủ thể hành động); use case tìm từ ĐỘNG TỪ (hành động)."
+   "note": "- Actor tìm từ DANH TỪ (chủ thể hành động).\n- Use case tìm từ ĐỘNG TỪ (hành động).",
+   "table": {
+    "title": "Đặt tên use case: tốt vs chưa tốt",
+    "head": [
+     "Chưa tốt",
+     "Vì sao",
+     "Tốt hơn"
+    ],
+    "rows": [
+     [
+      "`Click Submit button`",
+      "Thao tác giao diện quá nhỏ, không mang lại giá trị trọn vẹn",
+      "`Register for courses`"
+     ],
+     [
+      "`Student`",
+      "Danh từ, đó là actor chứ không phải hành động",
+      "`View report card`"
+     ],
+     [
+      "`Database update`",
+      "Mô tả bên trong hệ thống, không phải mục tiêu của actor",
+      "`Update profile`"
+     ],
+     [
+      "`Process`",
+      "Mơ hồ, không biết làm gì",
+      "`Process refund request`"
+     ],
+     [
+      "`Login, search and borrow`",
+      "Gộp nhiều mục tiêu vào một use case",
+      "Tách: `Search book`, `Borrow book`"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Ký hiệu use case",
+     "src": "flowchart LR\n  A((\"Student\")) --- U([\"Register for Courses\"])",
+     "caption": "- Use case chuẩn UML là hình elip có tên bên trong; ở đây dùng node bo tròn của Mermaid để xấp xỉ.\n- Tên = động từ + bổ ngữ."
+    }
+   ],
+   "pitfalls": [
+    "Use case quá vụn (`Enter PIN`, `Press OK`).\n- Đó là các bước BÊN TRONG một use case, ghi ở luồng sự kiện.",
+    "Use case không có actor nào nối tới.\n- Hoặc thừa use case, hoặc thiếu actor."
+   ]
   },
   {
    "heading": "7. Use-case diagram và communicates-association",
    "points": [
-    "Use-case diagram mô hình hóa khía cạnh động (dynamic aspects) của phần mềm, mô tả yêu cầu chức năng (functional requirements) theo use case.",
+    "Use-case diagram mô hình hóa khía cạnh động (dynamic aspects) của phần mềm.\n- Mô tả yêu cầu chức năng (functional requirements) theo use case.",
     "Là mô hình các chức năng dự kiến của phần mềm (use cases) và môi trường của nó (actors).",
-    "Communicates-association là kênh giao tiếp giữa actor và use case, vẽ bằng một đường thẳng; actor và use case có thể gửi và nhận message.",
-    "Có mũi tên: chỉ ra ai khởi tạo (initiator) mỗi tương tác. Không có mũi tên: bên nào cũng có thể khởi tạo. Mũi tên là tùy chọn nhưng thường dùng.",
-    "Ví dụ slide: Student liên kết tới Login, Register for Courses, View Report Card. Ví dụ Arrowhead Conventions: Supervisor khởi tạo Monitor for alarms; Passive sensor, Active sensor, Hybrid sensor liên quan tới use case Monitor for alarms theo các quy ước mũi tên khác nhau."
+    "Communicates-association là kênh giao tiếp giữa actor và use case:\n- vẽ bằng một đường thẳng\n- actor và use case có thể gửi và nhận message",
+    "Mũi tên trên association:\n- Có mũi tên: chỉ ra ai khởi tạo (initiator) mỗi tương tác.\n- Không có mũi tên: bên nào cũng có thể khởi tạo.\n- Mũi tên là tùy chọn nhưng thường dùng.",
+    "Ví dụ slide:\n- Student liên kết tới Login, Register for Courses, View Report Card.\n- Arrowhead Conventions:\n  - Supervisor khởi tạo Monitor for alarms\n  - Passive sensor, Active sensor, Hybrid sensor liên quan tới use case Monitor for alarms theo các quy ước mũi tên khác nhau"
    ],
-   "mermaid": "flowchart LR\n  Student[Student] --> UC1([Login])\n  Student --> UC2([Register for Courses])\n  Student --> UC3([View Report Card])",
-   "note": "Slide 03 không đề cập include/extend. Ngoài slide: include = use case con luôn được gọi; extend = hành vi mở rộng có điều kiện."
+   "note": "- Mũi tên của communicates-association chỉ INITIATOR, không phải chiều dữ liệu: dữ liệu vẫn đi cả hai chiều.\n- Slide 03 không đề cập include/extend; xem mục 8 (mở rộng).",
+   "diagrams": [
+    {
+     "title": "Ví dụ slide: Student và hệ thống đăng ký",
+     "src": "flowchart LR\n  Student((\"Student\"))\n  subgraph CRS[\"Course Registration System\"]\n    UC1([\"Login\"])\n    UC2([\"Register for Courses\"])\n    UC3([\"View Report Card\"])\n  end\n  Student --> UC1\n  Student --> UC2\n  Student --> UC3",
+     "caption": "- Subgraph đóng vai system boundary (hình chữ nhật bao use case, actor ở ngoài).\n- Mũi tên từ Student cho biết Student là initiator."
+    },
+    {
+     "title": "Arrowhead conventions",
+     "src": "flowchart LR\n  Sup((\"Supervisor\")) --> M([\"Monitor for alarms\"])\n  M --> PS((\"Passive sensor\"))\n  AS((\"Active sensor\")) --> M\n  M --- HS((\"Hybrid sensor\"))",
+     "caption": "- Supervisor khởi tạo.\n- Passive sensor bị hệ thống hỏi (mũi tên từ use case tới actor).\n- Active sensor tự gửi dữ liệu (mũi tên từ actor tới use case).\n- Hybrid sensor không có mũi tên: bên nào cũng có thể khởi tạo."
+    }
+   ],
+   "pitfalls": [
+    "Vẽ đường nối giữa hai actor hoặc giữa hai use case bằng association thường.\n- Association chỉ nối actor với use case.\n- Use case với use case dùng `«include»`, `«extend»` hoặc generalization.",
+    "Hiểu mũi tên là chiều luồng dữ liệu.\n- Nó chỉ bên khởi tạo tương tác."
+   ]
+  },
+  {
+   "heading": "8. Include, Extend và Generalization giữa use case (mở rộng)",
+   "points": [
+    "`«include»`: base use case LUÔN gọi included use case tại một bước xác định.\n- Dùng để tách phần hành vi chung được nhiều use case dùng lại.\n- Mũi tên nét đứt đi TỪ base TỚI included.",
+    "`«extend»`: extending use case CHÈN thêm hành vi vào base tại một extension point, CHỈ KHI điều kiện thỏa.\n- Base vẫn hoàn chỉnh khi không có extension.\n- Mũi tên nét đứt đi TỪ extending TỚI base.",
+    "Generalization giữa use case: use case con là phiên bản đặc biệt của use case cha.\n- Ví dụ: `Pay by card` là một kiểu `Make payment`.\n- Nét liền, tam giác rỗng chỉ về use case cha.",
+    "Mẹo nhớ hướng: mũi tên luôn đi từ bên “biết” bên kia.\n- Base biết mình include gì.\n- Extension biết mình extend ai, còn base không biết có extension.",
+    "Stereotype viết trong dấu guillemet `«include»`, `«extend»` (gõ thay bằng `<<include>>` cũng được hiểu)."
+   ],
+   "table": {
+    "title": "So sánh include, extend, generalization",
+    "head": [
+     "Tiêu chí",
+     "`«include»`",
+     "`«extend»`",
+     "Generalization"
+    ],
+    "rows": [
+     [
+      "Ý nghĩa",
+      "Base luôn dùng included",
+      "Extending thêm hành vi tùy chọn vào base",
+      "Con là trường hợp đặc biệt của cha"
+     ],
+     [
+      "Hướng mũi tên",
+      "base → included",
+      "extending → base",
+      "con → cha"
+     ],
+     [
+      "Ký hiệu",
+      "Nét đứt, mũi tên mở, nhãn `«include»`",
+      "Nét đứt, mũi tên mở, nhãn `«extend»` (kèm condition)",
+      "Nét liền, tam giác rỗng"
+     ],
+     [
+      "Bắt buộc?",
+      "Bắt buộc, mỗi lần chạy base",
+      "Có điều kiện, có thể không xảy ra",
+      "Chọn một trong các con"
+     ],
+     [
+      "Base hoàn chỉnh khi thiếu bên kia?",
+      "Không",
+      "Có",
+      "Cha thường trừu tượng"
+     ],
+     [
+      "Ví dụ ATM",
+      "`Withdraw cash` → `Verify PIN`",
+      "`Print receipt` → `Withdraw cash`",
+      "`Withdraw cash` → `Make transaction`"
+     ],
+     [
+      "Tương tự lập trình",
+      "Gọi hàm bắt buộc",
+      "Hook/callback chạy khi có điều kiện",
+      "Kế thừa (`extends`)"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "ATM: include và extend (xấp xỉ ký hiệu UML)",
+     "src": "flowchart LR\n  Cus((\"Customer\"))\n  subgraph ATM[\"ATM System\"]\n    W([\"Withdraw cash<br/>extension point: after dispense\"])\n    T([\"Transfer money\"])\n    V([\"Verify PIN\"])\n    R([\"Print receipt\"])\n  end\n  Bank((\"Bank system\"))\n  Cus --> W\n  Cus --> T\n  W -.->|«include»| V\n  T -.->|«include»| V\n  R -.->|\"«extend» [khách chọn in]\"| W\n  W --- Bank\n  T --- Bank",
+     "caption": "Mermaid không có use case diagram:\n- actor là hình tròn, use case là node bo tròn, subgraph là system boundary\nCách đọc:\n- include trỏ từ base (Withdraw, Transfer) tới Verify PIN\n- extend trỏ từ Print receipt NGƯỢC về base Withdraw cash, kèm điều kiện"
+    },
+    {
+     "title": "Generalization giữa use case",
+     "src": "flowchart LR\n  Cus((\"Customer\")) --> P([\"Make payment\"])\n  C1([\"Pay by card\"]) ==>|generalization| P\n  C2([\"Pay by e-wallet\"]) ==>|generalization| P\n  C3([\"Pay by cash on delivery\"]) ==>|generalization| P",
+     "caption": "- Mũi tên đậm thay cho nét liền tam giác rỗng (UML) chỉ về use case cha.\n- Mỗi lần thanh toán là một trong ba cách cụ thể."
+    }
+   ],
+   "pitfalls": [
+    "Vẽ include ngược (từ `Verify PIN` tới `Withdraw cash`).\n- Đúng: base → included.",
+    "Vẽ extend theo hướng của include (từ base tới extension).\n- Đúng: extending → base, mũi tên chỉ VỀ use case được mở rộng.",
+    "Dùng include cho hành vi tùy chọn (in hóa đơn, áp mã giảm giá).\n- Tùy chọn/có điều kiện phải là extend.",
+    "Lạm dụng include để chia nhỏ use case thành từng bước như sơ đồ chức năng (functional decomposition).\n- Include chỉ đáng dùng khi phần đó được dùng lại hoặc rất lớn.",
+    "Nối actor với included use case chỉ vì nó được include.\n- Không cần: actor đã nối với base."
+   ]
+  },
+  {
+   "heading": "9. Mô tả use case bằng bảng (use case specification) (mở rộng)",
+   "points": [
+    "Diagram chỉ cho biết “có những use case nào”; nội dung chi tiết nằm ở bản mô tả dạng chữ.",
+    "Basic flow (luồng chính, happy path): kịch bản thành công điển hình.\n- Đánh số từng bước.\n- Xen kẽ actor làm gì → hệ thống phản hồi gì.",
+    "Alternate flow (luồng thay thế) và exception flow (luồng ngoại lệ):\n- rẽ ra từ một bước của luồng chính khi điều kiện khác xảy ra\n- ghi rõ rẽ ở bước nào và quay lại bước nào hay kết thúc",
+    "Điều kiện trước/sau:\n- Precondition: điều phải đúng TRƯỚC khi use case bắt đầu.\n- Postcondition: điều đúng SAU khi use case kết thúc (thường ghi riêng cho thành công và thất bại).",
+    "Các bước include/extend được ghi trong luồng:\n- “bước 2: include `Verify PIN`”\n- “extension point sau bước 7”"
+   ],
+   "table": {
+    "title": "Use case specification: Withdraw cash (ATM)",
+    "head": [
+     "Mục",
+     "Nội dung"
+    ],
+    "rows": [
+     [
+      "Tên / ID",
+      "`Withdraw cash` / UC-02"
+     ],
+     [
+      "Actor",
+      "Chính: `Customer`. Phụ: `Bank system`"
+     ],
+     [
+      "Mô tả ngắn",
+      "Khách hàng rút tiền mặt từ tài khoản qua ATM"
+     ],
+     [
+      "Tiền điều kiện",
+      "ATM đang hoạt động; khách đã đưa thẻ hợp lệ vào máy"
+     ],
+     [
+      "Luồng chính",
+      "- 1. Hệ thống yêu cầu PIN.\n- 2. Include `Verify PIN`.\n- 3. Khách chọn rút tiền và nhập số tiền.\n- 4. Hệ thống gửi yêu cầu cho `Bank system`.\n- 5. Bank xác nhận đủ số dư và trừ tiền.\n- 6. ATM nhả tiền.\n- 7. ATM trả thẻ.\n- 8. Use case kết thúc."
+     ],
+     [
+      "Luồng thay thế A1 (bước 2)",
+      "PIN sai: báo lỗi, quay lại bước 1; sai 3 lần thì giữ thẻ và kết thúc"
+     ],
+     [
+      "Luồng thay thế A2 (bước 5)",
+      "Số dư không đủ: thông báo, quay lại bước 3"
+     ],
+     [
+      "Luồng ngoại lệ E1 (bước 4)",
+      "Mất kết nối với ngân hàng: hủy giao dịch, trả thẻ, kết thúc"
+     ],
+     [
+      "Extension point",
+      "Sau bước 6: `Print receipt` extend nếu khách chọn in hóa đơn"
+     ],
+     [
+      "Hậu điều kiện",
+      "Thành công: tài khoản bị trừ đúng số tiền, tiền đã nhả, giao dịch được ghi log. Thất bại: số dư không đổi"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Luồng chính và luồng thay thế của Withdraw cash",
+     "src": "flowchart TD\n  S1[\"1. Yêu cầu PIN\"] --> S2{\"2. Verify PIN\"}\n  S2 -->|đúng| S3[\"3. Nhập số tiền\"]\n  S2 -->|\"sai, chưa đủ 3 lần (A1)\"| S1\n  S2 -->|\"sai lần 3 (A1)\"| K[\"Giữ thẻ, kết thúc\"]\n  S3 --> S4[\"4. Gửi yêu cầu tới Bank system\"]\n  S4 --> S5{\"5. Đủ số dư?\"}\n  S5 -->|\"không (A2)\"| S3\n  S5 -->|có| S6[\"6. Nhả tiền\"]\n  S6 --> S7[\"7. Trả thẻ, kết thúc\"]",
+     "caption": "- Đây là cách nhìn luồng sự kiện BÊN TRONG một use case (gần với activity diagram), không phải use case diagram.\n- Use case diagram không bao giờ vẽ thứ tự bước như thế này."
+    }
+   ]
+  },
+  {
+   "heading": "10. Ví dụ hoàn chỉnh: hệ thống thư viện (mở rộng)",
+   "points": [
+    "Mô tả bài toán:\n- Thành viên (sinh viên, giảng viên) tìm sách và đặt trước sách online.\n- Thủ thư làm thủ tục mượn/trả tại quầy và quản lý danh mục sách.\n- Khi trả sách trễ hạn phải nộp phạt qua cổng thanh toán.\n- Khi sách đặt trước về, hệ thống gửi email qua dịch vụ email bên ngoài.\n- Giảng viên được đề xuất mua sách mới.",
+    "Actor:\n- Actor chính: `Member` (cha, tổng quát), `Student`, `Lecturer` (con), `Librarian`\n- Actor phụ: `Payment gateway`, `Email service` (hệ thống bên ngoài)",
+    "`Borrow book` và `Return book` đều include `Scan book barcode` (phần dùng chung, luôn xảy ra).",
+    "Extend (tùy chọn, có điều kiện):\n- `Pay fine` extend `Return book` với điều kiện trả trễ hạn\n- `Reserve book` extend `Search book` khi sách đang hết",
+    "Không có use case `Login` nối khắp nơi:\n- đăng nhập có thể ghi là precondition của use case, để diagram gọn"
+   ],
+   "diagrams": [
+    {
+     "title": "Use case diagram thư viện (xấp xỉ ký hiệu UML)",
+     "src": "flowchart LR\n  Student((\"Student\")) ==>|generalization| Member((\"Member\"))\n  Lecturer((\"Lecturer\")) ==>|generalization| Member\n  Lib((\"Librarian\"))\n  subgraph LMS[\"Library Management System\"]\n    SB([\"Search book\"])\n    RS([\"Reserve book\"])\n    RQ([\"Request new book\"])\n    BB([\"Borrow book\"])\n    RB([\"Return book\"])\n    SC([\"Scan book barcode\"])\n    PF([\"Pay fine\"])\n    MC([\"Manage catalog\"])\n  end\n  Pay((\"Payment gateway\"))\n  Mail((\"Email service\"))\n  Member --> SB\n  Member --> RS\n  Lecturer --> RQ\n  Lib --> BB\n  Lib --> RB\n  Lib --> MC\n  BB -.->|«include»| SC\n  RB -.->|«include»| SC\n  PF -.->|\"«extend» [trả trễ hạn]\"| RB\n  RS -.->|\"«extend» [sách đang hết]\"| SB\n  PF --- Pay\n  RS --- Mail",
+     "caption": "Ký hiệu:\n- actor hình tròn, use case node bo tròn, subgraph là system boundary\n- mũi tên đậm thay cho tam giác rỗng của generalization\nCách đọc:\n- Student/Lecturer làm được mọi việc của Member\n- include đi từ base tới phần dùng chung\n- extend đi từ phần tùy chọn về base"
+    }
+   ],
+   "pitfalls": [
+    "Vẽ thêm đường từ `Student` tới `Search book` dù đã có generalization tới `Member`.\n- Thừa: Student đã thừa hưởng.",
+    "Đặt `Payment gateway` bên trong boundary.\n- Nó là hệ thống ngoài nên là actor."
+   ]
+  },
+  {
+   "heading": "11. Quy trình vẽ và lỗi hay gặp (mở rộng)",
+   "points": [
+    "Bước 1: xác định system boundary (hệ thống tên gì, cái gì trong/ngoài).",
+    "Bước 2: tìm actor từ danh từ chỉ chủ thể.\n- Phân chính/phụ.\n- Gom role chung bằng actor generalization nếu có.",
+    "Bước 3: tìm use case từ động từ.\n- Mỗi use case là một MỤC TIÊU trọn vẹn của actor.",
+    "Bước 4: nối actor với use case (communicates-association, mũi tên chỉ initiator nếu cần).",
+    "Bước 5: tách bằng include/extend, chỉ khi thật sự cần:\n- phần dùng chung bằng include\n- phần tùy chọn bằng extend",
+    "Bước 6: viết use case specification cho từng use case.\n- Rà lại “không thừa không thiếu” với mô tả bài toán."
+   ],
+   "diagrams": [
+    {
+     "title": "SAI: vẽ use case như flowchart",
+     "src": "flowchart LR\n  C((\"Customer\")) --> L([\"Log in\"])\n  L --> S([\"Search product\"])\n  S --> A([\"Add to cart\"])\n  A --> P([\"Checkout\"])",
+     "caption": "- Sai: các use case nối tiếp nhau thể hiện thứ tự bước.\n- Use case diagram không có thứ tự; muốn thể hiện luồng dùng activity hoặc sequence diagram."
+    },
+    {
+     "title": "ĐÚNG: cửa hàng online",
+     "src": "flowchart LR\n  C((\"Customer\"))\n  subgraph Shop[\"Online Shop\"]\n    S([\"Search product\"])\n    M([\"Manage cart\"])\n    P([\"Checkout\"])\n    PAY([\"Make payment\"])\n    CP([\"Apply coupon\"])\n  end\n  PG((\"Payment gateway\"))\n  C --> S\n  C --> M\n  C --> P\n  P -.->|«include»| PAY\n  CP -.->|\"«extend» [có mã giảm giá]\"| P\n  PAY --- PG",
+     "caption": "- Mỗi use case nối trực tiếp với actor.\n- Checkout luôn include Make payment.\n- Apply coupon là tùy chọn nên extend Checkout.\n- Payment gateway là actor phụ ở ngoài boundary."
+    }
+   ],
+   "pitfalls": [
+    "Nối use case với nhau bằng mũi tên thường để chỉ thứ tự (biến use case diagram thành flowchart).",
+    "Nhầm hướng include/extend:\n- include: base → included\n- extend: extending → base",
+    "Use case là thao tác UI (`Click button`) hoặc là bước nội bộ (`Save to DB`).",
+    "Sai vị trí actor:\n- actor nằm trong boundary\n- hoặc hệ thống đang xây dựng lại được vẽ thành actor của chính nó",
+    "Thiếu actor phụ (hệ thống ngân hàng, cổng thanh toán) mà use case cần.",
+    "Quá nhiều include/extend khiến diagram rối hơn cả mô tả chữ."
+   ]
   }
  ],
  "terms": [
@@ -106,7 +637,7 @@
   },
   {
    "term": "Actor",
-   "def": "Vai trò bên ngoài tương tác với phần mềm (người, máy, phần mềm khác, thiết bị, database). Không thuộc phần mềm."
+   "def": "Vai trò bên ngoài tương tác với phần mềm.\n- Có thể là người, máy, phần mềm khác, thiết bị, database.\n- Không thuộc phần mềm."
   },
   {
    "term": "Use case",
@@ -123,14 +654,63 @@
   {
    "term": "Initiator",
    "def": "Bên khởi tạo một tương tác trong use case; được chỉ ra bằng đầu mũi tên."
+  },
+  {
+   "term": "Primary actor",
+   "def": "Actor khởi tạo use case để đạt mục tiêu của mình (vd `Customer` rút tiền)."
+  },
+  {
+   "term": "Secondary actor",
+   "def": "Actor phụ trợ mà hệ thống cần để hoàn thành use case (vd `Bank system`, `Payment gateway`)."
+  },
+  {
+   "term": "System boundary",
+   "def": "Hình chữ nhật bao các use case, xác định phạm vi hệ thống; actor nằm ngoài."
+  },
+  {
+   "term": "«include»",
+   "def": "Base use case luôn dùng included use case; mũi tên nét đứt từ base tới included."
+  },
+  {
+   "term": "«extend»",
+   "def": "Extending use case thêm hành vi tùy chọn vào base tại extension point khi điều kiện thỏa.\n- Mũi tên nét đứt từ extending tới base."
+  },
+  {
+   "term": "Extension point",
+   "def": "Vị trí trong base use case nơi extend có thể chèn hành vi."
+  },
+  {
+   "term": "Actor generalization",
+   "def": "Actor con thừa hưởng mọi use case của actor cha; tam giác rỗng chỉ về actor cha."
+  },
+  {
+   "term": "Use case specification",
+   "def": "Mô tả dạng chữ của use case: actor, precondition, basic flow, alternate flow, postcondition."
+  },
+  {
+   "term": "Basic flow / Alternate flow",
+   "def": "- Basic flow: kịch bản thành công điển hình.\n- Alternate flow: các nhánh rẽ khi điều kiện khác xảy ra."
+  },
+  {
+   "term": "Precondition / Postcondition",
+   "def": "- Precondition: điều phải đúng trước khi use case bắt đầu.\n- Postcondition: điều phải đúng sau khi use case kết thúc."
+  },
+  {
+   "term": "Structure vs Behavior diagram",
+   "def": "Hai nhóm diagram UML 2.x:\n- Structure: cấu trúc tĩnh (class, object, component, deployment...)\n- Behavior: hành vi động (use case, activity, state machine, interaction)"
   }
  ],
  "examTips": [
-  "Bốn mục đích của modeling và bốn vai trò của UML (Visualizing, Specifying, Constructing, Documenting): hay hỏi liệt kê hoặc tìm ý sai.",
-  "Actor là EXTERNAL, là role; một người có thể có nhiều actor (Charlie là Student và Professor).",
+  "Hay hỏi liệt kê hoặc tìm ý sai:\n- bốn mục đích của modeling\n- bốn vai trò của UML (Visualizing, Specifying, Constructing, Documenting)",
+  "Actor là EXTERNAL, là role.\n- Một người có thể có nhiều actor (Charlie là Student và Professor).",
   "Mẹo trích xuất: danh từ -> actor, động từ -> use case.",
-  "Mũi tên trong association chỉ bên khởi tạo; không mũi tên = bên nào cũng có thể khởi tạo.",
-  "UML do 3 chuyên gia ở Rational Software tạo (Booch, Jacobson, Rumbaugh), là chuẩn OMG."
+  "Mũi tên trong association chỉ bên khởi tạo.\n- Không mũi tên = bên nào cũng có thể khởi tạo.",
+  "UML do 3 chuyên gia ở Rational Software tạo (Booch, Jacobson, Rumbaugh), là chuẩn OMG.",
+  "Hướng include/extend:\n- Include: base → included, luôn xảy ra.\n- Extend: extending → base, có điều kiện.\n- Nhớ: mũi tên đi từ bên “biết” bên kia.",
+  "Use case diagram không thể hiện thứ tự.\n- Thấy use case nối nhau thành chuỗi là sai.",
+  "Actor chính và actor phụ:\n- Actor chính khởi tạo use case (thường bên trái).\n- Actor phụ hỗ trợ hệ thống (thường bên phải).\n- Cả hai đều NGOÀI boundary.",
+  "Use case specification: tên, actor, precondition, basic flow, alternate flow, postcondition.",
+  "UML 2.5 có 14 diagram: 7 structure + 7 behavior.\n- Use case diagram thuộc behavior."
  ],
  "quiz": [
   {
@@ -142,7 +722,7 @@
     "Document các quyết định đã đưa ra"
    ],
    "answer": 2,
-   "explain": "Bốn mục đích: visualize, specify, template để xây dựng, document các quyết định. Không có tăng tốc độ thực thi."
+   "explain": "Làm chương trình chạy nhanh hơn không phải mục đích của modeling.\n- Bốn mục đích: visualize, specify, template để xây dựng, document các quyết định.\n- Không có tăng tốc độ thực thi."
   },
   {
    "q": "UML là ngôn ngữ dùng cho 4 việc nào?",
@@ -164,7 +744,7 @@
     "Constructing"
    ],
    "answer": 3,
-   "explain": "Ở mục Constructing, UML nối trực tiếp với ngôn ngữ lập trình và cho phép forward và reverse engineering."
+   "explain": "Đáp án Constructing.\n- Ở mục Constructing, UML nối trực tiếp với ngôn ngữ lập trình.\n- Và cho phép forward và reverse engineering."
   },
   {
    "q": "Phát biểu nào về actor là SAI?",
@@ -186,7 +766,7 @@
     "Charlie và Jodie đều là actor Student; Charlie còn là actor Professor"
    ],
    "answer": 3,
-   "explain": "Actor là vai trò: cả hai cùng đóng Student, Charlie còn đóng thêm Professor."
+   "explain": "Actor là vai trò:\n- cả hai cùng đóng Student\n- Charlie còn đóng thêm Professor"
   },
   {
    "q": "Theo hướng dẫn của slide, khi đọc mô tả bài toán thì nên trích xuất như thế nào?",
@@ -197,7 +777,7 @@
     "Danh từ -> use case, tính từ -> actor"
    ],
    "answer": 0,
-   "explain": "Actor lấy từ danh từ là chủ thể của hành động; use case lấy từ động từ là chuỗi hành động."
+   "explain": "Danh từ -> actor, động từ -> use case.\n- Actor lấy từ danh từ là chủ thể của hành động.\n- Use case lấy từ động từ là chuỗi hành động."
   },
   {
    "q": "Một use case theo định nghĩa của slide là gì?",
@@ -219,7 +799,7 @@
     "Chỉ use case khởi tạo tương tác"
    ],
    "answer": 2,
-   "explain": "Không có đầu mũi tên nghĩa là cả hai đầu đều có thể khởi tạo; đầu mũi tên dùng để chỉ initiator."
+   "explain": "Bên nào cũng có thể khởi tạo.\n- Không có đầu mũi tên nghĩa là cả hai đầu đều có thể khởi tạo.\n- Đầu mũi tên dùng để chỉ initiator."
   },
   {
    "q": "Use-case diagram dùng để mô tả điều gì?",
@@ -242,6 +822,237 @@
    ],
    "answer": 1,
    "explain": "Slide: UML là chuẩn Object Management Group (OMG), do 3 chuyên gia ở Rational Software tạo ra."
+  },
+  {
+   "q": "Ở ATM, mỗi lần rút tiền hệ thống đều PHẢI xác thực PIN. Cách vẽ đúng là gì?",
+   "options": [
+    "`Verify PIN --«include»--> Withdraw cash`",
+    "`Verify PIN --«extend»--> Withdraw cash`",
+    "`Withdraw cash --«extend»--> Verify PIN`",
+    "`Withdraw cash --«include»--> Verify PIN`"
+   ],
+   "answer": 3,
+   "explain": "Hành vi bắt buộc, luôn xảy ra → include, mũi tên từ base (`Withdraw cash`) tới included (`Verify PIN`).\n- Hai option extend (B, C) sai vì PIN không tùy chọn.\n- Option include ngược hướng (A) là lỗi hay gặp."
+  },
+  {
+   "q": "Sau khi rút tiền, khách có thể CHỌN in hóa đơn. Cách vẽ đúng là gì?",
+   "options": [
+    "`Print receipt --«extend»--> Withdraw cash`",
+    "`Withdraw cash --«include»--> Print receipt`",
+    "`Withdraw cash --«extend»--> Print receipt`",
+    "`Print receipt --«include»--> Withdraw cash`"
+   ],
+   "answer": 0,
+   "explain": "Hành vi tùy chọn có điều kiện → extend, mũi tên đi TỪ extending (`Print receipt`) VỀ base (`Withdraw cash`).\n- Include (B, D) sai vì in hóa đơn không bắt buộc.\n- Extend từ base sang (C) là ngược hướng."
+  },
+  {
+   "q": "Phát biểu nào về quan hệ `«extend»` là ĐÚNG?",
+   "options": [
+    "Base use case không hoàn chỉnh nếu thiếu extending use case",
+    "Base use case vẫn hoàn chỉnh và không cần biết extending use case tồn tại",
+    "Extend luôn được thực thi mỗi lần chạy base",
+    "Mũi tên extend đi từ base tới extending"
+   ],
+   "answer": 1,
+   "explain": "Extend chèn hành vi tùy chọn tại extension point khi điều kiện thỏa; base tự hoàn chỉnh.\n- Option A là tính chất của include.\n- C sai vì extend có điều kiện.\n- D ngược hướng."
+  },
+  {
+   "q": "Với quan hệ `A --«include»--> B`, phát biểu nào đúng?",
+   "options": [
+    "B chỉ chạy khi có điều kiện đặc biệt",
+    "B là trường hợp đặc biệt của A",
+    "Mỗi lần A chạy, B cũng chạy; A không hoàn chỉnh nếu thiếu B",
+    "A là phần tùy chọn chèn vào B"
+   ],
+   "answer": 2,
+   "explain": "Include: base A luôn gọi included B tại một bước, giống gọi hàm bắt buộc.\n- A là điều kiện → extend.\n- B là trường hợp đặc biệt → generalization.\n- D mô tả extend."
+  },
+  {
+   "q": "Một diagram có:\n- actor `Student` và `Lecturer` nối tới actor `Member` bằng generalization (tam giác rỗng chỉ về `Member`)\n- `Member` nối với `Search book`\n- chỉ `Lecturer` nối với `Request new book`\n\nKết luận nào đúng?",
+   "options": [
+    "`Student` dùng được `Search book` nhưng không dùng được `Request new book`",
+    "`Student` không dùng được `Search book` vì không có đường nối trực tiếp",
+    "`Member` dùng được `Request new book`",
+    "Diagram sai vì actor không được kế thừa nhau"
+   ],
+   "answer": 0,
+   "explain": "Actor con thừa hưởng mọi association của actor cha, nên Student được `Search book`.\n- Chiều ngược không đúng: cha không thừa hưởng của con.\n  - Nên Member (và Student) không có `Request new book`.\n- Actor generalization là hợp lệ trong UML."
+  },
+  {
+   "q": "Trong use case `Checkout` của cửa hàng online, hệ thống phải gọi `Payment gateway` để trừ tiền thẻ. `Payment gateway` là gì?",
+   "options": [
+    "Một use case include của `Checkout`",
+    "Secondary actor (actor phụ) nằm ngoài system boundary",
+    "Primary actor vì nó xử lý tiền",
+    "Một class bên trong hệ thống, không vẽ trên diagram"
+   ],
+   "answer": 1,
+   "explain": "Payment gateway là hệ thống bên ngoài mà hệ thống cần để hoàn thành use case → secondary actor.\n- Nó không khởi tạo use case nên không phải primary.\n- Nó không phải hành động nên không phải use case."
+  },
+  {
+   "q": "Với hệ thống phần mềm ATM, thứ nào KHÔNG nên vẽ thành actor?",
+   "options": [
+    "Khách hàng rút tiền",
+    "Hệ thống core banking của ngân hàng",
+    "Module kiểm tra PIN viết bên trong phần mềm ATM",
+    "Nhân viên nạp tiền vào máy"
+   ],
+   "answer": 2,
+   "explain": "Actor phải nằm NGOÀI phần mềm.\n- Module kiểm tra PIN là một phần của chính hệ thống nên là use case/thành phần bên trong.\n- Core banking là hệ thống ngoài nên vẫn là actor."
+  },
+  {
+   "q": "Tên nào phù hợp nhất cho một use case?",
+   "options": [
+    "`Click Submit button`",
+    "`Student`",
+    "`Save record to database`",
+    "`Register for courses`"
+   ],
+   "answer": 3,
+   "explain": "Use case = động từ + bổ ngữ, là mục tiêu có giá trị với actor.\n- `Click Submit button` là thao tác UI.\n- `Student` là actor.\n- `Save record to database` là chi tiết nội bộ."
+  },
+  {
+   "q": "Một nhóm vẽ `Log in → Search product → Add to cart → Checkout` bằng các mũi tên thường nối nối tiếp nhau. Nhận xét đúng?",
+   "options": [
+    "Đúng, use case diagram cần thể hiện thứ tự thực hiện",
+    "Sai: use case diagram không thể hiện thứ tự; muốn mô tả luồng thì dùng activity hoặc sequence diagram",
+    "Đúng nếu đổi mũi tên thành nét đứt",
+    "Sai vì phải dùng «extend» giữa mọi cặp use case"
+   ],
+   "answer": 1,
+   "explain": "Lỗi kinh điển: biến use case diagram thành flowchart.\n- Use case diagram chỉ cho biết ai làm được gì.\n- Đổi nét đứt hay gắn extend vẫn sai bản chất."
+  },
+  {
+   "q": "Trong use case diagram, system boundary (hình chữ nhật bao quanh) dùng để làm gì?",
+   "options": [
+    "Chứa tất cả actor của hệ thống",
+    "Biểu diễn database",
+    "Xác định phạm vi hệ thống: use case ở trong, actor ở ngoài",
+    "Nhóm các use case theo thứ tự thực hiện"
+   ],
+   "answer": 2,
+   "explain": "Boundary vạch ranh giới phần mềm.\n- Actor luôn ở ngoài; use case ở trong.\n- Nó không thể hiện thứ tự hay DB."
+  },
+  {
+   "q": "Theo slide 03, ba thành phần chính của use case diagram là gì?",
+   "options": [
+    "Actor, use case, communicates-association",
+    "Class, object, message",
+    "Node, artifact, component",
+    "State, event, transition"
+   ],
+   "answer": 0,
+   "explain": "Use case diagram gồm actor, use case và communicates-association.\n- Các option còn lại là thành phần của class/sequence, deployment/component, state machine."
+  },
+  {
+   "q": "Đường nối từ use case `Monitor for alarms` có mũi tên chỉ tới actor `Passive sensor`. Ý nghĩa là gì?",
+   "options": [
+    "Dữ liệu chỉ đi từ hệ thống sang sensor",
+    "Sensor khởi tạo tương tác",
+    "Sensor là use case con",
+    "Hệ thống (use case) là bên khởi tạo tương tác với sensor"
+   ],
+   "answer": 3,
+   "explain": "Đầu mũi tên của communicates-association chỉ initiator theo chiều đi.\n- Từ use case tới actor nghĩa là hệ thống chủ động hỏi sensor (passive).\n- Mũi tên không phải chiều dữ liệu."
+  },
+  {
+   "q": "Diagram nào là structure diagram trong UML 2.x?",
+   "options": [
+    "Sequence diagram",
+    "Activity diagram",
+    "Deployment diagram",
+    "State machine diagram"
+   ],
+   "answer": 2,
+   "explain": "Deployment mô tả cấu trúc vật lý (node, artifact) nên thuộc structure.\n- Sequence là interaction (behavior).\n- Activity và state machine là behavior."
+  },
+  {
+   "q": "Use case diagram thuộc nhóm nào trong phân loại UML 2.x?",
+   "options": [
+    "Structure diagram",
+    "Behavior diagram",
+    "Interaction diagram",
+    "Không thuộc nhóm nào"
+   ],
+   "answer": 1,
+   "explain": "Theo chuẩn UML, use case diagram là behavior diagram (mô tả hành vi hệ thống nhìn từ ngoài).\n- Nó không thuộc nhóm con interaction (sequence, communication, timing, interaction overview)."
+  },
+  {
+   "q": "Trong use case specification, “Khách đã đưa thẻ hợp lệ vào máy” trước khi `Withdraw cash` bắt đầu thuộc mục nào?",
+   "options": [
+    "Precondition",
+    "Postcondition",
+    "Alternate flow",
+    "Extension point"
+   ],
+   "answer": 0,
+   "explain": "Điều kiện phải đúng TRƯỚC khi use case bắt đầu là precondition.\n- Postcondition là trạng thái sau khi kết thúc.\n- Alternate flow là nhánh rẽ.\n- Extension point là chỗ extend chèn vào."
+  },
+  {
+   "q": "“Nếu khách nhập sai PIN, hệ thống báo lỗi và yêu cầu nhập lại” nên ghi ở đâu trong mô tả use case?",
+   "options": [
+    "Precondition",
+    "Basic flow",
+    "Alternate flow rẽ ra từ bước nhập PIN",
+    "Postcondition thành công"
+   ],
+   "answer": 2,
+   "explain": "Tình huống PIN sai là nhánh rẽ → alternate flow.\n- Basic flow chỉ chứa kịch bản thành công điển hình.\n- Ghi rõ rẽ ở bước nào và quay lại bước nào."
+  },
+  {
+   "q": "Một bạn vẽ `Withdraw cash --«extend»--> Verify PIN`. Lỗi nằm ở đâu?",
+   "options": [
+    "Không lỗi",
+    "Chỉ sai hướng mũi tên, nhãn extend vẫn đúng",
+    "Phải dùng generalization từ `Verify PIN` tới `Withdraw cash`",
+    "Verify PIN là bắt buộc nên phải là `Withdraw cash --«include»--> Verify PIN`"
+   ],
+   "answer": 3,
+   "explain": "Xác thực PIN xảy ra mỗi lần rút → include, hướng base → included.\n- B sai: đổi hướng mà giữ extend vẫn sai bản chất (nghĩa là “Verify PIN thỉnh thoảng thêm vào Withdraw”).\n- C sai: generalization nghĩa là “là một kiểu của”, không phù hợp."
+  },
+  {
+   "q": "`Pay by card` và `Pay by e-wallet` là hai cách cụ thể của `Make payment`. Quan hệ phù hợp nhất?",
+   "options": [
+    "Generalization: nét liền, tam giác rỗng từ mỗi cách thanh toán chỉ về `Make payment`",
+    "`Make payment --«include»--> Pay by card` và `--«include»--> Pay by e-wallet`",
+    "`Make payment --«extend»--> Pay by card`",
+    "Communicates-association giữa các use case"
+   ],
+   "answer": 0,
+   "explain": "Quan hệ “là một kiểu của” → generalization, tam giác chỉ về cha.\n- B sai: include cả hai nghĩa là mỗi lần thanh toán chạy CẢ HAI cách.\n- C sai: extend ngược hướng.\n- D sai: association chỉ nối actor với use case."
+  },
+  {
+   "q": "Phương pháp nào trong ba phương pháp hợp nhất thành UML đóng góp khái niệm use case?",
+   "options": [
+    "Booch91 của Grady Booch",
+    "OMT của Jim Rumbaugh",
+    "Fusion",
+    "OOSE của Ivar Jacobson"
+   ],
+   "answer": 3,
+   "explain": "OOSE của Jacobson đóng góp use case.\n- Slide: Booch91 (conception, architecture), OOSE (Jacobson: use cases), OMT (Rumbaugh: analysis).\n- Fusion là một trong hơn 50 phương pháp khác, không phải ba phương pháp chính."
+  },
+  {
+   "q": "Theo slide, việc nào KHÔNG phải mục đích của requirement (use case model)?",
+   "options": [
+    "Thống nhất với khách hàng phần mềm phải làm gì",
+    "Xác định phạm vi (delimit) phần mềm",
+    "Chọn thuật toán và cấu trúc dữ liệu để cài đặt",
+    "Làm cơ sở ước lượng chi phí, thời gian các iteration"
+   ],
+   "answer": 2,
+   "explain": "Requirement trả lời phần mềm làm GÌ, không phải làm THẾ NÀO.\n- Chọn thuật toán là việc của thiết kế/cài đặt.\n- Ba option còn lại đều có trên slide."
+  },
+  {
+   "q": "Extension point trong use case là gì?",
+   "options": [
+    "Vị trí trong base use case nơi extending use case có thể chèn hành vi",
+    "Điểm bắt đầu của mọi use case",
+    "Actor phụ của use case",
+    "Bước cuối cùng của basic flow"
+   ],
+   "answer": 0,
+   "explain": "Extension point được khai báo trong base.\n- Ví dụ “after dispense” của `Withdraw cash`.\n- `«extend»` tham chiếu tới nó kèm điều kiện."
   }
  ]
 }

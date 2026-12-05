@@ -238,7 +238,7 @@ main { padding: 28px clamp(16px, 4vw, 48px) 80px; min-width: 0; }
 .terms { display: grid; gap: 10px; }
 .term { padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
 .term b { font-family: var(--font-display); font-size: 17px; }
-.term p { margin: 4px 0 0; color: var(--muted); }
+.term p, .term-def { margin: 4px 0 0; color: var(--muted); }
 
 /* ---------- code token colors ---------- */
 .hljs-keyword, .hljs-literal, .hljs-built_in { color: #ff9d57; }
@@ -298,7 +298,7 @@ main { padding: 28px clamp(16px, 4vw, 48px) 80px; min-width: 0; }
 .score-big { font-family: var(--font-display); font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .review-item { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line); border-left: 4px solid var(--bad); border-radius: 12px; background: var(--surface); }
 .review-item .q { white-space: pre-wrap; font-weight: 500; }
-.review-item p { margin: 6px 0 0; font-size: 15px; }
+.review-item p, .rv-line { margin: 6px 0 0; font-size: 15px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 18px; }
 .chip {
   padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px;
@@ -335,3 +335,36 @@ select {
 }
 @media (prefers-reduced-motion: reduce) { .side { transition: none; } .lec-card:hover { transform: none; } }
 noscript { display: block; padding: 24px; }
+
+/* ---- rich content: code in text, math, diagrams, tables, pitfalls ---- */
+.opt-body { min-width: 0; flex: 1; }
+.q-text .code-wrap, .opt-body .code-wrap, .explain .code-wrap, .review-item .code-wrap, .term-def .code-wrap { white-space: normal; margin: 10px 0; }
+.q-text .code-wrap code { font-weight: 400; }
+.opt-body .code-wrap { margin: 2px 0; }
+.code-title { font-family: var(--font-mono); font-size: 12px; padding: 8px 18px 0; color: var(--code-ink); opacity: .7; }
+.math .katex { font-size: 1.05em; }
+.diagram-fig { margin: 18px 0 0; }
+.diagram-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.diagram-caption { margin-top: 8px; font-size: 14px; color: var(--muted); line-height: 1.55; }
+.table-wrap { margin-top: 14px; overflow-x: auto; }
+.table-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.dt { border-collapse: collapse; width: 100%; font-size: 14.5px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.dt th, .dt td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.dt th { background: var(--surface-2); font-weight: 600; white-space: nowrap; }
+.dt tr:last-child td { border-bottom: none; }
+.example { margin-top: 18px; }
+.example-title { font-weight: 600; font-size: 15px; }
+.example-explain { margin-top: 8px; font-size: 15px; }
+.pitfalls { margin-top: 14px; padding: 10px 14px 12px; border-radius: 10px; background: var(--bad-soft); font-size: 15px; }
+.pitfalls b { color: var(--bad); }
+.pitfalls ul { margin: 6px 0 0; }
+.pitfalls li::marker { color: var(--bad); }
+/* bullet lists inside rich text ("- " lines, nested by 2-space indent) */
+.fmt-p + .fmt-p, .fmt-p + .fmt-list, .fmt-list + .fmt-p { margin-top: 6px; }
+.fmt-list { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; white-space: normal; font-weight: 400; }
+.fmt-list .fmt-list { margin-top: 4px; }
+.fmt-list li::marker { color: var(--accent); }
+.fmt-list .fmt-list li::marker { content: '◦  '; }
+.pitfalls .fmt-list li::marker { color: var(--bad); }
+.summary-box .fmt-list { gap: 6px; }
+.sec .fmt-list { margin-top: 4px; padding-left: 20px; gap: 4px; }

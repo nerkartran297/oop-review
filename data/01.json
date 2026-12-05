@@ -2,105 +2,105 @@
  "id": "01",
  "title": "Introduction to Object Technology",
  "tagline": "Từ lập trình thủ tục đến hướng đối tượng: khái niệm object, class và tổng quan về nền tảng Java.",
- "summary": "Bài này điểm lại các thế hệ ngôn ngữ lập trình (machine code, assembly, high-level: procedural và object-oriented), rồi giải thích vì sao lập trình hướng đối tượng (OOP) phù hợp để xây hệ thống mở rộng, bảo trì được. Khái niệm trung tâm là object (có state = attributes và behavior = operations) và class (mô tả chung của tập object, object là instance của class); các object tương tác bằng message passing. Phần sau giới thiệu Java: lịch sử (Sun, James Gosling, 1995), các phiên bản SE/EE/ME, JRE/JDK, JVM, mô hình biên dịch bytecode (javac, java) và đặc điểm Write Once Run Everywhere. Cuối bài là các ví dụ HelloWorld, GUI với JOptionPane và bài tập nhập/xuất dữ liệu.",
+ "summary": "Bài này gồm 3 phần:\n- Các thế hệ ngôn ngữ lập trình: machine code, assembly, high-level (procedural và object-oriented)\n  - Vì sao OOP phù hợp để xây hệ thống mở rộng, bảo trì được\n- Khái niệm trung tâm của OOP:\n  - Object: có state (attributes) và behavior (operations)\n  - Class: mô tả chung của tập object; object là instance của class\n  - Các object tương tác bằng message passing\n- Giới thiệu Java:\n  - Lịch sử (Sun, James Gosling, 1995), các phiên bản SE/EE/ME\n  - JRE/JDK, JVM, mô hình biên dịch bytecode (`javac`, `java`)\n  - Đặc điểm Write Once Run Everywhere\n  - Ví dụ HelloWorld, GUI với JOptionPane, bài tập nhập/xuất dữ liệu",
  "sections": [
   {
    "heading": "Programming paradigm (các thế hệ ngôn ngữ)",
    "points": [
     "Thế hệ 1: Machine code (mã máy).",
-    "Thế hệ 2: Assembly language - phụ thuộc kiến trúc máy tính, rất gần mã máy của CPU, khó nhớ, khó viết (nhất là hệ thống phức tạp), khó sửa và bảo trì.",
-    "Thế hệ 3: High-level programming language, gồm Procedural languages (COBOL, FORTRAN, BASIC, Pascal, C) và Object programming languages (C++, Java, C#.NET, Python)."
+    "Thế hệ 2: Assembly language\n- Phụ thuộc kiến trúc máy tính, rất gần mã máy của CPU\n- Khó nhớ, khó viết (nhất là hệ thống phức tạp)\n- Khó sửa và bảo trì",
+    "Thế hệ 3: High-level programming language, gồm:\n- Procedural languages: COBOL, FORTRAN, BASIC, Pascal, C\n- Object programming languages: C++, Java, C#.NET, Python"
    ],
    "mermaid": "flowchart TD\n  A[1st gen: Machine code] --> B[2nd gen: Assembly]\n  B --> C[3rd gen: High-level]\n  C --> D[Procedural: COBOL FORTRAN BASIC Pascal C]\n  C --> E[Object: C++ Java C# Python]",
-   "note": "Assembly phụ thuộc kiến trúc máy tính; ngôn ngữ bậc cao (3rd generation) gồm cả procedural lẫn object-oriented."
+   "note": "Ghi nhớ:\n- Assembly phụ thuộc kiến trúc máy tính\n- Ngôn ngữ bậc cao (3rd generation) gồm cả procedural lẫn object-oriented"
   },
   {
    "heading": "Procedural vs. Object-Oriented Programming",
    "points": [
-    "Procedural/structural programming: tập trung viết phần mềm dựa trên hàm (functions); dữ liệu và hàm xử lý dữ liệu được tách rời; khó áp đặt một cách truy cập dữ liệu thống nhất.",
-    "OOP: kỹ thuật lập trình dựa trên objects; là best practice của kỹ thuật phần mềm; giúp hệ thống extensible, scalable, maintainable, adaptable; mô phỏng sát đối tượng thế giới thực.",
-    "Structural: Data structures + Algorithms = Program. Object-Oriented: Objects + Messages = Program.",
-    "Procedural: thành phần chính là procedures/functions, dữ liệu độc lập với thủ tục. OOP: thành phần chính là objects, dữ liệu gắn với hàm (method) trong object, mỗi cấu trúc dữ liệu có các method thực thi trên nó."
+    "Procedural/structural programming:\n- Tập trung viết phần mềm dựa trên hàm (functions)\n- Dữ liệu và hàm xử lý dữ liệu được tách rời\n- Khó áp đặt một cách truy cập dữ liệu thống nhất",
+    "OOP: kỹ thuật lập trình dựa trên objects.\n- Là best practice của kỹ thuật phần mềm\n- Giúp hệ thống extensible, scalable, maintainable, adaptable\n- Mô phỏng sát đối tượng thế giới thực",
+    "Công thức:\n- Structural: Data structures + Algorithms = Program\n- Object-Oriented: Objects + Messages = Program",
+    "So sánh thành phần chính:\n- Procedural: procedures/functions; dữ liệu độc lập với thủ tục\n- OOP: objects; dữ liệu gắn với hàm (method) trong object\n  - Mỗi cấu trúc dữ liệu có các method thực thi trên nó"
    ],
-   "note": "Công thức dễ ra thi: Structural = Data structures + Algorithms; OOP = Objects + Messages."
+   "note": "Công thức dễ ra thi:\n- Structural = Data structures + Algorithms\n- OOP = Objects + Messages"
   },
   {
    "heading": "Object Technology (công nghệ đối tượng)",
    "points": [
-    "Định nghĩa (Taylor, 1997): tập các quy tắc (vd abstraction, encapsulation, polymorphism), hướng dẫn xây dựng phần mềm cùng với ngôn ngữ, cơ sở dữ liệu và công cụ hỗ trợ các quy tắc đó.",
-    "Điểm mạnh: phản ánh một paradigm duy nhất; hỗ trợ tái sử dụng kiến trúc và code (reuse); phản ánh mô hình thế giới thực sát hơn; khuyến khích tính ổn định; thích nghi với thay đổi.",
-    "Mốc lịch sử: Simula (1967), Smalltalk (1972), C++ (cuối thập niên 1980), Java và Python (1991), UML (1996), UML 2 (2004), Python 3 (2008).",
-    "Ứng dụng: Client/Server systems và Web development (đóng gói thông tin nghiệp vụ trong objects, phân tán xử lý qua Internet/mạng); Real-time systems (chất lượng và tính linh hoạt cao hơn)."
+    "Định nghĩa (Taylor, 1997):\n- Tập các quy tắc (vd abstraction, encapsulation, polymorphism)\n- Hướng dẫn xây dựng phần mềm\n- Cùng với ngôn ngữ, cơ sở dữ liệu và công cụ hỗ trợ các quy tắc đó",
+    "Điểm mạnh:\n- Phản ánh một paradigm duy nhất\n- Hỗ trợ tái sử dụng kiến trúc và code (reuse)\n- Phản ánh mô hình thế giới thực sát hơn\n- Khuyến khích tính ổn định\n- Thích nghi với thay đổi",
+    "Mốc lịch sử:\n- Simula (1967), Smalltalk (1972)\n- C++ (cuối thập niên 1980)\n- Java và Python (1991)\n- UML (1996), UML 2 (2004)\n- Python 3 (2008)",
+    "Ứng dụng:\n- Client/Server systems và Web development\n  - Đóng gói thông tin nghiệp vụ trong objects\n  - Phân tán xử lý qua Internet/mạng\n- Real-time systems: chất lượng và tính linh hoạt cao hơn"
    ]
   },
   {
    "heading": "Object, Class và Message passing",
    "points": [
-    "Trong hệ OO, mọi thứ đều là object. Viết chương trình OO nghĩa là xây dựng một mô hình của một phần thế giới thực.",
+    "Trong hệ OO, mọi thứ đều là object.\n- Viết chương trình OO = xây dựng một mô hình của một phần thế giới thực",
     "Object: thực thể có ranh giới và danh tính (identity) rõ ràng, đóng gói (encapsulates) state và behavior.",
-    "State được biểu diễn bằng attributes và relationships; behavior biểu diễn bằng operations, methods và state machines.",
-    "Class: mô tả một tập các object có chung attributes, operations, relationships và semantics. Object là instance của class.",
-    "Class là một abstraction: nhấn mạnh các đặc tính liên quan (relevant) và bỏ qua (suppress) các đặc tính khác.",
-    "Các object giao tiếp với nhau bằng message passing (vd User object gửi checkBalance() tới Account object)."
+    "Thành phần của object:\n- State: biểu diễn bằng attributes và relationships\n- Behavior: biểu diễn bằng operations, methods và state machines",
+    "Class: mô tả một tập các object có chung attributes, operations, relationships và semantics.\n- Object là instance của class",
+    "Class là một abstraction:\n- Nhấn mạnh các đặc tính liên quan (relevant)\n- Bỏ qua (suppress) các đặc tính khác",
+    "Các object giao tiếp với nhau bằng message passing (vd User object gửi `checkBalance()` tới Account object)."
    ],
    "code": "// Ví dụ slide: lớp Account (mô hình của các object)\nclass Account {\n    String name;            // attribute (member variable)\n    long balance;           // attribute\n    void deposit(int money);   // operation / method\n    void withdraw();\n    int checkBalance();\n}\n// Object 1: name = Duc Binh, balance = 2.000.000 VND\n// Object 2: name = Thu Lan,  balance = 1.000.000 VND\n// Cả hai là instance của lớp Account (INSTANTIATE)",
    "mermaid": "classDiagram\n  class Account {\n    +String name\n    +long balance\n    +deposit(money)\n    +withdraw()\n    +checkBalance()\n  }\n  class DucBinh {\n    name = Duc Binh\n    balance = 2000000\n  }\n  class ThuLan {\n    name = Thu Lan\n    balance = 1000000\n  }\n  Account <.. DucBinh : instance of\n  Account <.. ThuLan : instance of",
-   "note": "Class = khuôn/mô tả chung; object = thể hiện cụ thể (instance) có giá trị riêng cho attributes. Cùng một class có thể tạo nhiều object khác nhau."
+   "note": "Phân biệt:\n- Class = khuôn/mô tả chung\n- Object = thể hiện cụ thể (instance) có giá trị riêng cho attributes\n- Cùng một class có thể tạo nhiều object khác nhau"
   },
   {
    "heading": "Java: lịch sử và các phiên bản (SE / EE / ME)",
    "points": [
-    "Java là ngôn ngữ OOP do Sun Microsystems phát triển, nay thuộc Oracle. Nhóm Green Team do James Gosling dẫn đầu; ban đầu dùng cho các thiết bị điện tử tiêu dùng (điện thoại, lò vi sóng...); sử dụng từ 1995.",
+    "Java là ngôn ngữ OOP do Sun Microsystems phát triển, nay thuộc Oracle.\n- Nhóm Green Team do James Gosling dẫn đầu\n- Ban đầu dùng cho các thiết bị điện tử tiêu dùng (điện thoại, lò vi sóng...)\n- Sử dụng từ 1995",
     "Java SE (Standard Edition, tên cũ J2SE): phát triển và triển khai ứng dụng trên desktop và server.",
-    "Java EE (Enterprise Edition, tên cũ J2EE, từ 2020 đổi tên thành Jakarta EE): mở rộng Java SE với đặc tả cho tính năng doanh nghiệp (distributed computing, web services). Web: Servlet/JSP, JSF; Enterprise: EJB, JavaMail.",
-    "Java ME (Micro Edition): ứng dụng chạy trên thiết bị nhúng và di động trong IoT (vi điều khiển, cảm biến, gateway, điện thoại, PDA, set-top box, máy in).",
+    "Java EE (Enterprise Edition, tên cũ J2EE, từ 2020 đổi tên thành Jakarta EE):\n- Mở rộng Java SE với đặc tả cho tính năng doanh nghiệp (distributed computing, web services)\n- Web: Servlet/JSP, JSF\n- Enterprise: EJB, JavaMail",
+    "Java ME (Micro Edition): ứng dụng chạy trên thiết bị nhúng và di động trong IoT.\n- Vi điều khiển, cảm biến, gateway\n- Điện thoại, PDA, set-top box, máy in",
     "JRE (Runtime Environment): cung cấp Java APIs, JVM và các thành phần cần thiết để chạy ứng dụng Java.",
     "JDK (Development Kit): tập cha (superset) của JRE, thêm công cụ phát triển như compiler và debugger."
    ],
-   "note": "JDK chứa JRE (JDK = JRE + công cụ phát triển như javac, debugger). Muốn chỉ chạy chương trình thì cần JRE; muốn biên dịch thì cần JDK."
+   "note": "JDK chứa JRE: JDK = JRE + công cụ phát triển (`javac`, debugger).\n- Chỉ chạy chương trình → cần JRE\n- Muốn biên dịch → cần JDK"
   },
   {
    "heading": "Java platform, JVM và mô hình biên dịch",
    "points": [
-    "Platform là môi trường để phát triển và triển khai. Java platform chạy được trên mọi hệ điều hành (các platform khác phụ thuộc phần cứng). Java platform gồm Java Virtual Machine (JVM) và Application Programming Interface (API).",
-    "Mô hình biên dịch cổ điển: source code được biên dịch thành binary code mà máy host hiểu và thực thi trực tiếp (vd cc Hello.c -o Hello).",
-    "Mô hình Java: source code (Hello.java) được javac biên dịch thành bytecode (Hello.class) - mã assembler-level của JVM; bytecode sau đó được JVM thông dịch/thực thi (lệnh java Hello).",
-    "JVM là trái tim của Java, mang lại 'Write once, run everywhere': nạp file .class, quản lý bộ nhớ, garbage collection. JIT compiler biên dịch bytecode thành native code (mã máy cho từng loại CPU).",
+    "Platform là môi trường để phát triển và triển khai.\n- Java platform chạy được trên mọi hệ điều hành\n  - Các platform khác phụ thuộc phần cứng\n- Java platform gồm:\n  - Java Virtual Machine (JVM)\n  - Application Programming Interface (API)",
+    "Mô hình biên dịch cổ điển:\n- Source code được biên dịch thành binary code mà máy host hiểu và thực thi trực tiếp\n- Vd: cc Hello.c -o Hello",
+    "Mô hình Java:\n- Source code (`Hello.java`) được `javac` biên dịch thành bytecode (`Hello.class`)\n  - Bytecode = mã assembler-level của JVM\n- Bytecode sau đó được JVM thông dịch/thực thi (lệnh `java Hello`)",
+    "JVM là trái tim của Java, mang lại 'Write once, run everywhere':\n- Nạp file .class\n- Quản lý bộ nhớ, garbage collection\n- JIT compiler biên dịch bytecode thành native code (mã máy cho từng loại CPU)",
     "Java security bảo vệ hệ thống gốc khỏi chương trình Java."
    ],
    "code": "// Quy trình phát triển ứng dụng Java\n% javac Hello.java   // Compile: tạo Hello.class (bytecode)\n% java Hello         // Run: JVM thực thi bytecode\n\n// Mô hình cổ điển (C)\n% cc Hello.c -o Hello\n% Hello",
    "mermaid": "flowchart TD\n  A[Hello.java source] -->|javac| B[Hello.class bytecode]\n  B -->|java| C[JVM]\n  C --> D[JIT: native code]",
-   "note": "Lưu ý: javac nhận tên file có đuôi .java (javac Hello.java), còn java nhận tên class không có đuôi (java Hello). WORE = Write Once, Run Everywhere."
+   "note": "Lưu ý:\n- `javac` nhận tên file có đuôi .java (`javac Hello.java`)\n- `java` nhận tên class không có đuôi (`java Hello`)\n- WORE = Write Once, Run Everywhere"
   },
   {
    "heading": "Features of Java và các loại ứng dụng",
    "points": [
-    "Thiết kế để: mạnh mẽ và hoàn toàn hướng đối tượng, dễ học (cú pháp giống C++), độc lập nền tảng (platform independent), hỗ trợ môi trường mạng, lý tưởng cho Web.",
-    "Powerful: thư viện lớp (class library) hàng trăm class tiện ích; dùng mô hình con trỏ không truy cập trực tiếp bộ nhớ nên bộ nhớ không thể bị ghi đè.",
-    "Simple: Java có 50 keywords (so với hàng trăm của Cobol, VB); Network capable: hỗ trợ ứng dụng phân tán; Multi-threaded: chạy nhiều tác vụ cùng lúc; Portable: viết một lần chạy nhiều nền tảng (WORE).",
-    "Môi trường phát triển: JDK (compiler, JVM, các class có sẵn) và các IDE (soạn thảo, debug, công cụ đồ họa).",
-    "Application (desktop): không cần chạy trong browser, có thể có GUI; main() là điểm bắt đầu thực thi.",
-    "Applet: ứng dụng GUI chạy trên browser phía client (xem bằng appletviewer hoặc nhúng vào trình duyệt có JVM).",
-    "Web applications: tạo nội dung động trên server; Servlet xử lý request từ browser và trả response; JSP là trang HTML nhúng code Java. Ngoài ra còn Mobile applications (Android)."
+    "Java được thiết kế để:\n- Mạnh mẽ và hoàn toàn hướng đối tượng\n- Dễ học (cú pháp giống C++)\n- Độc lập nền tảng (platform independent)\n- Hỗ trợ môi trường mạng, lý tưởng cho Web",
+    "Powerful:\n- Thư viện lớp (class library) hàng trăm class tiện ích\n- Dùng mô hình con trỏ không truy cập trực tiếp bộ nhớ → bộ nhớ không thể bị ghi đè",
+    "Các đặc điểm khác:\n- Simple: Java có 50 keywords (so với hàng trăm của Cobol, VB)\n- Network capable: hỗ trợ ứng dụng phân tán\n- Multi-threaded: chạy nhiều tác vụ cùng lúc\n- Portable: viết một lần chạy nhiều nền tảng (WORE)",
+    "Môi trường phát triển:\n- JDK: compiler, JVM, các class có sẵn\n- IDE: soạn thảo, debug, công cụ đồ họa",
+    "Application (desktop):\n- Không cần chạy trong browser, có thể có GUI\n- `main()` là điểm bắt đầu thực thi",
+    "Applet: ứng dụng GUI chạy trên browser phía client.\n- Xem bằng appletviewer hoặc nhúng vào trình duyệt có JVM",
+    "Web applications: tạo nội dung động trên server.\n- Servlet: xử lý request từ browser và trả response\n- JSP: trang HTML nhúng code Java\n- Ngoài ra còn Mobile applications (Android)"
    ]
   },
   {
    "heading": "Ví dụ code: HelloWorld, GUI, nhập/xuất dữ liệu",
    "points": [
-    "Comment một dòng bắt đầu bằng //, nhiều dòng dùng /* ... */. Java phân biệt chữ hoa và chữ thường.",
-    "class: định nghĩa lớp; public: quyền truy cập. Tên class chứa hàm main phải trùng với tên file .java.",
-    "Các bước: cài JDK (và thiết lập biến môi trường nếu dùng cmd), cài IDE (Eclipse/NetBeans), viết code, compile (javac HelloWorld.java), chạy (java HelloWorld).",
-    "Biến môi trường: PATH (thêm thư mục bin của JDK), JAVA_HOME (thư mục JDK), CLASSPATH.",
-    "Bài tập trong slide: nhập 2 số double, tính tổng, hiệu, tích, thương; dùng Double.parseDouble(String) để chuyển String sang double và kiểm tra số chia khác 0."
+    "Cú pháp cơ bản:\n- Comment một dòng bắt đầu bằng //, nhiều dòng dùng /* ... */\n- Java phân biệt chữ hoa và chữ thường",
+    "Từ khóa:\n- class: định nghĩa lớp\n- public: quyền truy cập\n- Tên class chứa hàm `main` phải trùng với tên file .java",
+    "Các bước:\n- Cài JDK (và thiết lập biến môi trường nếu dùng cmd)\n- Cài IDE (Eclipse/NetBeans)\n- Viết code\n- Compile: `javac HelloWorld.java`\n- Chạy: `java HelloWorld`",
+    "Biến môi trường:\n- PATH: thêm thư mục bin của JDK\n- JAVA_HOME: thư mục JDK\n- CLASSPATH",
+    "Bài tập trong slide: nhập 2 số double, tính tổng, hiệu, tích, thương.\n- Dùng Double.parseDouble(String) để chuyển String sang double\n- Kiểm tra số chia khác 0"
    ],
    "code": "// HelloWorld.java\npublic class HelloWorld {\n    /* The main() method will be called first in any\n       Java applications */\n    public static void main(String args[]) {\n        System.out.println(\"Hello World!\");\n    }\n}\n\n// Example 2 - GUI\nimport javax.swing.JOptionPane;\npublic class FirstDialog {\n    public static void main(String[] args) {\n        JOptionPane.showMessageDialog(null, \"Xin chao ban!\");\n        System.exit(0);\n    }\n}\n\n// Example 3 - Data Input/Output\nimport javax.swing.JOptionPane;\npublic class HelloNameDialog {\n    public static void main(String[] args) {\n        String result;\n        result = JOptionPane.showInputDialog(\"Hay nhap ten ban:\");\n        JOptionPane.showMessageDialog(null, \"Xin chao \" + result + \"!\");\n        System.exit(0);\n    }\n}",
-   "note": "Tên class chứa main phải trùng tên file .java (vd class HelloWorld nằm trong HelloWorld.java). Phương thức main là điểm vào của ứng dụng."
+   "note": "Ghi nhớ:\n- Tên class chứa `main` phải trùng tên file .java (vd class HelloWorld nằm trong `HelloWorld.java`)\n- Phương thức `main` là điểm vào của ứng dụng"
   }
  ],
  "terms": [
   {
    "term": "Object",
-   "def": "Thực thể có ranh giới và danh tính rõ ràng, đóng gói state (attributes, relationships) và behavior (operations, methods)."
+   "def": "Thực thể có ranh giới và danh tính rõ ràng, đóng gói:\n- State: attributes, relationships\n- Behavior: operations, methods"
   },
   {
    "term": "Class",
@@ -120,11 +120,11 @@
   },
   {
    "term": "Bytecode",
-   "def": "Mã assembler-level của JVM, sinh ra từ javac (file .class), được JVM thực thi."
+   "def": "Mã assembler-level của JVM, sinh ra từ `javac` (file .class), được JVM thực thi."
   },
   {
    "term": "JVM",
-   "def": "Java Virtual Machine - máy ảo Java; nạp file .class, quản lý bộ nhớ, garbage collection; mang lại Write once, run everywhere."
+   "def": "Java Virtual Machine - máy ảo Java.\n- Nạp file .class, quản lý bộ nhớ, garbage collection\n- Mang lại Write once, run everywhere"
   },
   {
    "term": "JIT compiler",
@@ -140,7 +140,7 @@
   },
   {
    "term": "Java SE / EE / ME",
-   "def": "Standard Edition (desktop, server) / Enterprise Edition (web, doanh nghiệp, nay là Jakarta EE) / Micro Edition (thiết bị nhúng, di động, IoT)."
+   "def": "Ba phiên bản:\n- Standard Edition: desktop, server\n- Enterprise Edition: web, doanh nghiệp, nay là Jakarta EE\n- Micro Edition: thiết bị nhúng, di động, IoT"
   },
   {
    "term": "WORE",
@@ -148,11 +148,11 @@
   }
  ],
  "examTips": [
-  "Phân biệt class và object: class là mô tả chung (khuôn), object là instance cụ thể; một class có nhiều object.",
-  "Structural = Data structures + Algorithms; OOP = Objects + Messages. Procedural tách dữ liệu và hàm, OOP gắn dữ liệu với method.",
-  "JDK là superset của JRE; JVM nằm trong JRE; javac biên dịch .java thành .class (bytecode), java chạy bytecode.",
-  "Tên class chứa main() phải trùng với tên file .java; Java phân biệt hoa/thường; Java có 50 keywords.",
-  "Java SE/EE/ME: desktop-server / enterprise-web / embedded-mobile; J2EE đổi tên thành Jakarta EE từ 2020."
+  "Phân biệt class và object:\n- Class là mô tả chung (khuôn)\n- Object là instance cụ thể; một class có nhiều object",
+  "Hai công thức:\n- Structural = Data structures + Algorithms\n- OOP = Objects + Messages\n- Procedural tách dữ liệu và hàm, OOP gắn dữ liệu với method",
+  "Nhớ quan hệ:\n- JDK là superset của JRE; JVM nằm trong JRE\n- `javac` biên dịch .java thành .class (bytecode); `java` chạy bytecode",
+  "Quy tắc dễ hỏi:\n- Tên class chứa `main()` phải trùng với tên file .java\n- Java phân biệt hoa/thường\n- Java có 50 keywords",
+  "Java SE/EE/ME:\n- SE: desktop-server\n- EE: enterprise-web; J2EE đổi tên thành Jakarta EE từ 2020\n- ME: embedded-mobile"
  ],
  "quiz": [
   {
@@ -160,7 +160,7 @@
    "options": [
     "Thực thể có ranh giới và danh tính rõ ràng, đóng gói state và behavior",
     "Một tập các hàm không gắn với dữ liệu",
-    "Một file chương trình chứa hàm main",
+    "Một file chương trình chứa hàm `main`",
     "Mô tả chung của một tập các class"
    ],
    "answer": 0,
@@ -175,7 +175,7 @@
     "Mỗi class chỉ tạo được đúng một object"
    ],
    "answer": 1,
-   "explain": "An object is an instance of a class; một class có thể tạo nhiều object (ví dụ Account của Duc Binh và Thu Lan)."
+   "explain": "An object is an instance of a class.\n- Một class có thể tạo nhiều object (ví dụ Account của Duc Binh và Thu Lan)"
   },
   {
    "q": "Công thức nào mô tả đúng Object-Oriented programming theo slide?",
@@ -186,7 +186,7 @@
     "Classes + Compilers = Program"
    ],
    "answer": 2,
-   "explain": "Structural: Data structures + Algorithms = Program; Object-Oriented: Objects + Messages = Program."
+   "explain": "Slide so sánh:\n- Structural: Data structures + Algorithms = Program\n- Object-Oriented: Objects + Messages = Program"
   },
   {
    "q": "Điểm khác biệt chính giữa Procedural và Object-Oriented programming là gì?",
@@ -197,7 +197,7 @@
     "Procedural tách dữ liệu và hàm xử lý, OOP gắn dữ liệu với method trong object"
    ],
    "answer": 3,
-   "explain": "Procedural: thành phần chính là procedures/functions, dữ liệu độc lập; OOP: thành phần chính là objects, dữ liệu gắn với method trong object."
+   "explain": "Khác biệt nằm ở thành phần chính:\n- Procedural: procedures/functions, dữ liệu độc lập\n- OOP: objects, dữ liệu gắn với method trong object"
   },
   {
    "q": "Các object trong một hệ thống OO giao tiếp với nhau bằng cách nào?",
@@ -208,7 +208,7 @@
     "Biên dịch lại source code"
    ],
    "answer": 0,
-   "explain": "Objects communicate to each other by message passing (ví dụ gửi checkBalance(), deposit())."
+   "explain": "Objects communicate to each other by message passing (ví dụ gửi `checkBalance()`, `deposit()`)."
   },
   {
    "q": "Quan hệ giữa JDK và JRE là gì?",
@@ -224,16 +224,16 @@
   {
    "q": "Chuỗi lệnh nào đúng để biên dịch và chạy chương trình HelloWorld từ command line?",
    "options": [
-    "java HelloWorld.java rồi javac HelloWorld",
-    "javac HelloWorld.java rồi java HelloWorld",
-    "javac HelloWorld rồi java HelloWorld.class",
-    "java HelloWorld.class rồi javac HelloWorld.java"
+    "`java HelloWorld.java` rồi `javac HelloWorld`",
+    "`javac HelloWorld.java` rồi `java HelloWorld`",
+    "`javac HelloWorld` rồi `java HelloWorld.class`",
+    "`java HelloWorld.class` rồi `javac HelloWorld.java`"
    ],
    "answer": 1,
-   "explain": "javac HelloWorld.java tạo HelloWorld.class (bytecode); java HelloWorld chạy bytecode đó trên JVM."
+   "explain": "Biên dịch rồi mới chạy:\n- `javac HelloWorld.java` tạo `HelloWorld.class` (bytecode)\n- `java HelloWorld` chạy bytecode đó trên JVM"
   },
   {
-   "q": "Trong mô hình biên dịch của Java, javac tạo ra loại mã nào?",
+   "q": "Trong mô hình biên dịch của Java, `javac` tạo ra loại mã nào?",
    "options": [
     "Mã máy (native binary) chạy trực tiếp trên CPU",
     "Bytecode lưu trong file .class, JVM sẽ thực thi",
@@ -241,18 +241,18 @@
     "File .java đã được tối ưu"
    ],
    "answer": 1,
-   "explain": "Source code được biên dịch thành bytecode (Hello.class) - assembler-level code của JVM; JIT sau đó có thể dịch sang native code."
+   "explain": "Source code được biên dịch thành bytecode (`Hello.class`) - assembler-level code của JVM.\n- JIT sau đó có thể dịch sang native code"
   },
   {
-   "q": "Đoạn code sau gây vấn đề gì?\n\n// File: Hello.java\npublic class HelloWorld {\n    public static void main(String args[]) {\n        System.out.println(\"Hello World!\");\n    }\n}",
+   "q": "Đoạn code sau gây vấn đề gì?\n\n```java\n// File: Hello.java\npublic class HelloWorld {\n    public static void main(String args[]) {\n        System.out.println(\"Hello World!\");\n    }\n}\n```",
    "options": [
     "Lỗi biên dịch vì public class phải trùng tên file (HelloWorld khác Hello)",
     "In ra Hello World! bình thường",
     "Lỗi vì thiếu import",
-    "Lỗi vì System.out.println phải viết hoa"
+    "Lỗi vì `System.out.println` phải viết hoa"
    ],
    "answer": 0,
-   "explain": "Class public (chứa main) phải có tên trùng với tên file .java; ở đây class HelloWorld nằm trong Hello.java nên biên dịch lỗi."
+   "explain": "Class public (chứa `main`) phải có tên trùng với tên file .java.\n- Ở đây class HelloWorld nằm trong `Hello.java` nên biên dịch lỗi"
   },
   {
    "q": "Java EE (Jakarta EE) chủ yếu nhắm tới loại ứng dụng nào?",
@@ -263,7 +263,7 @@
     "Chỉ ứng dụng Android"
    ],
    "answer": 2,
-   "explain": "Java EE mở rộng Java SE với đặc tả cho distributed computing và web services: Servlet/JSP, JSF, EJB, JavaMail. Thiết bị nhúng/IoT là Java ME."
+   "explain": "Java EE mở rộng Java SE với đặc tả cho distributed computing và web services:\n- Servlet/JSP, JSF, EJB, JavaMail\n- Thiết bị nhúng/IoT là Java ME, không phải EE"
   }
  ]
 }
