@@ -1,0 +1,248 @@
+{
+ "id": "14",
+ "title": "UML Diagrams",
+ "tagline": "Giới thiệu 4+1 views và các loại UML diagram thông dụng: use case, class, object, state machine, activity, interaction, deployment.",
+ "summary": "Không có một model đơn lẻ nào đủ cho hệ thống không tầm thường; ta dùng một tập nhỏ các model gần như độc lập nhưng vẫn liên quan: 4+1 views (Logical, Implementation, Process, Deployment, với Use-Case View ở giữa). Slide giới thiệu 7 nhóm diagram thông dụng: Use-case diagram, Class diagram, Object diagram, State machine, Activity diagram, Interaction diagrams (sequence), Deployment diagram, kèm ví dụ minh họa: Insurance System, Financial trading, Author/Computer, elevator, printer server, print server và Library.",
+ "sections": [
+  {
+   "heading": "1. 4+1 UML Views",
+   "points": [
+    "Không có model nào đơn lẻ là đủ. Mọi hệ thống không tầm thường nên được tiếp cận qua một tập nhỏ các model gần như độc lập.",
+    "Tạo các model có thể xây dựng và nghiên cứu riêng biệt nhưng vẫn liên quan với nhau.",
+    "Logical View: người dùng là Analysts/Designers, quan tâm Structure.",
+    "Implementation View: người dùng là Programmers, quan tâm Software management.",
+    "Process View: người dùng là System integrators, quan tâm Performance, scalability, throughput.",
+    "Deployment View: người dùng là System engineering, quan tâm System topology, delivery, installation, communication.",
+    "Use-Case View: ở GIỮA, người dùng là End-user, quan tâm Functionality (chức năng)."
+   ],
+   "mermaid": "flowchart TD\n  UC([Use-Case View: End-user, Functionality])\n  UC --- L[Logical View: Analysts and Designers, Structure]\n  UC --- I[Implementation View: Programmers, Software management]\n  UC --- P[Process View: System integrators, Performance and scalability]\n  UC --- DV[Deployment View: System engineering, Topology and delivery]",
+   "note": "4+1: bốn view bao quanh (Logical, Implementation, Process, Deployment) và +1 là Use-Case View ở giữa."
+  },
+  {
+   "heading": "2. Các diagram thông dụng trong UML",
+   "points": [
+    "Slide liệt kê 7 loại: Use-case diagram, Class diagram, Object diagram, State machine, Activity diagram, Interaction diagrams, Deployment diagram.",
+    "Use-case: các actor bên ngoài và kết nối với use case hệ thống cung cấp. Class: cấu trúc tĩnh của các class. Object: các instance của class. State machine: các trạng thái và sự kiện làm đổi trạng thái. Activity: luồng hành động tuần tự. Interaction: tương tác giữa các object. Deployment: kiến trúc vật lý phần cứng và phần mềm."
+   ]
+  },
+  {
+   "heading": "3. Use case diagram và Class diagram",
+   "points": [
+    "Use case diagram: một số actor bên ngoài và kết nối của họ với các use case mà hệ thống cung cấp.",
+    "Ví dụ Insurance System: actor Customer và Salesperson; use case Purchase Policy, Analyze Sales Statistics, Analyze Customer Statistics.",
+    "Class diagram: cấu trúc tĩnh (static structure) của các class trong hệ thống.",
+    "Ví dụ Class diagram for Financial trading: Customer 1 - Owns - 1..* Portfolio; Portfolio 1 - Owns - 1..* Trader; Portfolio 0..* - Contains - 0..* Instrument; Instrument là superclass của Bond, Stock, Stock Option (generalization)."
+   ],
+   "mermaid": "classDiagram\n  Customer \"1\" --> \"1..*\" Portfolio : Owns\n  Portfolio \"1\" --> \"1..*\" Trader : Owns\n  Portfolio \"0..*\" -- \"0..*\" Instrument : Contains\n  Instrument <|-- Bond\n  Instrument <|-- Stock\n  Instrument <|-- StockOption",
+   "note": "Use case diagram = chức năng nhìn từ bên ngoài (actor); class diagram = cấu trúc tĩnh của class."
+  },
+  {
+   "heading": "4. Object diagram",
+   "points": [
+    "Object diagram cho thấy một số object instance của các class, thay vì chính các class.",
+    "Ví dụ slide: class diagram có Author (name: String, age: Integer) và Computer (name: String, memory: integer), quan hệ Uses 0..1 - 1..*. Object diagram tương ứng: Bob: Author (name = 'Bob J.', age = 32) liên kết với Bob's Job PC: Computer (name = 'Dell P4', memory = 256) và Bob's Home PC: Computer (name = 'AMD K6', memory = 128).",
+    "Ký hiệu object: tên:Class (có gạch chân) cùng giá trị cụ thể của attribute."
+   ],
+   "mermaid": "classDiagram\n  class Author {\n    name String\n    age Integer\n  }\n  class Computer {\n    name String\n    memory integer\n  }\n  Author \"0..1\" --> \"1..*\" Computer : Uses",
+   "note": "Class diagram: các class và multiplicity. Object diagram: các instance cụ thể với giá trị thuộc tính."
+  },
+  {
+   "heading": "5. State machine",
+   "points": [
+    "State machine cho thấy mọi trạng thái có thể mà object của class có trong một vòng đời, và những event nào làm trạng thái thay đổi.",
+    "Ví dụ slide: state machine cho thang máy (elevator) với các trạng thái On first floor, Moving up, Moving down, Idle, Moving to first floor; các event như go up (floor), go down (floor), arrive at floor, arrive at first floor, time-out."
+   ],
+   "mermaid": "flowchart LR\n  S((start)) --> A[On first floor]\n  A -->|go up floor| B[Moving up]\n  B -->|arrive at floor| C[Idle]\n  C -->|go down floor| D[Moving down]\n  D -->|arrive at floor| C\n  C -->|time-out| E[Moving to first floor]\n  E -->|arrive at first floor| A",
+   "note": "State machine = trạng thái + event gây chuyển trạng thái, cho MỘT đối tượng qua vòng đời."
+  },
+  {
+   "heading": "6. Activity diagram",
+   "points": [
+    "Activity diagram cho thấy luồng hành động tuần tự để mô tả: các activity trong một workflow quá trình chung, hoặc các activity flow khác như một use case hoặc luồng điều khiển chi tiết.",
+    "Ví dụ slide: activity diagram cho printer server: kiểm tra disk status (decisionInput); nếu [full] thì hiện MessageBox 'Disk full' trên màn hình rồi kết thúc; nếu [free space] thì hiện MessageBox 'Printing', tạo file PostScript, gọi Printer.Print(file), rồi Remove MessageBox và kết thúc."
+   ],
+   "mermaid": "flowchart TD\n  S((start)) --> D{disk status}\n  D -->|full| M1[Show MessageBox Disk full]\n  M1 --> E1((end))\n  D -->|free space| M2[Show MessageBox Printing]\n  M2 --> PS[Create PostScript file]\n  PS --> PR[Printer Print file]\n  PR --> RM[Remove MessageBox]\n  RM --> E2((end))",
+   "note": "Activity diagram giống flowchart: có start, decision (rẽ nhánh), các hành động nối tiếp, end."
+  },
+  {
+   "heading": "7. Interaction diagram (sequence diagram)",
+   "points": [
+    "Interaction diagrams cho thấy tương tác giữa các object trong lúc phần mềm thực thi.",
+    "Ví dụ slide: sequence diagram cho print server (sd DemoConditional) với các lifeline :Computer, :PrinterServer, :Printer, :Queue. Computer gửi Print(file) tới PrinterServer; khối alt: nếu [printer free] thì PrinterServer gọi Print(file) tới Printer; nếu [printer busy] thì Store(file) vào Queue."
+   ],
+   "mermaid": "sequenceDiagram\n  participant C as Computer\n  participant PS as PrinterServer\n  participant P as Printer\n  participant Q as Queue\n  C->>PS: Print file\n  alt printer free\n    PS->>P: Print file\n  else printer busy\n    PS->>Q: Store file\n  end",
+   "note": "Sequence diagram thuộc nhóm Interaction diagrams; khối alt thể hiện các nhánh có điều kiện."
+  },
+  {
+   "heading": "8. Deployment diagram",
+   "points": [
+    "Deployment diagram cho thấy kiến trúc vật lý của phần cứng và phần mềm trong hệ thống.",
+    "Ví dụ slide (Library): node :AnyClientNode, node :LibraryAppServer() chứa các artifact borrower.jar, librarian.jar và common.jar (hai jar kia phụ thuộc common.jar), và node :LibraryDbServer().",
+    "Các hộp 3D là node (phần cứng/môi trường thực thi); artifact là các file phần mềm được triển khai trên node."
+   ],
+   "mermaid": "flowchart LR\n  Client[AnyClientNode] --- App[LibraryAppServer]\n  App --- Db[LibraryDbServer]\n  Client --- Db\n  App -.- A1[borrower.jar]\n  App -.- A2[librarian.jar]\n  App -.- A3[common.jar]",
+   "note": "Deployment diagram = phần cứng (node) + phần mềm (artifact) triển khai lên node."
+  }
+ ],
+ "terms": [
+  {
+   "term": "4+1 views",
+   "def": "Logical, Implementation, Process, Deployment view bao quanh Use-Case View ở trung tâm."
+  },
+  {
+   "term": "Use-Case View",
+   "def": "View cho end-user về functionality; nằm giữa 4 view còn lại."
+  },
+  {
+   "term": "Use-case diagram",
+   "def": "Các actor bên ngoài và kết nối với use case mà hệ thống cung cấp."
+  },
+  {
+   "term": "Class diagram",
+   "def": "Cấu trúc tĩnh của các class trong hệ thống."
+  },
+  {
+   "term": "Object diagram",
+   "def": "Các object instance của class thay vì chính các class."
+  },
+  {
+   "term": "State machine",
+   "def": "Các trạng thái có thể có của object trong vòng đời và event gây đổi trạng thái."
+  },
+  {
+   "term": "Activity diagram",
+   "def": "Luồng hành động tuần tự của workflow, use case hoặc luồng điều khiển chi tiết."
+  },
+  {
+   "term": "Interaction diagram",
+   "def": "Tương tác giữa các object khi phần mềm thực thi (ví dụ sequence diagram)."
+  },
+  {
+   "term": "Sequence diagram",
+   "def": "Interaction diagram với lifeline và message theo thứ tự thời gian."
+  },
+  {
+   "term": "Deployment diagram",
+   "def": "Kiến trúc vật lý của phần cứng (node) và phần mềm (artifact)."
+  }
+ ],
+ "examTips": [
+  "4+1 views: nhớ đủ 5 view và người dùng/mối quan tâm tương ứng; Use-Case View ở giữa (end-user, functionality).",
+  "Ghép nhanh diagram với nội dung: use case = actor + chức năng; class = cấu trúc tĩnh; object = instance; state machine = trạng thái + event; activity = luồng hành động; sequence = tương tác theo thời gian; deployment = phần cứng/phần mềm vật lý.",
+  "Phân biệt class diagram (các class, multiplicity) và object diagram (các instance cụ thể, giá trị thuộc tính).",
+  "Sequence diagram thuộc nhóm Interaction diagrams; khối alt biểu diễn rẽ nhánh có điều kiện.",
+  "Slide liệt kê 7 diagram thông dụng: use-case, class, object, state machine, activity, interaction, deployment."
+ ],
+ "quiz": [
+  {
+   "q": "Trong mô hình 4+1 views, view nào nằm ở trung tâm và hướng tới end-user (functionality)?",
+   "options": [
+    "Logical View",
+    "Use-Case View",
+    "Process View",
+    "Deployment View"
+   ],
+   "answer": 1,
+   "explain": "Use-Case View (End-user, Functionality) ở giữa, bao quanh bởi Logical, Implementation, Process, Deployment."
+  },
+  {
+   "q": "View nào dành cho Programmers và quan tâm đến Software management?",
+   "options": [
+    "Process View",
+    "Logical View",
+    "Use-Case View",
+    "Implementation View"
+   ],
+   "answer": 3,
+   "explain": "Implementation View: Programmers, Software management."
+  },
+  {
+   "q": "Process View hướng tới System integrators và quan tâm điều gì?",
+   "options": [
+    "Performance, scalability, throughput",
+    "System topology, delivery, installation",
+    "Structure của các class",
+    "Functionality cho end-user"
+   ],
+   "answer": 0,
+   "explain": "Process View: System integrators, Performance, scalability, throughput."
+  },
+  {
+   "q": "Diagram nào cho thấy kiến trúc vật lý của phần cứng và phần mềm trong hệ thống (ví dụ node LibraryAppServer chứa borrower.jar)?",
+   "options": [
+    "Activity diagram",
+    "Deployment diagram",
+    "Object diagram",
+    "State machine"
+   ],
+   "answer": 1,
+   "explain": "Deployment diagram cho thấy kiến trúc vật lý của phần cứng và phần mềm (node và artifact)."
+  },
+  {
+   "q": "Điểm khác nhau giữa object diagram và class diagram là gì?",
+   "options": [
+    "Object diagram vẽ các class, class diagram vẽ các object",
+    "Object diagram chỉ dùng cho phần cứng",
+    "Object diagram cho thấy các object instance cụ thể thay vì các class",
+    "Hai loại diagram giống hệt nhau"
+   ],
+   "answer": 2,
+   "explain": "Object diagram shows a number of object instances of classes, instead of the actual classes."
+  },
+  {
+   "q": "Diagram nào mô tả các trạng thái có thể của một object trong vòng đời và các event làm đổi trạng thái (ví dụ thang máy)?",
+   "options": [
+    "State machine",
+    "Sequence diagram",
+    "Use case diagram",
+    "Class diagram"
+   ],
+   "answer": 0,
+   "explain": "State machine cho thấy mọi trạng thái có thể và event gây chuyển trạng thái; slide dùng ví dụ elevator."
+  },
+  {
+   "q": "Diagram nào cho thấy luồng hành động tuần tự của một workflow hoặc use case (ví dụ printer server: kiểm tra disk full hay còn chỗ trống)?",
+   "options": [
+    "Deployment diagram",
+    "Activity diagram",
+    "Object diagram",
+    "Class diagram"
+   ],
+   "answer": 1,
+   "explain": "Activity diagram cho thấy sequential flow of actions của workflow, use case hoặc luồng điều khiển chi tiết."
+  },
+  {
+   "q": "Sequence diagram thuộc nhóm UML diagram nào theo slide?",
+   "options": [
+    "Deployment diagrams",
+    "Structure diagrams",
+    "Interaction diagrams",
+    "Use case diagrams"
+   ],
+   "answer": 2,
+   "explain": "Interaction diagrams cho thấy tương tác giữa các object khi thực thi; sequence diagram cho print server là ví dụ."
+  },
+  {
+   "q": "Diagram nào sau đây nằm trong danh sách common diagrams của slide?",
+   "options": [
+    "State machine",
+    "Flowchart",
+    "Gantt chart",
+    "ER diagram"
+   ],
+   "answer": 0,
+   "explain": "Danh sách gồm: use-case, class, object, state machine, activity, interaction, deployment."
+  },
+  {
+   "q": "Trong class diagram 'Financial trading' của slide, Bond, Stock và Stock Option có quan hệ gì với Instrument?",
+   "options": [
+    "Là node triển khai Instrument",
+    "Là part của Instrument (composition)",
+    "Là actor sử dụng Instrument",
+    "Là subclass của Instrument (generalization)"
+   ],
+   "answer": 3,
+   "explain": "Instrument là superclass; Bond, Stock, Stock Option nối với nó bằng generalization (tam giác rỗng)."
+  }
+ ]
+}

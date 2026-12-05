@@ -1,0 +1,266 @@
+{
+ "id": "13",
+ "title": "Class diagram",
+ "tagline": "Class diagram mô tả cấu trúc tĩnh của hệ thống: class, attribute, operation và các quan hệ association, aggregation, composition, generalization, realization.",
+ "summary": "Class diagram là static view của hệ thống. Mỗi class vẽ bằng hình chữ nhật 3 ngăn (tên, attributes, operations), với ký hiệu visibility +, #, - và scope (classifier scope gạch chân). Các class được nhóm vào package. Bài liệt kê các quan hệ giữa class: association (có role name và multiplicity), aggregation (whole-part, kim cương rỗng), composition (aggregation mạnh, kim cương đặc, cùng vòng đời), generalization (is a kind of, tam giác rỗng, có abstract/concrete class) và realization (class hiện thực interface, nét đứt). Slide cũng có code Java minh họa association, aggregation, composition.",
+ "sections": [
+  {
+   "heading": "1. Class trong UML: attribute, operation, visibility, scope",
+   "points": [
+    "Class vẽ bằng hình chữ nhật 3 ngăn: tên class, cấu trúc (attributes), hành vi (operations).",
+    "Class là định nghĩa trừu tượng của object: xác định cấu trúc và hành vi của mỗi object, là template để tạo object. Classes are not collections of objects.",
+    "Attribute là thuộc tính có tên của class, mô tả miền giá trị mà các instance có thể giữ; class có thể có bất kỳ số attribute nào hoặc không có.",
+    "Operation là dịch vụ có thể yêu cầu từ một object để thực hiện hành vi; operation có signature (có thể hạn chế tham số thực tế). Class có thể có bất kỳ số operation nào hoặc không có.",
+    "Visibility dùng để thực thi encapsulation: + public, # protected, - private (áp dụng cho cả attribute và operation).",
+    "Scope xác định số instance của attribute/operation: Instance scope = mỗi instance của class có một bản; Classifier scope = một bản dùng chung cho mọi instance. Classifier scope được thể hiện bằng cách GẠCH CHÂN tên attribute/operation.",
+    "Object trong UML ghi dạng :Student hoặc sv1:Student, kèm giá trị thuộc tính cụ thể."
+   ],
+   "mermaid": "classDiagram\n  class Professor {\n    -String name\n    -String employeeID\n    -int maxLoad\n    +submitFinalGrade()\n    +acceptCourseOffering()\n    +setMaxLoad()\n    +takeSabbatical()\n    +teachClass()\n  }",
+   "note": "Ký hiệu visibility trên slide: + public, # protected, - private. Ngoài slide: ~ là package. Classifier scope = gạch chân (tương đương static trong Java)."
+  },
+  {
+   "heading": "2. Class diagram và package",
+   "points": [
+    "Class diagram biểu diễn static view của hệ thống.",
+    "Static aspects: các thành phần phần mềm và quan hệ với nhau. Dynamic aspects: cách các thành phần tương tác hoặc thay đổi trạng thái theo thời gian.",
+    "Package là cơ chế đa dụng để tổ chức các phần tử thành nhóm; là model element có thể chứa các model element khác.",
+    "Package dùng để: tổ chức model đang phát triển, và làm đơn vị quản lý cấu hình (configuration management).",
+    "Ví dụ: package Registration chứa CloseRegistrationForm, CloseRegistrationController, RegisterForCoursesForm, RegistrationController; package University Artifacts chứa 1 package (Student Artifacts) và 5 class (Professor, Course, Schedule, Student, CourseOffering).",
+    "Slide đặt câu hỏi: có cách nào tổ chức class diagram tốt hơn không? (-> dùng package)."
+   ]
+  },
+  {
+   "heading": "3. Association, role, multiplicity",
+   "points": [
+    "Association: quan hệ ngữ nghĩa giữa hai hay nhiều classifier, xác định các kết nối giữa instance của chúng. Là quan hệ cấu trúc: object của thứ này kết nối với object của thứ kia. Ví dụ: Student - Schedule - Course.",
+    "Role name: chuỗi đặt gần đầu mối quan hệ, cạnh class mà nó áp dụng; cho biết vai trò mà class đóng trong association. Role là tùy chọn, là một phần của association chứ không phải của class.",
+    "Multiplicity: số instance của một class liên hệ với MỘT instance của class khác. Mỗi association có hai quyết định multiplicity, một cho mỗi đầu.",
+    "Ví dụ: một Professor có thể dạy nhiều CourseOffering; mỗi CourseOffering có 1 hoặc 0 Professor làm instructor.",
+    "Các ký hiệu multiplicity: 1 = đúng một; 0..* hoặc * = không hoặc nhiều; 1..* = một hoặc nhiều; 0..1 = không hoặc một (optional); 2..4 = khoảng xác định; 2, 4..6 = nhiều khoảng rời nhau; không ghi = unspecified.",
+    "Slide có ví dụ many-to-many association: Student 0..* - 0..* CourseOffering (qua Schedule); Schedule 0..4 CourseOffering."
+   ],
+   "code": "// InsuranceCompany.java\npublic class InsuranceCompany {\n  // Multiplicity 'nhiều' có thể cài bằng Collection\n  private List<InsuranceContract> contracts;\n  /* Methods */\n}\n// InsuranceContract.java\npublic class InsuranceContract {\n  private InsuranceCompany refers_to;\n  /* Methods */\n}",
+   "mermaid": "classDiagram\n  class Professor\n  class CourseOffering\n  Professor \"0..1\" -- \"0..*\" CourseOffering : instructor",
+   "note": "Multiplicity đọc theo kiểu 'một instance ở đầu này liên hệ với bao nhiêu instance ở đầu kia'. Đầu nhiều trong Java thường cài bằng List/Collection."
+  },
+  {
+   "heading": "4. Aggregation và Composition",
+   "points": [
+    "Aggregation: dạng đặc biệt của association mô hình quan hệ whole-part giữa aggregate (toàn thể) và các part. Là quan hệ 'is a part-of'; multiplicity biểu diễn như association thường. Ký hiệu: kim cương RỖNG ở đầu whole.",
+    "Shared aggregation: các part có thể là part của nhiều whole (ví dụ Team - Person, Navy - Warship).",
+    "Composition: dạng đặc biệt của aggregation với quyền sở hữu mạnh (strong ownership) và vòng đời trùng nhau giữa part và aggregate (còn gọi composition aggregate). Ký hiệu: kim cương ĐẶC.",
+    "Whole 'sở hữu' part và chịu trách nhiệm tạo và hủy part; part bị xóa khi whole bị xóa; part có thể bị whole xóa trước khi whole bị xóa.",
+    "Tóm tắt các loại association trên slide: Association = use-a (object của lớp này liên kết với object lớp kia, ví dụ Car - Driver); Aggregation = has-a / is-a-part (liên kết mạnh, ví dụ Car - Door); Composition = aggregation mạnh, part không chia sẻ cho object khác và chết cùng whole, chung lifetime (ví dụ Car - Body).",
+    "Composition example: một compound aggregate được thể hiện như các attribute trong class (MessageBox Window có ok, cancel : Button [0..1] và information : Icon [0..1])."
+   ],
+   "code": "// Aggregation: Car chứa List<Door>, danh sách được truyền từ bên ngoài\nclass Car {\n  private List<Door> doors;\n  Car(String name, List<Door> doors) {\n    this.doors = doors;\n  }\n  public List<Door> getDoors() { return doors; }\n}\n\n// Composition: Engine là final field, thiếu Engine thì Car không chạy được\nfinal class Car {\n  private final Engine engine;   // Composition\n  //private Engine engine;       // Aggregation\n  Car(Engine engine) { this.engine = engine; }\n  public void move() {\n    engine.work();\n    System.out.println(\"Car is moving \");\n  }\n}\nclass Engine {\n  public void work() {\n    System.out.println(\"Engine of car has been started \");\n  }\n}",
+   "mermaid": "classDiagram\n  Car --> Driver : association\n  Car o-- Door : aggregation\n  Car *-- Body : composition",
+   "note": "Kim cương rỗng = aggregation, kim cương đặc = composition; kim cương nằm ở đầu WHOLE. Khác biệt chính: composition có cùng vòng đời và part không chia sẻ."
+  },
+  {
+   "heading": "5. Generalization (kế thừa)",
+   "points": [
+    "Generalization: quan hệ giữa các class trong đó một class chia sẻ cấu trúc và/hoặc hành vi của một hay nhiều class khác; là quan hệ 'is a kind of'.",
+    "Định nghĩa một hệ thống phân cấp abstraction, trong đó subclass kế thừa từ một hoặc nhiều superclass: single inheritance và multiple inheritance.",
+    "Ví dụ single inheritance: superclass (parent) Account với balance, name, number, withdraw(), createStatement(); subclasses (children) Savings và Checking. Ký hiệu: tam giác RỖNG chỉ về superclass.",
+    "Ví dụ multiple inheritance: Bird kế thừa cả FlyingThing và Animal. Slide khuyến cáo: dùng multiple inheritance chỉ khi cần và luôn thận trọng.",
+    "Inheritance tree ví dụ: Vehicle -> Car (Sports car, Passenger car, Truck) và Boat (Sailing boat, Motorboat, Cargo ship).",
+    "Abstract class: không thể có object trực tiếp (tên in nghiêng, có abstract operation, ví dụ Animal.communicate()). Concrete class: có thể có object (Lion, Tiger cài đặt communicate()).",
+    "Generalization vs Aggregation: WindowWithScrollbar 'is a' Window (generalization) và 'contains a' Scrollbar (aggregation). Không được biểu diễn WindowWithScrollbar là con của cả Window và Scrollbar."
+   ],
+   "mermaid": "classDiagram\n  class Account {\n    -balance\n    -name\n    -number\n    +withdraw()\n    +createStatement()\n  }\n  Account <|-- Savings\n  Account <|-- Checking\n  class Animal {\n    <<abstract>>\n    +communicate()\n  }\n  Animal <|-- Lion\n  Animal <|-- Tiger\n  Window <|-- WindowWithScrollbar\n  WindowWithScrollbar o-- Scrollbar",
+   "note": "Generalization = 'is a kind of' (tam giác rỗng); aggregation = 'has a / is a part of' (kim cương). Abstract class không có instance trực tiếp."
+  },
+  {
+   "heading": "6. Interface và quan hệ Realization",
+   "points": [
+    "Interface (ví dụ <<interface>> Serializable) được class hiện thực qua quan hệ Realizes.",
+    "Ký hiệu normal presentation: class Schedule nối tới <<interface>> Serializable bằng nét đứt có tam giác rỗng ở đầu interface.",
+    "Ký hiệu icon presentation: interface vẽ như hình tròn (lollipop) gắn bằng đường thẳng vào class Schedule.",
+    "Slide kết thúc bằng bài tập vẽ class diagram: Personal Planner Profile, Personal Planner Controller, Customer Profile, Buyer Record với các ràng buộc multiplicity (0..1, 1)."
+   ],
+   "mermaid": "classDiagram\n  class Serializable {\n    <<interface>>\n  }\n  Serializable <|.. Schedule",
+   "note": "Realization = nét đứt + tam giác rỗng (class hiện thực interface). Generalization = nét liền + tam giác rỗng."
+  },
+  {
+   "heading": "7. Tổng hợp các loại quan hệ",
+   "points": [
+    "Slide liệt kê 5 quan hệ: Association, Aggregation, Composition, Generalization, Realization.",
+    "Association: đường liền (có thể có multiplicity và role name). Aggregation: kim cương rỗng. Composition: kim cương đặc.",
+    "Generalization: nét liền, tam giác rỗng về superclass. Realization: nét đứt, tam giác rỗng về interface.",
+    "Ngoài slide: Dependency là quan hệ yếu nhất (một class tạm thời dùng class khác), vẽ nét đứt mũi tên hở."
+   ],
+   "mermaid": "classDiagram\n  A --> B : association\n  C o-- D : aggregation\n  E *-- F : composition\n  G <|-- H : generalization\n  I <|.. J : realization\n  K ..> L : dependency",
+   "note": "Slide 13 không có dependency; mục này chỉ để so sánh. Nhớ cặp: kim cương rỗng/đặc theo độ mạnh; tam giác rỗng nét liền/đứt theo generalization/realization."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Class diagram",
+   "def": "Sơ đồ mô tả static view của hệ thống: các class và quan hệ giữa chúng."
+  },
+  {
+   "term": "Visibility",
+   "def": "Mức truy cập member: + public, # protected, - private."
+  },
+  {
+   "term": "Classifier scope",
+   "def": "Attribute/operation có một bản dùng chung cho mọi instance; ký hiệu bằng gạch chân."
+  },
+  {
+   "term": "Package",
+   "def": "Cơ chế nhóm các model element; đơn vị quản lý cấu hình."
+  },
+  {
+   "term": "Association",
+   "def": "Quan hệ cấu trúc giữa các class, object của class này kết nối với object của class kia (use-a)."
+  },
+  {
+   "term": "Role name",
+   "def": "Tên vai trò đặt gần đầu association; là một phần của association chứ không phải của class."
+  },
+  {
+   "term": "Multiplicity",
+   "def": "Số instance của một class liên hệ với một instance của class kia (1, 0..1, 0..*, 1..*, 2..4)."
+  },
+  {
+   "term": "Aggregation",
+   "def": "Association dạng whole-part (is a part-of), kim cương rỗng; part có thể chia sẻ."
+  },
+  {
+   "term": "Composition",
+   "def": "Aggregation mạnh: whole sở hữu part, cùng vòng đời, kim cương đặc."
+  },
+  {
+   "term": "Generalization",
+   "def": "Quan hệ 'is a kind of': subclass kế thừa cấu trúc/hành vi của superclass; tam giác rỗng."
+  },
+  {
+   "term": "Abstract class",
+   "def": "Class không có object trực tiếp, có thể có abstract operation; trái với concrete class."
+  },
+  {
+   "term": "Realization",
+   "def": "Quan hệ class hiện thực interface; nét đứt với tam giác rỗng."
+  }
+ ],
+ "examTips": [
+  "Phân biệt aggregation (kim cương rỗng, part có thể chia sẻ) và composition (kim cương đặc, cùng vòng đời, part không chia sẻ).",
+  "Kim cương luôn nằm ở đầu WHOLE; tam giác rỗng chỉ về superclass hoặc interface.",
+  "Generalization = 'is a kind of'; aggregation = 'is a part of / contains a'. Ví dụ WindowWithScrollbar is a Window nhưng contains a Scrollbar.",
+  "Đọc multiplicity: 0..1 = không hoặc một, 1..* = một hoặc nhiều, * = 0..*. Đầu nhiều trong Java cài bằng List/Collection.",
+  "Classifier scope = gạch chân; abstract class không có instance trực tiếp; multiple inheritance chỉ dùng khi cần và thận trọng."
+ ],
+ "quiz": [
+  {
+   "q": "Một class trong UML class diagram được vẽ bằng hình chữ nhật với 3 ngăn nào?",
+   "options": [
+    "Tên class, multiplicity, visibility",
+    "Tên class, package, interface",
+    "Attributes, operations, role",
+    "Tên class, attributes, operations"
+   ],
+   "answer": 3,
+   "explain": "Ba ngăn gồm class name, structure (attributes) và behavior (operations)."
+  },
+  {
+   "q": "Trong UML, classifier scope của attribute/operation được thể hiện bằng cách nào?",
+   "options": [
+    "In nghiêng tên",
+    "Gạch chân tên attribute/operation",
+    "Đặt trong dấu ngoặc nhọn",
+    "Thêm ký hiệu # đứng trước"
+   ],
+   "answer": 1,
+   "explain": "Classifier scope (một bản dùng chung cho mọi instance) được ký hiệu bằng gạch chân."
+  },
+  {
+   "q": "Quan hệ giữa Professor (đầu instructor, 0..1) và CourseOffering (đầu 0..*) cho biết điều gì?",
+   "options": [
+    "Mỗi Professor có đúng một CourseOffering",
+    "Mỗi Professor có tối đa một CourseOffering",
+    "Mỗi CourseOffering bắt buộc có ít nhất một Professor",
+    "Mỗi CourseOffering có 0 hoặc 1 Professor làm instructor; một Professor có thể dạy nhiều CourseOffering"
+   ],
+   "answer": 3,
+   "explain": "Với mỗi CourseOffering có thể có 0 hoặc 1 Professor, và một Professor có thể dạy nhiều CourseOffering."
+  },
+  {
+   "q": "Điểm khác biệt chính giữa composition và aggregation là gì?",
+   "options": [
+    "Composition có quyền sở hữu mạnh và cùng vòng đời: part bị xóa khi whole bị xóa",
+    "Composition dùng kim cương rỗng, aggregation dùng kim cương đặc",
+    "Composition cho phép part chia sẻ cho nhiều whole",
+    "Aggregation là quan hệ 'is a kind of'"
+   ],
+   "answer": 0,
+   "explain": "Composition là aggregation mạnh: whole sở hữu part, cùng lifetime; kim cương đặc, part không chia sẻ."
+  },
+  {
+   "q": "Quan hệ nào là quan hệ 'is a kind of'?",
+   "options": [
+    "Association",
+    "Generalization",
+    "Composition",
+    "Aggregation"
+   ],
+   "answer": 1,
+   "explain": "Generalization là quan hệ 'is a kind of' (kế thừa); aggregation là 'is a part-of'."
+  },
+  {
+   "q": "Theo slide, phát biểu nào về abstract class là đúng?",
+   "options": [
+    "Abstract class có thể tạo trực tiếp object",
+    "Abstract class không bao giờ có operation",
+    "Abstract class không có instance trực tiếp, các subclass concrete (như Lion, Tiger) mới có object",
+    "Tên abstract class phải gạch chân"
+   ],
+   "answer": 2,
+   "explain": "Ví dụ Animal: 'There are no direct instances of Animal', mọi object là Lion hoặc Tiger."
+  },
+  {
+   "q": "WindowWithScrollbar 'is a' Window và 'contains a' Scrollbar. Biểu diễn đúng trong class diagram là gì?",
+   "options": [
+    "Generalization tới Window và aggregation (có Scrollbar)",
+    "Generalization tới cả Window lẫn Scrollbar",
+    "Aggregation tới Window và generalization tới Scrollbar",
+    "Chỉ dùng association tới cả hai"
+   ],
+   "answer": 0,
+   "explain": "'is a' -> generalization; 'contains a' -> aggregation. Không để WindowWithScrollbar kế thừa cả hai."
+  },
+  {
+   "q": "Quan hệ Realization giữa class Schedule và interface Serializable được vẽ thế nào?",
+   "options": [
+    "Nét liền với kim cương đặc",
+    "Nét đứt có tam giác rỗng ở đầu interface",
+    "Nét liền có tam giác rỗng ở đầu Schedule",
+    "Nét đứt có mũi tên hở ở đầu Schedule"
+   ],
+   "answer": 1,
+   "explain": "Realization: nét đứt có tam giác rỗng trỏ về interface (hoặc ký hiệu lollipop trong icon presentation)."
+  },
+  {
+   "q": "Khi cài đặt association một-nhiều giữa InsuranceCompany và InsuranceContract bằng Java, cách nào phù hợp theo slide?",
+   "options": [
+    "private InsuranceContract contract; trong InsuranceCompany",
+    "private final InsuranceCompany company; trong InsuranceCompany",
+    "private List<InsuranceContract> contracts; trong InsuranceCompany",
+    "Dùng kế thừa: InsuranceCompany extends InsuranceContract"
+   ],
+   "answer": 2,
+   "explain": "Slide: many multiplicity có thể cài bằng Collection, ví dụ List<InsuranceContract> contracts."
+  },
+  {
+   "q": "Role name trong association có đặc điểm nào sau đây?",
+   "options": [
+    "Đặt gần đầu association, cạnh class mà nó áp dụng; là một phần của association chứ không phải của class",
+    "Là một phần của class",
+    "Bắt buộc phải có ở mọi association",
+    "Chỉ dùng trong composition"
+   ],
+   "answer": 0,
+   "explain": "Role là tùy chọn, mô tả vai trò class đóng trong association, và thuộc về association."
+  }
+ ]
+}

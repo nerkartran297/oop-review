@@ -1,0 +1,236 @@
+{
+ "id": "00",
+ "title": "Introduction to Course - OOP (IT3101E)",
+ "tagline": "Giới thiệu môn Lập trình hướng đối tượng: nội quy, mục tiêu, công cụ, cách tính điểm và tài liệu.",
+ "summary": "Môn OOP (IT3101E) do TS. Nguyễn Thị Thu Trang (SoICT, HUST) giảng dạy, dùng Java làm ngôn ngữ chính và UML để mô hình hóa. Mục tiêu là nắm kiến thức chung về lập trình hướng đối tượng với Java và các khái niệm/ký hiệu cơ bản của lý thuyết hướng đối tượng bằng UML. Công cụ gồm Astah (thiết kế), Eclipse (IDE) và GitHub (version control, nộp bài). Điểm gồm giữa kỳ 50% (Bài tập 25%, Mini-Project 45%, Quiz 30%) và cuối kỳ 50% (trắc nghiệm 50% + tự luận 50%). Ngoài ra có điểm cộng nhờ Quiz Challenge, đóng góp trong lớp và phản hồi hằng tuần.",
+ "sections": [
+  {
+   "heading": "Class rules (nội quy lớp học)",
+   "points": [
+    "Trước giờ học (Before Class): chuẩn bị đầy đủ bài, lau bảng sạch (Clean board), mang vở ghi (Notebook).",
+    "Đúng giờ (Be punctual); không cần xin phép khi vào/ra lớp.",
+    "Trong giờ học (In Class): giữ trật tự, làm Exercises / Quizzes, không dùng máy tính hoặc điện thoại trong giờ giảng.",
+    "Sau giờ học (After Class): làm Homework / Hands-on Labs theo một case study và Capstone project."
+   ],
+   "note": "Slide nhấn mạnh: không dùng máy tính/điện thoại trong giờ giảng, và không cần xin phép khi ra vào lớp."
+  },
+  {
+   "heading": "Course objectives (mục tiêu môn học)",
+   "points": [
+    "Nắm kiến thức chung về các ngôn ngữ lập trình hướng đối tượng, dùng Java - một ngôn ngữ OOP thuần túy (pure OOP language).",
+    "Nắm các khái niệm và ký hiệu cơ bản của lý thuyết hướng đối tượng bằng Unified Modeling Language (UML)."
+   ]
+  },
+  {
+   "heading": "Programming language / tools",
+   "points": [
+    "Ngôn ngữ mô hình hóa (Modeling language): UML.",
+    "Công cụ thiết kế phần mềm (Software design tool): Astah - miễn phí cho sinh viên.",
+    "Ngôn ngữ lập trình: Java; IDE: Eclipse.",
+    "Quản lý phiên bản (Version control): GitHub."
+   ]
+  },
+  {
+   "heading": "Assessment (cách đánh giá)",
+   "points": [
+    "Điểm quá trình / giữa kỳ (Mid-term score): 50%.",
+    "Trong đó: Homework/Exercise 25%, Mini-Project 45%, Quiz 30%.",
+    "Kênh nộp bài (Submission Channel): https://github.com.",
+    "Điểm cuối kỳ (Final score): 50%, gồm Multi-choice (trắc nghiệm) 50% + Written Exam (tự luận) 50%."
+   ],
+   "mermaid": "flowchart TD\n  T[Diem mon hoc] --> M[Mid-term 50%]\n  T --> F[Final 50%]\n  M --> H[Homework 25%]\n  M --> P[Mini-Project 45%]\n  M --> Q[Quiz 30%]\n  F --> MC[Multi-choice 50%]\n  F --> WE[Written Exam 50%]",
+   "note": "Các tỉ lệ 25% / 45% / 30% là tỉ lệ BÊN TRONG điểm giữa kỳ (cộng lại 100% của phần giữa kỳ), không phải của tổng điểm môn."
+  },
+  {
+   "heading": "Class Participation & Bonus Points (điểm cộng)",
+   "points": [
+    "Quiz Challenge: chấm theo độ chính xác; Top 1 nhận voucher WinMart 50K VND (xếp hạng kiểu Kahoot và Accuracy >= 85%).",
+    "In-Class Collaboration: đặt câu hỏi có ý nghĩa và đưa ra câu trả lời giá trị; được cộng điểm vào Midterm (tối đa 1 điểm/học kỳ).",
+    "Ghi nhận đóng góp: comment vào thread tương ứng trên Teams ngay trong buổi học (TA xác nhận).",
+    "Class Feedback: nộp feedback hằng tuần ngay trong ngày học; được cộng 0.5-1.0 điểm vào điểm Quiz."
+   ],
+   "note": "Phân biệt: In-Class Collaboration cộng vào Midterm (tối đa 1 điểm/kỳ); Class Feedback cộng vào điểm Quiz (0.5-1.0 điểm)."
+  },
+  {
+   "heading": "Reference books & Course materials",
+   "points": [
+    "Object-Oriented Programming and Java - Danny Poo, Derek Kiong, Swarnalatha Ashok (Springer, 2008).",
+    "Effective Java - Joshua Bloch (Addison-Wesley, 2008).",
+    "UML 2 Toolkit - Hans-Erik Eriksson, Magnus Penker (Wiley Publishing).",
+    "Tài liệu: Lecture notes (pdf) dạng handout 4 slide/trang, đề Assignments và Mini-Project.",
+    "Kênh tương tác: Microsoft Teams, mã lớp OOP.IT3101E.20261."
+   ]
+  },
+  {
+   "heading": "Naming convention for the repository (Mini-Project)",
+   "points": [
+    "Tên repository của Mini-Project: OOP.IT3101E.20261-GroupNo.",
+    "Ví dụ: OOP.IT3101E.20261-12 (nhóm số 12).",
+    "Thêm giảng viên làm thành viên (member) của project để theo dõi: tài khoản trangntt.for.student."
+   ],
+   "code": "OOP.IT3101E.20261-GroupNo\nOOP.IT3101E.20261-12",
+   "note": "Đặt sai tên repository có thể khiến bài không được ghi nhận; nhớ add giảng viên vào project."
+  }
+ ],
+ "terms": [
+  {
+   "term": "OOP",
+   "def": "Object-Oriented Programming - lập trình hướng đối tượng, mô hình lập trình dựa trên các đối tượng."
+  },
+  {
+   "term": "Java",
+   "def": "Ngôn ngữ lập trình được dùng trong môn học, được slide gọi là một pure OOP language."
+  },
+  {
+   "term": "UML",
+   "def": "Unified Modeling Language - ngôn ngữ mô hình hóa thống nhất, dùng để mô tả các khái niệm hướng đối tượng."
+  },
+  {
+   "term": "Astah",
+   "def": "Công cụ thiết kế phần mềm/vẽ UML dùng trong môn học, miễn phí cho sinh viên."
+  },
+  {
+   "term": "Eclipse",
+   "def": "IDE dùng để lập trình Java trong môn học."
+  },
+  {
+   "term": "GitHub",
+   "def": "Nền tảng version control, đồng thời là kênh nộp bài của môn học."
+  },
+  {
+   "term": "Mini-Project",
+   "def": "Dự án nhỏ làm theo nhóm, chiếm 45% điểm giữa kỳ, nộp qua GitHub."
+  },
+  {
+   "term": "Quiz Challenge",
+   "def": "Hoạt động quiz xếp hạng kiểu Kahoot; Top 1 (Accuracy >= 85%) nhận voucher WinMart 50K VND."
+  },
+  {
+   "term": "Capstone project",
+   "def": "Dự án tổng hợp làm sau giờ học (After Class) theo nội quy lớp."
+  },
+  {
+   "term": "Microsoft Teams",
+   "def": "Kênh tương tác của lớp; dùng để comment ghi nhận đóng góp và nhận thông tin lớp OOP.IT3101E.20261."
+  }
+ ],
+ "examTips": [
+  "Nhớ cấu trúc điểm: giữa kỳ 50% (Homework 25% / Mini-Project 45% / Quiz 30%) + cuối kỳ 50% (trắc nghiệm 50% + tự luận 50%).",
+  "Phân biệt công cụ: UML (ngôn ngữ mô hình) - Astah (công cụ vẽ), Java - Eclipse (IDE), GitHub (version control và nộp bài).",
+  "Điểm cộng: In-Class Collaboration tối đa 1 điểm vào Midterm; Class Feedback cộng 0.5-1.0 điểm vào Quiz.",
+  "Quy ước đặt tên repo Mini-Project: OOP.IT3101E.20261-GroupNo.",
+  "Mục tiêu môn học: Java (pure OOP) + khái niệm OOP với UML."
+ ],
+ "quiz": [
+  {
+   "q": "Theo slide, ngôn ngữ lập trình và IDE dùng trong môn OOP IT3101E là gì?",
+   "options": [
+    "Java và Eclipse",
+    "C++ và Visual Studio",
+    "Python và PyCharm",
+    "Java và Astah"
+   ],
+   "answer": 0,
+   "explain": "Slide Programming language/tools: Programming language: Java; IDE: Eclipse. Astah là công cụ thiết kế UML, không phải IDE."
+  },
+  {
+   "q": "Điểm giữa kỳ (Mid-term score) chiếm bao nhiêu phần trăm tổng điểm môn?",
+   "options": [
+    "30%",
+    "40%",
+    "60%",
+    "50%"
+   ],
+   "answer": 3,
+   "explain": "Mid-term score 50% và Final score 50%."
+  },
+  {
+   "q": "Trong điểm giữa kỳ, thành phần nào có trọng số lớn nhất?",
+   "options": [
+    "Homework/Exercise (25%)",
+    "Mini-Project (45%)",
+    "Quiz (30%)",
+    "Class Feedback"
+   ],
+   "answer": 1,
+   "explain": "Mini-Project 45% > Quiz 30% > Homework/Exercise 25%."
+  },
+  {
+   "q": "Điểm cuối kỳ (Final score) gồm những phần nào?",
+   "options": [
+    "Chỉ thi tự luận 100%",
+    "Multi-choice 50% + Written Exam 50%",
+    "Multi-choice 30% + Written Exam 70%",
+    "Mini-Project 50% + Written Exam 50%"
+   ],
+   "answer": 1,
+   "explain": "Final score gồm Multi-choice (50%) + Written Exam (50%)."
+  },
+  {
+   "q": "Kênh nộp bài (Submission Channel) của môn học là gì?",
+   "options": [
+    "Email giảng viên",
+    "Microsoft Teams",
+    "Moodle",
+    "https://github.com"
+   ],
+   "answer": 3,
+   "explain": "Slide Assessment ghi Submission Channel: https://github.com."
+  },
+  {
+   "q": "Công cụ nào được dùng làm Software design tool (vẽ UML) trong môn học?",
+   "options": [
+    "Astah",
+    "Eclipse",
+    "GitHub",
+    "Kahoot"
+   ],
+   "answer": 0,
+   "explain": "Software design tool: Astah (miễn phí cho sinh viên)."
+  },
+  {
+   "q": "Quy ước đặt tên repository cho Mini-Project là gì?",
+   "options": [
+    "OOP-GroupNo-IT3101E",
+    "IT3101E.OOP.GroupNo",
+    "OOP.IT3101E.20261-GroupNo",
+    "MiniProject-OOP-20261"
+   ],
+   "answer": 2,
+   "explain": "Ví dụ trong slide: OOP.IT3101E.20261-12."
+  },
+  {
+   "q": "Hoạt động In-Class Collaboration (đặt câu hỏi hay, trả lời giá trị) được cộng điểm như thế nào?",
+   "options": [
+    "Cộng vào điểm cuối kỳ, tối đa 2 điểm",
+    "Cộng vào điểm Quiz, 0.5-1.0 điểm",
+    "Cộng vào Midterm, tối đa 1 điểm/học kỳ",
+    "Không được cộng điểm, chỉ ghi nhận"
+   ],
+   "answer": 2,
+   "explain": "Bonus points toward Midterm (max. 1 point/semester). Còn Class Feedback mới cộng 0.5-1.0 điểm vào Quiz."
+  },
+  {
+   "q": "Theo nội quy lớp, điều nào sau đây ĐÚNG?",
+   "options": [
+    "Được dùng điện thoại để tra cứu trong giờ giảng",
+    "Phải xin phép giảng viên mỗi khi vào hoặc ra lớp",
+    "Không cần xin phép khi vào hoặc ra lớp, nhưng phải đúng giờ",
+    "Không cần chuẩn bị bài trước khi đến lớp"
+   ],
+   "answer": 2,
+   "explain": "Slide: Be punctual; No need to ask for permission to enter or leave the classroom; Do not use computers or mobile phones during lecture time."
+  },
+  {
+   "q": "Slide mô tả Java là loại ngôn ngữ nào trong mục tiêu môn học?",
+   "options": [
+    "Ngôn ngữ thủ tục (procedural)",
+    "Ngôn ngữ assembly",
+    "Ngôn ngữ mô hình hóa",
+    "Pure OOP language"
+   ],
+   "answer": 3,
+   "explain": "Course objectives: Java, a pure OOP language. UML mới là modeling language."
+  }
+ ]
+}

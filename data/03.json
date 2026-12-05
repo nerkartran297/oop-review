@@ -1,0 +1,247 @@
+{
+ "id": "03",
+ "title": "UML & Use case diagram",
+ "tagline": "UML là ngôn ngữ mô hình hóa thống nhất; use case diagram mô tả chức năng phần mềm qua actor và use case.",
+ "summary": "Bài mở đầu bằng lý do cần mô hình hóa (model là bản đơn giản hóa của thực tế) và lý do ra đời UML như một ngôn ngữ thống nhất, chuẩn OMG, do 3 chuyên gia của Rational Software tạo ra. UML dùng để Visualizing, Specifying, Constructing và Documenting các artifact của hệ thống phần mềm. Tiếp đó là mô hình hóa yêu cầu bằng use case: software behavior được ghi lại trong use case, mỗi use case mô tả chuỗi hành động phần mềm thực hiện để trả về kết quả có giá trị cho một actor. Cuối cùng là use case diagram với ba thành phần chính: actor (nằm NGOÀI phần mềm), use case, và communicates-association (đường nối, mũi tên chỉ bên khởi tạo).",
+ "sections": [
+  {
+   "heading": "1. Model và vì sao phải mô hình hóa",
+   "points": [
+    "Model là một sự đơn giản hóa của thực tế (ví dụ: mô hình máy bay).",
+    "Modeling đạt 4 mục đích: (1) visualize hệ thống như mong muốn, (2) specify cấu trúc hoặc hành vi, (3) có template dẫn dắt việc xây dựng hệ thống, (4) document các quyết định đã đưa ra.",
+    "Ta xây model cho hệ thống phức tạp vì không thể hiểu toàn bộ hệ thống cùng lúc; model giúp hiểu rõ hơn hệ thống đang phát triển.",
+    "Ví dụ so sánh: máy bay giấy (không cần model) và máy bay chiến đấu (bắt buộc phải có model).",
+    "Nhiều nhóm phần mềm không model: bắt tay code ngay từ yêu cầu, làm nhiều giờ hơn, viết nhiều code hơn, không có kiến trúc được lên kế hoạch -> dễ thất bại. Modeling là điểm chung của các dự án thành công."
+   ],
+   "note": "Modeling = hiểu, đặc tả, hướng dẫn xây dựng và tài liệu hóa; KHÔNG phải để chương trình chạy nhanh hơn."
+  },
+  {
+   "heading": "2. Vì sao có UML (lịch sử)",
+   "points": [
+    "Thập niên 1980: phân tích và thiết kế cấu trúc cổ điển; thập niên 1990: phân tích và thiết kế hướng đối tượng.",
+    "Giữa thập niên 1990 có hơn 50 phương pháp OO với nhiều định dạng thiết kế khác nhau (Fusion, Shlaer-Mellor, ROOM, Coad-Yourdon, ...) -> cần một ngôn ngữ mô hình hóa thống nhất.",
+    "Ba phương pháp đóng góp chính: Booch91 (Grady Booch: conception, architecture), OOSE (Ivar Jacobson: use cases), OMT (Jim Rumbaugh: analysis).",
+    "UML là chuẩn hóa thành một ngôn ngữ thống nhất duy nhất; là chuẩn của Object Management Group (OMG), do 3 chuyên gia ở Rational Software tạo ra.",
+    "Các mốc phiên bản trên slide: UML 0.9 (6/1996), UML 1.0 (1/1997), UML 1.1 (9/1997), UML 1.5 (3/2003), UML 2.0 (2004)."
+   ]
+  },
+  {
+   "heading": "3. UML là gì: 4 vai trò",
+   "points": [
+    "UML là ngôn ngữ để Visualizing, Specifying, Constructing và Documenting các artifact của hệ thống phần mềm.",
+    "Visualizing: trao đổi mô hình khái niệm dễ sai nếu mỗi người dùng một ngôn ngữ; có những điều chỉ hiểu được khi xây model; explicit model giúp giao tiếp.",
+    "Specifying: model chính xác (precise), không nhập nhằng (unambiguous) và đầy đủ (complete).",
+    "Constructing: model nối trực tiếp với ngôn ngữ lập trình (Java, C++, Visual Basic...), với bảng RDBMS hoặc persistent store của OODBMS; hỗ trợ forward engineering và reverse engineering.",
+    "Documenting: tài liệu hóa kiến trúc, yêu cầu, kiểm thử (tests), lập kế hoạch dự án, quản lý phát hành (release management).",
+    "Một số diagram trên slide: Use Case Diagram, Class Diagram, Sequence Diagram, Deployment Diagram."
+   ]
+  },
+  {
+   "heading": "4. Requirement modeling với use case",
+   "points": [
+    "Mục đích của requirement: thống nhất với khách hàng và stakeholders về việc phần mềm phải làm gì; giúp developer hiểu yêu cầu; xác định phạm vi (delimit) phần mềm; làm cơ sở lập kế hoạch các iteration, ước lượng chi phí và thời gian; định nghĩa giao diện người dùng.",
+    "Software behavior là cách phần mềm hành động và phản ứng; gồm các action và activity của phần mềm.",
+    "Software behavior được ghi lại bằng use case; use case mô tả tương tác giữa phần mềm và (các phần của) môi trường của nó.",
+    "Lợi ích của use-case model: Communication (giữa End User, Domain Expert, Users...), Identification, Verification.",
+    "Hai khái niệm chính: Actor (bất cứ thứ gì tương tác với phần mềm) và Use Case (chuỗi sự kiện phần mềm thực hiện, cho ra kết quả quan sát được, có giá trị với một actor cụ thể)."
+   ]
+  },
+  {
+   "heading": "5. Actor",
+   "points": [
+    "Actor đại diện cho các vai trò (roles) mà người dùng phần mềm có thể đóng.",
+    "Actor có thể là người, máy, phần mềm khác, thiết bị ngoại vi, thậm chí database.",
+    "Actor có thể chủ động trao đổi thông tin với phần mềm, có thể là bên cung cấp thông tin, hoặc bên nhận thông tin thụ động.",
+    "Actor KHÔNG thuộc phần mềm: actors are EXTERNAL.",
+    "Actor là vai trò, không phải con người cụ thể: Charlie (giáo sư toán, sinh viên kinh tế) và Jodie (sinh viên khoa học) đều đóng vai Student; Charlie còn đóng thêm vai Professor.",
+    "Cách tìm actor: chú ý danh từ trong mô tả bài toán, lấy chủ thể của hành động làm Actor; không thừa không thiếu so với mô tả; tên actor phải nói rõ vai trò và trách nhiệm.",
+    "Bài tập slide: Internet banking system, actor gồm Customer, Bank officer, Bank consortium, EVN software..."
+   ],
+   "note": "Một người có thể là nhiều actor, và nhiều người có thể cùng là một actor (actor = role)."
+  },
+  {
+   "heading": "6. Use case",
+   "points": [
+    "Use case là tập các use-case instance; mỗi instance là một chuỗi hành động phần mềm thực hiện, cho ra kết quả quan sát được có giá trị với một actor cụ thể.",
+    "Use case mô hình hóa một dialogue giữa một hoặc nhiều actor và phần mềm.",
+    "Use case mô tả các hành động phần mềm thực hiện để mang lại giá trị cho actor.",
+    "Ký hiệu: hình elip chứa tên use case.",
+    "Cách tìm use case: chú ý động từ trong mô tả bài toán, lấy chuỗi hành động làm use case; không thừa không thiếu; kiểm tra tính nhất quán giữa use case và actor liên quan; khảo sát để khách hàng, đại diện nghiệp vụ, analyst và developer đều hiểu tên và mô tả use case."
+   ],
+   "note": "Actor tìm từ DANH TỪ (chủ thể hành động); use case tìm từ ĐỘNG TỪ (hành động)."
+  },
+  {
+   "heading": "7. Use-case diagram và communicates-association",
+   "points": [
+    "Use-case diagram mô hình hóa khía cạnh động (dynamic aspects) của phần mềm, mô tả yêu cầu chức năng (functional requirements) theo use case.",
+    "Là mô hình các chức năng dự kiến của phần mềm (use cases) và môi trường của nó (actors).",
+    "Communicates-association là kênh giao tiếp giữa actor và use case, vẽ bằng một đường thẳng; actor và use case có thể gửi và nhận message.",
+    "Có mũi tên: chỉ ra ai khởi tạo (initiator) mỗi tương tác. Không có mũi tên: bên nào cũng có thể khởi tạo. Mũi tên là tùy chọn nhưng thường dùng.",
+    "Ví dụ slide: Student liên kết tới Login, Register for Courses, View Report Card. Ví dụ Arrowhead Conventions: Supervisor khởi tạo Monitor for alarms; Passive sensor, Active sensor, Hybrid sensor liên quan tới use case Monitor for alarms theo các quy ước mũi tên khác nhau."
+   ],
+   "mermaid": "flowchart LR\n  Student[Student] --> UC1([Login])\n  Student --> UC2([Register for Courses])\n  Student --> UC3([View Report Card])",
+   "note": "Slide 03 không đề cập include/extend. Ngoài slide: include = use case con luôn được gọi; extend = hành vi mở rộng có điều kiện."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Model",
+   "def": "Bản đơn giản hóa của thực tế, giúp hiểu và thiết kế hệ thống phức tạp."
+  },
+  {
+   "term": "UML (Unified Modeling Language)",
+   "def": "Ngôn ngữ mô hình hóa thống nhất, chuẩn OMG, dùng để visualizing, specifying, constructing, documenting."
+  },
+  {
+   "term": "OMG",
+   "def": "Object Management Group, tổ chức ban hành chuẩn UML."
+  },
+  {
+   "term": "Forward / Reverse engineering",
+   "def": "Sinh code từ model / dựng model từ code; UML hỗ trợ cả hai."
+  },
+  {
+   "term": "Software behavior",
+   "def": "Cách phần mềm hành động và phản ứng; được ghi lại bằng use case."
+  },
+  {
+   "term": "Actor",
+   "def": "Vai trò bên ngoài tương tác với phần mềm (người, máy, phần mềm khác, thiết bị, database). Không thuộc phần mềm."
+  },
+  {
+   "term": "Use case",
+   "def": "Chuỗi hành động phần mềm thực hiện, cho kết quả quan sát được có giá trị với một actor cụ thể."
+  },
+  {
+   "term": "Use-case diagram",
+   "def": "Sơ đồ mô hình chức năng dự kiến (use case) và môi trường (actor) của phần mềm."
+  },
+  {
+   "term": "Communicates-association",
+   "def": "Đường nối giữa actor và use case thể hiện kênh giao tiếp; mũi tên chỉ bên khởi tạo."
+  },
+  {
+   "term": "Initiator",
+   "def": "Bên khởi tạo một tương tác trong use case; được chỉ ra bằng đầu mũi tên."
+  }
+ ],
+ "examTips": [
+  "Bốn mục đích của modeling và bốn vai trò của UML (Visualizing, Specifying, Constructing, Documenting): hay hỏi liệt kê hoặc tìm ý sai.",
+  "Actor là EXTERNAL, là role; một người có thể có nhiều actor (Charlie là Student và Professor).",
+  "Mẹo trích xuất: danh từ -> actor, động từ -> use case.",
+  "Mũi tên trong association chỉ bên khởi tạo; không mũi tên = bên nào cũng có thể khởi tạo.",
+  "UML do 3 chuyên gia ở Rational Software tạo (Booch, Jacobson, Rumbaugh), là chuẩn OMG."
+ ],
+ "quiz": [
+  {
+   "q": "Điều nào KHÔNG phải là mục đích của modeling theo slide?",
+   "options": [
+    "Giúp visualize hệ thống như mong muốn",
+    "Cho phép specify cấu trúc hoặc hành vi của hệ thống",
+    "Làm cho chương trình chạy nhanh hơn",
+    "Document các quyết định đã đưa ra"
+   ],
+   "answer": 2,
+   "explain": "Bốn mục đích: visualize, specify, template để xây dựng, document các quyết định. Không có tăng tốc độ thực thi."
+  },
+  {
+   "q": "UML là ngôn ngữ dùng cho 4 việc nào?",
+   "options": [
+    "Visualizing, Specifying, Constructing, Documenting",
+    "Analyzing, Coding, Debugging, Selling",
+    "Compiling, Linking, Testing, Deploying",
+    "Designing, Coding, Running, Maintaining"
+   ],
+   "answer": 0,
+   "explain": "UML dùng để Visualizing, Specifying, Constructing, Documenting các artifact của hệ thống."
+  },
+  {
+   "q": "Khả năng sinh code từ model và dựng model từ code (forward/reverse engineering) thuộc vai trò nào của UML?",
+   "options": [
+    "Visualizing",
+    "Documenting",
+    "Specifying",
+    "Constructing"
+   ],
+   "answer": 3,
+   "explain": "Ở mục Constructing, UML nối trực tiếp với ngôn ngữ lập trình và cho phép forward và reverse engineering."
+  },
+  {
+   "q": "Phát biểu nào về actor là SAI?",
+   "options": [
+    "Actor có thể là một phần mềm khác",
+    "Actor là một phần bên trong của phần mềm đang xây dựng",
+    "Actor có thể là thiết bị ngoại vi hoặc database",
+    "Actor có thể chỉ là bên nhận thông tin thụ động"
+   ],
+   "answer": 1,
+   "explain": "Actors are EXTERNAL: actor không thuộc phần mềm."
+  },
+  {
+   "q": "Charlie là giáo sư toán đồng thời là sinh viên kinh tế; Jodie là sinh viên khoa học. Theo slide, kết luận nào đúng?",
+   "options": [
+    "Có hai actor: Charlie và Jodie",
+    "Charlie không thể là actor vì có hai vai trò",
+    "Chỉ có một actor vì cả hai đều là người",
+    "Charlie và Jodie đều là actor Student; Charlie còn là actor Professor"
+   ],
+   "answer": 3,
+   "explain": "Actor là vai trò: cả hai cùng đóng Student, Charlie còn đóng thêm Professor."
+  },
+  {
+   "q": "Theo hướng dẫn của slide, khi đọc mô tả bài toán thì nên trích xuất như thế nào?",
+   "options": [
+    "Danh từ (chủ thể hành động) -> actor, động từ (hành động) -> use case",
+    "Động từ -> actor, danh từ -> use case",
+    "Cả danh từ và động từ đều là use case",
+    "Danh từ -> use case, tính từ -> actor"
+   ],
+   "answer": 0,
+   "explain": "Actor lấy từ danh từ là chủ thể của hành động; use case lấy từ động từ là chuỗi hành động."
+  },
+  {
+   "q": "Một use case theo định nghĩa của slide là gì?",
+   "options": [
+    "Một lớp trong chương trình Java",
+    "Chuỗi hành động phần mềm thực hiện, cho ra kết quả quan sát được có giá trị với một actor cụ thể",
+    "Một thiết bị bên ngoài tương tác với phần mềm",
+    "Một bảng trong cơ sở dữ liệu"
+   ],
+   "answer": 1,
+   "explain": "Use case là chuỗi hành động của phần mềm mang lại kết quả có giá trị cho actor."
+  },
+  {
+   "q": "Trong communicates-association, nếu đường nối giữa actor và use case KHÔNG có mũi tên thì có nghĩa là gì?",
+   "options": [
+    "Actor không được phép tương tác",
+    "Chỉ actor khởi tạo tương tác",
+    "Bên nào (actor hay use case) cũng có thể khởi tạo tương tác",
+    "Chỉ use case khởi tạo tương tác"
+   ],
+   "answer": 2,
+   "explain": "Không có đầu mũi tên nghĩa là cả hai đầu đều có thể khởi tạo; đầu mũi tên dùng để chỉ initiator."
+  },
+  {
+   "q": "Use-case diagram dùng để mô tả điều gì?",
+   "options": [
+    "Yêu cầu chức năng theo use case và môi trường (actor) của phần mềm",
+    "Phần cứng triển khai phần mềm",
+    "Cấu trúc tĩnh của các lớp",
+    "Các trạng thái của một đối tượng theo thời gian"
+   ],
+   "answer": 0,
+   "explain": "Use-case diagram mô hình các chức năng dự kiến (use cases) và môi trường của nó (actors)."
+  },
+  {
+   "q": "UML được tạo ra và chuẩn hóa như thế nào?",
+   "options": [
+    "Do Sun Microsystems phát hành cùng Java",
+    "Do 3 chuyên gia ở Rational Software tạo ra, là chuẩn của OMG",
+    "Do ISO ban hành năm 1980",
+    "Do một nhóm sinh viên đại học phát triển"
+   ],
+   "answer": 1,
+   "explain": "Slide: UML là chuẩn Object Management Group (OMG), do 3 chuyên gia ở Rational Software tạo ra."
+  }
+ ]
+}

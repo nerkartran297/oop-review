@@ -1,0 +1,265 @@
+{
+ "id": "06",
+ "title": "Class Organization and Memory Management",
+ "tagline": "Bộ nhớ stack/heap, garbage collector, so sánh object, package và các class tiện ích của java.lang (wrapper, String, StringBuffer, Math).",
+ "summary": "Bài này giải thích cách Java quản lý bộ nhớ: không có pointer, object nằm trên heap, biến cục bộ và reference nằm trên stack, garbage collector thu hồi object không còn reference và finalize() thay thế destructor một cách hạn chế. Tiếp đó là so sánh object (== so reference, equals() so nội dung, phải override equals() cho class tự viết) và cách tổ chức class bằng package, access modifier, import. Phần cuối giới thiệu các class tiện ích trong java.lang: wrapper class, String (immutable), StringBuffer/StringBuilder (mutable) và Math.",
+ "sections": [
+  {
+   "heading": "Memory management in Java: không có pointer",
+   "points": [
+    "Java không dùng pointer nên địa chỉ bộ nhớ không thể bị ghi đè một cách vô tình hay cố ý (khác C/C++ với byte* p = &i; *(p+2) = 6;).",
+    "Việc cấp phát/thu hồi và quản lý bộ nhớ do JVM điều khiển, hoàn toàn trong suốt với lập trình viên.",
+    "Lập trình viên không cần lo giải phóng vùng nhớ đã cấp phát trên heap."
+   ],
+   "note": "So sánh C/C++: con trỏ cho phép truy cập/ghi tuỳ ý địa chỉ -> dễ lỗi; Java dùng reference do JVM quản lý."
+  },
+  {
+   "heading": "Heap memory và Stack memory",
+   "points": [
+    "Heap: nơi lưu thông tin của các object được tạo bằng toán tử new.",
+    "Stack: biến cục bộ; biến kiểu tham chiếu lưu reference trỏ tới object trên heap; biến kiểu nguyên thủy lưu TRỰC TIẾP giá trị trên stack.",
+    "String t = s; chỉ copy reference: s và t cùng trỏ tới một object trên heap.",
+    "int j = i; copy giá trị: i và j là hai ô nhớ độc lập, cùng chứa 201.",
+    "Gán s = new String(\"goodbye\") làm s trỏ sang object mới; object \"hello\" cũ chỉ còn bị tham chiếu nếu còn biến khác trỏ tới."
+   ],
+   "code": "String s = new String(\"hello\");\nString t = s;\nint i = 201;\nint j = i;\n\ns = new String(\"goodbye\");\nt = new String(\"bye\");\n// \"hello\" khong con reference nao -> du dieu kien GC",
+   "mermaid": "flowchart LR\n  subgraph ST[\"Stack\"]\n    s[\"s\"]\n    t[\"t\"]\n    i[\"i = 201\"]\n    j[\"j = 201\"]\n  end\n  subgraph HP[\"Heap\"]\n    h[\"String hello\"]\n  end\n  s --> h\n  t --> h",
+   "note": "Sơ đồ trên là trạng thái sau 4 dòng đầu (trước khi gán lại s, t). Hay thi: vẽ stack/heap sau từng lệnh."
+  },
+  {
+   "heading": "Garbage collector, finalize() và System.gc()",
+   "points": [
+    "Garbage collector (gc) định kỳ quét danh sách object của JVM và thu hồi tài nguyên của các object không còn được tham chiếu.",
+    "Object đủ điều kiện GC khi không còn reference: reference ra khỏi scope, gán null (objectReference = null;)...",
+    "JVM quyết định khi nào chạy gc: thường khi bộ nhớ thấp, có thể không chạy, thời điểm không đoán trước.",
+    "Không thể ngăn gc chạy, nhưng có thể yêu cầu bằng System.gc() — chỉ là request, không đảm bảo.",
+    "Java không có destructor. Mọi class có finalize(), được chạy ngay trước khi object bị gc thu hồi (xem như destructor tương đối).",
+    "Chỉ override finalize() trong trường hợp đặc biệt (vd dọn bộ nhớ từ native call); socket, file... phải đóng trong luồng chương trình bình thường trước khi bỏ reference."
+   ],
+   "code": "Object o = new Object();\no = null;        // object tren heap du dieu kien GC\nSystem.gc();     // chi la yeu cau, khong dam bao",
+   "note": "finalize() không đảm bảo được gọi lúc nào (hoặc có được gọi hay không) vì gc không đoán trước được."
+  },
+  {
+   "heading": "So sánh object: == và equals()",
+   "points": [
+    "Kiểu nguyên thủy: == so sánh giá trị bằng nhau; không có equals().",
+    "Object: == kiểm tra hai reference có trỏ tới CÙNG một object không; new hai lần cho hai object khác nhau nên == là false.",
+    "equals(): mọi object đều có; dùng để so sánh giá trị/nội dung.",
+    "Nếu class của bạn không override equals(), phiên bản kế thừa từ Object chỉ so sánh reference, nên v1.equals(v2) với hai Value(10) khác nhau vẫn false.",
+    "Với String, Integer... equals() đã được override để so sánh nội dung."
+   ],
+   "code": "Integer n1 = new Integer(47);\nInteger n2 = new Integer(47);\nSystem.out.println(n1 == n2);        // false\nSystem.out.println(n1.equals(n2));   // true\n\nclass Value {\n    int i;\n    public Value(int i) { this.i = i; }\n}\nValue v1 = new Value(10);\nValue v2 = new Value(10);\nSystem.out.println(v1.equals(v2));   // false (chua override equals)",
+   "note": "Muốn v1.equals(v2) = true phải tự override equals() trong class Value."
+  },
+  {
+   "heading": "Package, access modifier và import",
+   "points": [
+    "Package: nhóm các class có quan hệ logic với nhau, như một thư mục để tổ chức và tìm class dễ dàng; package có thể chứa package khác (com.google).",
+    "Quy ước tên package: chữ thường, phân cách bằng '.', vd package oolt.hedspi; (khai báo ở đầu file).",
+    "Lợi ích: dễ tổ chức/tìm class, tránh xung đột tên (các package khác nhau có thể chứa class trùng tên), bảo vệ class/dữ liệu/method trong phạm vi rộng hơn quan hệ giữa các class.",
+    "Access modifier của class: public (truy cập từ mọi nơi, kể cả ngoài package); không ghi (default) chỉ truy cập trong cùng package; private chỉ ở bên trong class.",
+    "Member access: public — mọi nơi; protected — cùng package và subclass; default — chỉ cùng package; private — chỉ trong chính class.",
+    "Cùng package: dùng tên class. Khác package: phải dùng full name (tên package + tên class) hoặc dùng lệnh import.",
+    "Gói có sẵn: java.lang, java.util, java.io, java.sql, java.math, java.text, javax.swing...; java.lang được import ngầm định vào mọi class."
+   ],
+   "code": "package oolt.hedspi;\npublic class HelloNameDialog {\n    public static void main(String[] args) {\n        String result;\n        result = javax.swing.JOptionPane.showInputDialog(\"Please enter your name:\");\n        javax.swing.JOptionPane.showMessageDialog(null, \"Hi \" + result + \"!\");\n    }\n}",
+   "note": "Bảng truy cập (cùng class / cùng package / khác package): public: có/có/có; default: có/có/không; private: có/không/không; protected: có/có/chỉ qua kế thừa."
+  },
+  {
+   "heading": "java.lang và Wrapper classes",
+   "points": [
+    "java.lang chứa các lớp cơ bản: Object, Class, System, String, StringBuffer, Math, các wrapper (Integer, Double, Boolean...), Thread, Throwable...",
+    "Kiểu nguyên thủy không có method; mỗi kiểu nguyên thủy có một wrapper class tương ứng, mỗi object wrapper lưu một giá trị nguyên thủy và cung cấp method xử lý.",
+    "Chuyển từ wrapper sang nguyên thủy: <type>Value(), vd objF.floatValue(), objF.intValue() (cắt phần thập phân).",
+    "Chuyển String sang số: parse<type>() (vd Integer.parseInt(\"123\")) và valueOf(); chuyển số sang String: toString().",
+    "Wrapper có hằng như MIN_VALUE, MAX_VALUE, NaN, POSITIVE_INFINITY... (vd Integer.MAX_VALUE).",
+    "Character có isDigit(), digit(c, 10) để xử lý ký tự."
+   ],
+   "code": "Float objF = new Float(\"4.67\");\nfloat f = objF.floatValue();     // 4.67F\nint i = objF.intValue();         // 4\n\nint n = Integer.parseInt(\"123\");           // 123\ndouble d = Double.parseDouble(\"1.5\");      // 1.5\nDouble objF2 = Double.valueOf(\"-36.12\");\nlong l = objF2.longValue();                // -36\n\ndouble dd = (new Integer(Integer.MAX_VALUE)).doubleValue();\nSystem.out.println(dd);                    // 2.147483647E9",
+   "note": "intValue()/longValue() cắt bỏ phần thập phân (về phía 0), không làm tròn."
+  },
+  {
+   "heading": "String, String literal/object và StringBuffer",
+   "points": [
+    "String là class, không phải kiểu nguyên thủy; String literal là chuỗi trong cặp nháy kép; String object tạo bằng new.",
+    "Toán tử + nối chuỗi; kiểu nguyên thủy trong println() được tự chuyển thành String. \"answer = \" + 1 + 2 + 3 cho \"answer = 123\", còn \"answer = \" + (1+2+3) cho \"answer = 6\".",
+    "Method của String: toLowerCase, toUpperCase, trim, indexOf, length, charAt, substring(a), substring(a,b)...",
+    "equals(): so sánh nội dung; equalsIgnoreCase(): không phân biệt hoa thường; == so sánh reference (có vấn đề khi so sánh chuỗi).",
+    "String là immutable: tạo xong không đổi giá trị; nối chuỗi tạo object mới -> tốn bộ nhớ, đặc biệt trong vòng lặp.",
+    "StringBuffer/StringBuilder là mutable: thay đổi nội dung tại chỗ; dùng khi xây dựng chuỗi qua vòng lặp hoặc đọc dữ liệu văn bản.",
+    "Math (java.lang.Math): hằng Math.PI, Math.E; các static method max, min, abs, floor, ceil, sqrt, pow, log, exp, sin, cos, random... nhận và trả về double."
+   ],
+   "code": "String s1 = \"Hello\";\nString s2 = \"Hello\";              // literal\nString s4 = new String(\"Hello\");   // object\nString s5 = new String(\"Hello\");\nSystem.out.println(s4 == s5);       // false\nSystem.out.println(s4.equals(s5));  // true\n\nSystem.out.println(\"answer = \" + 1 + 2 + 3);     // answer = 123\nSystem.out.println(\"answer = \" + (1 + 2 + 3));   // answer = 6\n\nStringBuffer buffer = new StringBuffer(15);\nbuffer.append(\"This is \");\nbuffer.append(\"String\");\nbuffer.insert(7, \" a\");\nbuffer.append('.');\nSystem.out.println(buffer.length());    // 17\nSystem.out.println(buffer.capacity());  // 32\nSystem.out.println(buffer.toString());  // This is a String.\n\nStringBuffer str = new StringBuffer(\"\");\nfor (int i = 0; i < 1000000; i++) { str.append(line); }  // thay vi str = str + line",
+   "note": "Nối chuỗi bằng + trong vòng lặp 1.000.000 lần sẽ tạo rất nhiều object String; dùng StringBuffer.append()."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Heap",
+   "def": "Vùng nhớ lưu các object được tạo bằng new."
+  },
+  {
+   "term": "Stack",
+   "def": "Vùng nhớ chứa biến cục bộ: giá trị nguyên thủy hoặc reference trỏ tới object trên heap."
+  },
+  {
+   "term": "Garbage collector (gc)",
+   "def": "Tiến trình nền của JVM thu hồi bộ nhớ của object không còn reference; thời điểm chạy không đoán trước."
+  },
+  {
+   "term": "System.gc()",
+   "def": "Yêu cầu JVM chạy gc sớm; chỉ là request, không đảm bảo."
+  },
+  {
+   "term": "finalize()",
+   "def": "Method chạy ngay trước khi object bị gc thu hồi; Java không có destructor thực sự."
+  },
+  {
+   "term": "== vs equals()",
+   "def": "== so sánh giá trị (nguyên thủy) hoặc reference (object); equals() so sánh nội dung, mặc định của Object là so sánh reference."
+  },
+  {
+   "term": "Package",
+   "def": "Nhóm các class liên quan, như thư mục; tránh xung đột tên và giúp tổ chức/bảo vệ code."
+  },
+  {
+   "term": "import / fully qualified name",
+   "def": "import giúp dùng class ở package khác bằng tên ngắn; không import thì phải viết tên đầy đủ package.Class."
+  },
+  {
+   "term": "Wrapper class",
+   "def": "Class bao một kiểu nguyên thủy (Integer, Double...) và cung cấp method xử lý."
+  },
+  {
+   "term": "Immutable (String)",
+   "def": "Object không đổi giá trị sau khi tạo; mọi thao tác nối/sửa tạo object mới."
+  },
+  {
+   "term": "StringBuffer / StringBuilder",
+   "def": "Chuỗi mutable, dùng append/insert hiệu quả khi xây dựng chuỗi."
+  },
+  {
+   "term": "java.lang",
+   "def": "Package cơ bản chứa Object, String, Math, wrapper...; được import ngầm định."
+  }
+ ],
+ "examTips": [
+  "Vẽ stack/heap: biến nguyên thủy lưu giá trị trên stack; biến object là reference trên stack trỏ tới heap; gán t = s chỉ copy reference.",
+  "Object đủ điều kiện GC khi không còn reference (gán null, ra khỏi scope, gán sang object khác); System.gc() chỉ là yêu cầu.",
+  "== so sánh reference với object; new hai lần cho == false nhưng equals true (với String/Integer). Class tự viết chưa override equals() thì equals() cũng chỉ so sánh reference.",
+  "String literal + số: \"x\" + 1 + 2 là \"x12\", còn \"x\" + (1+2) là \"x3\".",
+  "String immutable, StringBuffer mutable: dùng StringBuffer khi nối chuỗi trong vòng lặp; member không ghi modifier (default) chỉ truy cập được trong cùng package."
+ ],
+ "quiz": [
+  {
+   "q": "Sau các lệnh: String s = new String(\"hello\"); String t = s; int i = 201; int j = i; điều nào mô tả đúng bộ nhớ?",
+   "options": [
+    "s, t, i, j đều được lưu trên heap",
+    "Có hai object String riêng biệt trên heap cho s và t",
+    "s, t là reference trên stack cùng trỏ tới một object String trên heap; i, j là hai giá trị 201 lưu trực tiếp trên stack",
+    "i, j là reference trỏ tới đối tượng Integer trên heap"
+   ],
+   "answer": 2,
+   "explain": "Reference lưu trên stack, object tạo bằng new nằm trên heap; t = s chỉ copy reference. Kiểu nguyên thủy lưu trực tiếp giá trị trên stack."
+  },
+  {
+   "q": "Đoạn code: String s = new String(\"hello\"); String t = s; s = new String(\"goodbye\"); t = new String(\"bye\"); Object nào đủ điều kiện bị gc thu hồi?",
+   "options": [
+    "Object String \"hello\" ban đầu, vì không còn reference nào trỏ tới",
+    "Object \"goodbye\"",
+    "Object \"bye\"",
+    "Không object nào, vì gc chỉ chạy khi gọi System.gc()"
+   ],
+   "answer": 0,
+   "explain": "Sau khi s trỏ sang \"goodbye\" và t trỏ sang \"bye\" thì object \"hello\" không còn reference nào -> đủ điều kiện GC. gc do JVM quyết định lúc chạy."
+  },
+  {
+   "q": "Phát biểu nào đúng về System.gc()?",
+   "options": [
+    "Buộc garbage collector chạy ngay lập tức",
+    "Giải phóng ngay mọi object kể cả khi còn reference",
+    "Gọi destructor của mọi object",
+    "Chỉ là yêu cầu JVM chạy garbage collector sớm, không đảm bảo sẽ chạy ngay"
+   ],
+   "answer": 3,
+   "explain": "System.gc() chỉ là request; Java không có destructor và việc thu hồi do JVM quyết định."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\nclass Value { int i; Value(int i){ this.i = i; } }\n...\nValue v1 = new Value(10);\nValue v2 = new Value(10);\nSystem.out.println(v1.equals(v2));",
+   "options": [
+    "true",
+    "false",
+    "Lỗi biên dịch vì Value không định nghĩa equals()",
+    "Ném exception khi chạy"
+   ],
+   "answer": 1,
+   "explain": "Value không override equals() nên dùng equals() của Object, vốn so sánh reference. v1 và v2 là hai object khác nhau -> false."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\nString a = \"Hello\";\nString b = \"Hello\";\nString c = new String(\"Hello\");\nSystem.out.println((a == b) + \" \" + (a == c) + \" \" + a.equals(c));",
+   "options": [
+    "true true true",
+    "false false true",
+    "true false true",
+    "true false false"
+   ],
+   "answer": 2,
+   "explain": "a và b là literal cùng giá trị nên cùng một object (a == b true). c là object mới tạo bằng new nên a == c false, nhưng equals() so sánh nội dung nên true."
+  },
+  {
+   "q": "Thành viên của class P (trong package p1) không ghi access modifier (default) có thể được truy cập từ đâu?",
+   "options": [
+    "Chỉ từ các class cùng package p1",
+    "Từ mọi nơi, kể cả package khác",
+    "Chỉ từ bên trong chính class P",
+    "Từ cùng package và mọi subclass ở package khác"
+   ],
+   "answer": 0,
+   "explain": "Default (package-private) chỉ cho phép truy cập trong cùng package. Subclass ở package khác chỉ truy cập được thành viên protected/public."
+  },
+  {
+   "q": "Hai lệnh sau in ra gì?\nSystem.out.println(\"answer = \" + 1 + 2 + 3);\nSystem.out.println(\"answer = \" + (1 + 2 + 3));",
+   "options": [
+    "answer = 6 rồi answer = 6",
+    "answer = 123 rồi answer = 123",
+    "answer = 6 rồi answer = 123",
+    "answer = 123 rồi answer = 6"
+   ],
+   "answer": 3,
+   "explain": "Toán tử + tính từ trái sang phải: \"answer = \" + 1 -> chuỗi, rồi nối tiếp 2, 3 -> \"answer = 123\". Có ngoặc thì 1+2+3 = 6 được tính trước."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\nStringBuffer buffer = new StringBuffer(15);\nbuffer.append(\"This is \");\nbuffer.append(\"String\");\nbuffer.insert(7, \" a\");\nbuffer.append('.');\nSystem.out.println(buffer.length() + \" \" + buffer.capacity());",
+   "options": [
+    "17 17",
+    "17 32",
+    "15 32",
+    "17 15"
+   ],
+   "answer": 1,
+   "explain": "Chuỗi là \"This is a String.\" gồm 17 ký tự. Capacity ban đầu 15 không đủ nên tự mở rộng lên 32 (theo slide)."
+  },
+  {
+   "q": "Đoạn code sau cho kết quả nào?\nDouble d = Double.valueOf(\"-36.12\");\nlong l = d.longValue();\nSystem.out.println(l);",
+   "options": [
+    "-37",
+    "-36.12",
+    "-36",
+    "Ném NumberFormatException"
+   ],
+   "answer": 2,
+   "explain": "valueOf(String) tạo Double -36.12; longValue() chuyển sang long bằng cách bỏ phần thập phân -> -36."
+  },
+  {
+   "q": "Package nào được import ngầm định vào mọi class Java?",
+   "options": [
+    "java.util",
+    "java.io",
+    "javax.swing",
+    "java.lang"
+   ],
+   "answer": 3,
+   "explain": "java.lang chứa Object, String, Math, các wrapper... và được import ngầm định; các package khác phải import hoặc dùng tên đầy đủ."
+  }
+ ]
+}

@@ -1,0 +1,259 @@
+{
+ "id": "10",
+ "title": "GUI Programming with AWT & Swing",
+ "tagline": "Lập trình giao diện đồ họa Java: component, event handling, Swing và layout manager.",
+ "summary": "Bài này so sánh AWT (heavyweight, native), Swing (pure Java, lightweight, tiền tố J) và JavaFX. GUI gồm Component (Button, Label, TextField) đặt trong Container (Frame, Panel) với layout nhất định. Mô hình event delegation gồm Source, XxxEvent và XxxListener (đăng ký bằng addXxxListener, handler như actionPerformed được gọi lại); ví dụ AWTCounter, MouseEventDemo. Swing dùng lại event của AWT, thêm component vào content pane của JFrame, thường dùng inner class (named hoặc anonymous) làm listener. Cuối bài là layout manager: setLayout, FlowLayout, GridLayout, BorderLayout.",
+ "sections": [
+  {
+   "heading": "1. GUI Programming in Java: AWT, Swing, JavaFX",
+   "points": [
+    "AWT (Abstract Windowing Toolkit): từ JDK 1.0; phần lớn component đã lỗi thời và nên thay bằng Swing. AWT dùng GUI gốc của hệ điều hành (native), độc lập nền tảng/thiết bị, heavyweight component; phù hợp GUI đơn giản.",
+    "Swing: từ JDK 1.1, thuộc Java Foundation Classes (JFC); thư viện đồ họa đầy đủ hơn, mở rộng AWT. JFC gồm Swing, Java2D, Accessibility, Internationalization, Pluggable Look-and-Feel.",
+    "Swing: pure Java, 100% portable, giống nhau trên mọi nền tảng, component phần lớn là lightweight; vẫn dùng AWT cho cửa sổ và xử lý sự kiện.",
+    "JavaFX: nền tảng tạo desktop app và rich internet application (RIA) chạy trên nhiều thiết bị; dự định thay thế Swing; phong cách nhất quán, có thêm 3D, chart, audio, video.",
+    "Quy mô: Swing có 18 package, 737 class (JDK 1.8); AWT có 12 package, 370 class."
+   ]
+  },
+  {
+   "heading": "2. AWT UI elements: Component và Container",
+   "points": [
+    "Component: thực thể GUI cơ bản, vd Button, Label, TextField (còn gọi là control/widget); người dùng tương tác qua chúng (click, nhập text).",
+    "Container: (Frame, Panel, Applet) chứa các component theo một layout nhất định (flow, grid...); container có thể chứa container con (Composite pattern).",
+    "Lớp gốc: Object > Component > Container > Window > Frame/Dialog; Container > Panel. Các component: Button, Canvas, Checkbox, Choice, Label, List, Scrollbar, TextComponent (TextField, TextArea).",
+    "Quy trình dựng GUI: kế thừa Frame, tạo component trong constructor, add() vào container, setTitle, setSize, setVisible(true)."
+   ],
+   "code": "import java.awt.*;\n\npublic class AWTCounter extends Frame {\n  private Label lblCount;\n  private TextField tfCount;\n  private Button btnCount;\n  private int count = 0;                   // Counter's value\n\n  public AWTCounter() {\n    setLayout(new FlowLayout());\n    lblCount = new Label(\"Counter\");\n    add(lblCount);\n    tfCount = new TextField(\"0\", 10);\n    tfCount.setEditable(false);            // read-only\n    add(tfCount);\n    btnCount = new Button(\"Count\");\n    add(btnCount);\n    setTitle(\"AWT Counter\");\n    setSize(250, 100);\n    setVisible(true);\n  }\n  public static void main(String args[]) {\n    AWTCounter simpleUI = new AWTCounter();\n  }\n}",
+   "mermaid": "classDiagram\n  class Component\n  class Container\n  class Window\n  class Frame\n  class Dialog\n  class Panel\n  class Button\n  class Label\n  class TextField\n  Component <|-- Container\n  Component <|-- Button\n  Component <|-- Label\n  Component <|-- TextField\n  Container <|-- Window\n  Container <|-- Panel\n  Window <|-- Frame\n  Window <|-- Dialog"
+  },
+  {
+   "heading": "3. AWT Event Handling (Event Delegation)",
+   "points": [
+    "Mô hình event-driven / event delegation gồm: Source (nguồn, vd Button), XxxEvent (đối tượng sự kiện), XxxListener (interface chứa các event-handler).",
+    "Bước 1: Source đăng ký listener: src.addXxxListener(lis) (gỡ bằng removeXxxListener). Bước 2: người dùng tác động lên source (click...). Bước 3: source tạo đối tượng XxxEvent. Bước 4: source gọi event-handler của (các) listener với event object đó.",
+    "Với AWTCounter: Source = btnCount (Button), Event = ActionEvent, Listener = AWTCounter (implements ActionListener, đăng ký bằng btnCount.addActionListener(this)), handler = actionPerformed(ActionEvent e) được gọi lại (call back) khi click.",
+    "Các lớp sự kiện: EventObject > AWTEvent > ActionEvent, ItemEvent, TextEvent, AdjustmentEvent, ComponentEvent (FocusEvent, WindowEvent, InputEvent > MouseEvent/KeyEvent...). Các listener: ActionListener, ItemListener, KeyListener, MouseListener, MouseMotionListener, WindowListener, FocusListener...",
+    "Class cài đặt listener phải implement TẤT CẢ method của interface (vd MouseListener có 5 method)."
+   ],
+   "code": "import java.awt.*;\nimport java.awt.event.*;\n\npublic class AWTCounter extends Frame implements ActionListener {\n  private Label lblCount;\n  private TextField tfCount;\n  private Button btnCount;\n  private int count = 0;\n\n  public AWTCounter() {\n    setLayout(new FlowLayout());\n    lblCount = new Label(\"Counter\");  add(lblCount);\n    tfCount = new TextField(\"0\", 10);\n    tfCount.setEditable(false);       add(tfCount);\n    btnCount = new Button(\"Count\");   add(btnCount);\n    // Clicking Button source fires ActionEvent;\n    // btnCount registers this instance as ActionEvent listener\n    btnCount.addActionListener(this);\n    setTitle(\"AWT Counter\");\n    setSize(250, 100);\n    setVisible(true);\n  }\n  public static void main(String[] args) {\n    AWTCounter app = new AWTCounter();\n  }\n  /** ActionEvent handler - called back upon button-click. */\n  public void actionPerformed(ActionEvent e) {\n    ++count;\n    tfCount.setText(count + \"\");\n  }\n}",
+   "mermaid": "flowchart LR\n  U[User thao tac] --> S[Source - Button]\n  S -->|1 addActionListener| L[Listener implements ActionListener]\n  S -->|3 tao| E[ActionEvent]\n  S -->|4 goi actionPerformed voi e| L",
+   "note": "Xxx là phần tên chung: Action -> ActionEvent/ActionListener/addActionListener; Mouse -> MouseEvent/MouseListener/addMouseListener."
+  },
+  {
+   "heading": "4. Ví dụ MouseListener và MouseMotionListener",
+   "points": [
+    "MouseListener có 5 method: mousePressed, mouseReleased, mouseClicked, mouseEntered, mouseExited (mỗi method nhận MouseEvent).",
+    "Source của MouseEventDemo là chính Frame (gọi addMouseListener(...)); event là MouseEvent. Khi click, TextField hiển thị tọa độ X, Y (evt.getX(), evt.getY()); in thông báo khi chuột vào/ra khỏi component.",
+    "MouseMotionListener có 2 method: mouseDragged (nhấn chuột trên source rồi kéo) và mouseMoved (di chuyển chuột trên source khi không nhấn nút). Bài tập: bổ sung hiển thị vị trí chuột.",
+    "Bài tập khác: thêm WindowListener cho AWTCounter (windowOpened/Closed/Activated/Deactivated/Iconified/Deiconified) và hiện dialog tương ứng."
+   ],
+   "code": "public interface MouseListener {\n  public void mousePressed(MouseEvent evt);\n  public void mouseReleased(MouseEvent evt);\n  public void mouseClicked(MouseEvent evt);\n  public void mouseEntered(MouseEvent evt);\n  public void mouseExited(MouseEvent evt);\n}\npublic interface MouseMotionListener {\n  public void mouseDragged(MouseEvent e);   // nhan chuot roi keo\n  public void mouseMoved(MouseEvent e);     // di chuyen, khong nhan nut\n}\n\npublic class MouseEventDemo extends Frame {\n  private TextField tfMouseX, tfMouseY;\n  public MouseEventDemo() {\n    setLayout(new FlowLayout());\n    add(new Label(\"X-Click: \"));\n    tfMouseX = new TextField(10);  tfMouseX.setEditable(false);  add(tfMouseX);\n    add(new Label(\"Y-Click: \"));\n    tfMouseY = new TextField(10);  tfMouseY.setEditable(false);  add(tfMouseY);\n    addMouseListener(new MyMouseListener());   // Frame la source\n    setTitle(\"MouseEvent Demo\");\n    setSize(350, 100);\n    setVisible(true);\n  }\n  public static void main(String[] args) { new MouseEventDemo(); }\n}"
+  },
+  {
+   "heading": "5. Java Swing",
+   "points": [
+    "Lightweight, viết hoàn toàn bằng Java, không phụ thuộc API của hệ điều hành.",
+    "Component Swing có tiền tố J: JFrame, JButton, JTextField, JLabel, JPanel...; có control nâng cao như Tree, color picker, table, TabbedPane, slider.",
+    "Dùng lại các lớp xử lý sự kiện của AWT (ActionListener, MouseListener...).",
+    "Highly customizable; Pluggable look-and-feel (đổi giao diện lúc chạy: CDE/Motif, Java, native Windows).",
+    "JFrame là top-level container; thêm component vào content pane lấy từ getContentPane() (hoặc cp.setLayout(...); cp.add(...)). setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE) để thoát chương trình khi đóng cửa sổ.",
+    "Chạy GUI trên Event-Dispatching thread (thread-safety) bằng SwingUtilities.invokeLater(new Runnable(){ run(){ new SwingCounter(); } })."
+   ],
+   "code": "public class SwingTemplate extends JFrame {\n  public SwingTemplate() {\n    Container cp = getContentPane();          // content pane cua JFrame\n    cp.setLayout(new ....Layout());\n    cp.add(....);\n    setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);\n    setTitle(\"......\");\n    setSize(300, 150);\n    setVisible(true);\n  }\n  public static void main(String[] args) {\n    new SwingTemplate();\n  }\n}",
+   "mermaid": "classDiagram\n  class Component\n  class Container\n  class JComponent\n  class JLabel\n  class JButton\n  class JPanel\n  class JTextField\n  class Frame\n  class JFrame\n  Component <|-- Container\n  Container <|-- JComponent\n  JComponent <|-- JLabel\n  JComponent <|-- JButton\n  JComponent <|-- JPanel\n  JComponent <|-- JTextField\n  Container <|-- Frame\n  Frame <|-- JFrame",
+   "note": "Swing component có tiền tố J (JFrame, JButton...). Slide thêm component và đặt layout thông qua content pane của JFrame (getContentPane())."
+  },
+  {
+   "heading": "6. Inner class và SwingCounter",
+   "points": [
+    "Inner class (nested class): class định nghĩa bên trong class khác; là một member của outer class, như biến/method.",
+    "Là class bình thường (có constructor, biến, method; có thể static, final, abstract; có thể tạo instance); có thể truy cập cả member private của outer class; có thể private/public/protected/default; private inner class chỉ outer class truy cập được.",
+    "Inner class KHÔNG phải subclass của outer class.",
+    "Named inner class: BtnCountListener implements ActionListener, truyền new BtnCountListener() cho addActionListener.",
+    "Anonymous inner class: new ActionListener() { ... } khai báo và tạo instance ngay trong lời gọi addActionListener."
+   ],
+   "code": "public class SwingCounter extends JFrame {\n  private JTextField tfCount;\n  private JButton btnCount;\n  private int count = 0;\n\n  public SwingCounter() {\n    Container cp = getContentPane();\n    cp.setLayout(new FlowLayout());\n    cp.add(new JLabel(\"Counter\"));\n    tfCount = new JTextField(\"0\");\n    tfCount.setEditable(false);\n    cp.add(tfCount);\n    btnCount = new JButton(\"Count\");\n    cp.add(btnCount);\n    // Named inner class\n    btnCount.addActionListener(new BtnCountListener());\n    setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);\n    setTitle(\"Swing Counter\");  setSize(300, 100);\n    setVisible(true);\n  }\n  // Named inner class: truy cap duoc bien private count, tfCount cua outer class\n  private class BtnCountListener implements ActionListener {\n    @Override public void actionPerformed(ActionEvent evt) {\n      ++count;\n      tfCount.setText(count + \"\");\n    }\n  }\n  public static void main(String[] args) {\n    SwingUtilities.invokeLater(new Runnable() {\n      @Override public void run() { new SwingCounter(); }\n    });\n  }\n}\n\n// Anonymous inner class thay the cho named inner class\nbtnCount.addActionListener(new ActionListener() {\n  @Override public void actionPerformed(ActionEvent evt) {\n    ++count;\n    tfCount.setText(count + \"\");\n  }\n});\n\npublic class MyOuterClass {\n  private class MyNestedClass1 { }               // inner class\n  public static class MyNestedClass2 { }         // static nested class\n}"
+  },
+  {
+   "heading": "7. Layout Manager",
+   "points": [
+    "Layout manager quyết định cách sắp xếp component trong container. Interface LayoutManager (AWT); các layout của AWT và Swing: FlowLayout, GridLayout, BorderLayout, CardLayout, GridBagLayout (java.awt) và BoxLayout, SpringLayout, OverlayLayout, ScrollPaneLayout, ViewportLayout (javax.swing).",
+    "Container có phương thức public void setLayout(LayoutManager mgr) (java.awt.Container), mỗi container có 1 layout manager.",
+    "Cách thiết lập: (1) tạo đối tượng layout bằng new (vd new FlowLayout()); (2) gọi setLayout() của container với đối tượng đó; (3) add() component vào container theo đúng thứ tự hoặc vào đúng vùng (zone).",
+    "FlowLayout: xếp component từ trái sang phải, hết chỗ thì xuống dòng.",
+    "GridLayout(rows, cols, hgap, vgap): chia lưới, thêm từ trái sang phải, trên xuống dưới. Ví dụ new GridLayout(3, 2, 3, 3) = 3 hàng x 2 cột, khoảng cách ngang/dọc 3 pixel.",
+    "BorderLayout (hình trong slide): 5 vùng NORTH, SOUTH, EAST, WEST, CENTER."
+   ],
+   "code": "Panel pnl = new Panel();\npnl.setLayout(new FlowLayout());\npnl.add(new JLabel(\"One\"));\npnl.add(new JLabel(\"Two\"));\npnl.add(new JLabel(\"Three\"));\n\n// FlowLayout\npublic class AWTFlowLayoutDemo extends Frame {\n  public AWTFlowLayoutDemo() {\n    setLayout(new FlowLayout());   // trai -> phai, het cho thi xuong dong\n    add(new Button(\"Button 1\"));\n    add(new Button(\"This is Button 2\"));\n    add(new Button(\"3\"));\n    add(new Button(\"Another Button 4\"));\n    add(new Button(\"Button 5\"));\n    add(new Button(\"One More Button 6\"));\n    setTitle(\"FlowLayout Demo\");\n    setSize(280, 150);  setVisible(true);\n  }\n}\n\n// GridLayout: 3 hang x 2 cot, gap ngang/doc 3 pixel\nsetLayout(new GridLayout(3, 2, 3, 3));",
+   "note": "Làm rõ thêm (ngoài slide): mặc định Panel/JPanel dùng FlowLayout, còn Frame/JFrame (content pane) dùng BorderLayout."
+  }
+ ],
+ "terms": [
+  {
+   "term": "AWT",
+   "def": "Abstract Windowing Toolkit, thư viện GUI gốc của Java (JDK 1.0), heavyweight, dùng native GUI của OS."
+  },
+  {
+   "term": "Swing",
+   "def": "Thư viện GUI pure Java, lightweight (JDK 1.1, thuộc JFC); component có tiền tố J."
+  },
+  {
+   "term": "Component / Container",
+   "def": "Component là phần tử GUI cơ bản (Button, Label...); Container (Frame, Panel...) chứa component và container khác."
+  },
+  {
+   "term": "Event Source / Event / Listener",
+   "def": "Nguồn phát sự kiện, đối tượng sự kiện và interface xử lý sự kiện trong mô hình event delegation."
+  },
+  {
+   "term": "ActionListener",
+   "def": "Interface có actionPerformed(ActionEvent e); đăng ký bằng addActionListener."
+  },
+  {
+   "term": "MouseListener / MouseMotionListener",
+   "def": "MouseListener (5 method click/press/release/enter/exit); MouseMotionListener (mouseDragged, mouseMoved)."
+  },
+  {
+   "term": "Content pane",
+   "def": "Container bên trong top-level JFrame; lấy bằng getContentPane() và thêm component/layout vào đó."
+  },
+  {
+   "term": "Inner class",
+   "def": "Class lồng trong class khác, truy cập được member private của outer class; named hoặc anonymous."
+  },
+  {
+   "term": "Anonymous inner class",
+   "def": "Inner class không tên, khai báo và tạo instance ngay tại nơi dùng (vd new ActionListener() { ... })."
+  },
+  {
+   "term": "Layout manager",
+   "def": "Đối tượng quyết định cách sắp xếp component trong container (FlowLayout, GridLayout, BorderLayout...)."
+  },
+  {
+   "term": "SwingUtilities.invokeLater",
+   "def": "Chạy code GUI trên Event-Dispatching thread để đảm bảo thread-safety."
+  },
+  {
+   "term": "Pluggable look-and-feel",
+   "def": "Swing cho phép đổi giao diện (Metal/Java, Motif, native...) lúc chạy."
+  }
+ ],
+ "examTips": [
+  "Xác định được Source, XxxEvent, XxxListener, phương thức đăng ký addXxxListener trong một đoạn code (vd AWTCounter: btnCount, ActionEvent, ActionListener, this, actionPerformed).",
+  "Class implements listener interface phải cài đặt đầy đủ mọi method của interface (MouseListener = 5 method), nếu không lỗi biên dịch (trừ khi class abstract).",
+  "AWT: Frame, Button, Label, TextField; Swing: JFrame, JButton... (tiền tố J). Swing dùng lại event của AWT, thêm vào content pane, EXIT_ON_CLOSE, invokeLater.",
+  "GridLayout(r, c, hgap, vgap): thứ tự thêm từ trái sang phải, trên xuống dưới; FlowLayout xuống dòng khi hết chỗ; BorderLayout có NORTH/SOUTH/EAST/WEST/CENTER.",
+  "Inner class truy cập được biến private của outer class, không phải subclass của outer; anonymous inner class thường dùng cho listener."
+ ],
+ "quiz": [
+  {
+   "q": "Khác biệt chính giữa AWT và Swing là gì?",
+   "options": [
+    "AWT dùng component native (heavyweight); Swing là pure Java, phần lớn lightweight, component có tiền tố J",
+    "AWT là pure Java, Swing dùng component native của OS",
+    "Swing không dùng được xử lý sự kiện của AWT",
+    "AWT có tiền tố J (JFrame, JButton), Swing thì không"
+   ],
+   "answer": 0,
+   "explain": "AWT dùng GUI gốc của OS (heavyweight). Swing viết bằng Java thuần, lightweight, tên component có tiền tố J, và vẫn dùng event-handling của AWT."
+  },
+  {
+   "q": "Trong AWTCounter (implements ActionListener, có btnCount.addActionListener(this)), bộ ba Source, Event, Listener là gì?",
+   "options": [
+    "Source: AWTCounter; Event: MouseEvent; Listener: btnCount",
+    "Source: tfCount; Event: ActionEvent; Listener: btnCount",
+    "Source: btnCount; Event: WindowEvent; Listener: tfCount",
+    "Source: btnCount; Event: ActionEvent; Listener: đối tượng AWTCounter (this)"
+   ],
+   "answer": 3,
+   "explain": "Click Button (source) phát ActionEvent; listener là đối tượng được đăng ký (this - AWTCounter, implements ActionListener) và handler actionPerformed được gọi lại."
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\nclass MyMouseListener implements MouseListener {\n  public void mouseClicked(MouseEvent e) {\n    System.out.println(\"clicked\");\n  }\n}",
+   "options": [
+    "Biên dịch được, các method khác tự rỗng",
+    "Lỗi biên dịch vì mouseClicked phải có @Override",
+    "Biên dịch được nhưng chỉ lỗi lúc chạy khi chuột vào component",
+    "Lỗi biên dịch: class không abstract nhưng chưa cài đặt đủ 4 method còn lại của MouseListener"
+   ],
+   "answer": 3,
+   "explain": "Class implements interface phải cài đặt tất cả method (mousePressed, mouseReleased, mouseClicked, mouseEntered, mouseExited). Thiếu thì lỗi biên dịch."
+  },
+  {
+   "q": "Cần xử lý sự kiện khi người dùng nhấn chuột rồi kéo trên component. Interface và method nào phù hợp?",
+   "options": [
+    "MouseMotionListener - mouseDragged",
+    "MouseListener - mouseClicked",
+    "MouseMotionListener - mouseMoved",
+    "ActionListener - actionPerformed"
+   ],
+   "answer": 0,
+   "explain": "mouseDragged (MouseMotionListener) được gọi khi nhấn nút chuột trên source rồi kéo; mouseMoved là khi di chuyển mà không nhấn nút."
+  },
+  {
+   "q": "Đoạn nào là cách đúng để khởi chạy và cấu hình ứng dụng Swing theo template của slide?",
+   "options": [
+    "Dùng Frame, add Button, không cần setVisible",
+    "Lấy content pane bằng getContentPane(), setDefaultCloseOperation(EXIT_ON_CLOSE), và chạy new SwingCounter() trong SwingUtilities.invokeLater",
+    "Tạo JFrame và thêm JButton bằng new trong main rồi gọi setLayout(null) bắt buộc",
+    "Chỉ gọi new SwingCounter() trong thread bất kỳ, không cần EXIT_ON_CLOSE"
+   ],
+   "answer": 1,
+   "explain": "Slide: dùng content pane của JFrame, EXIT_ON_CLOSE để thoát khi đóng cửa sổ, và invokeLater để GUI chạy trên Event-Dispatching thread (thread-safety)."
+  },
+  {
+   "q": "Một lớp có biến private int count = 0 và inner class BtnCountListener (implements ActionListener) với actionPerformed: ++count; tfCount.setText(count + \"\"). Sau khi bấm nút đã đăng ký listener này 3 lần, tfCount hiển thị gì?",
+   "options": [
+    "0",
+    "1",
+    "Lỗi biên dịch vì inner class không truy cập được biến private",
+    "3"
+   ],
+   "answer": 3,
+   "explain": "Inner class truy cập được thành viên private của outer class. Mỗi lần bấm tăng count nên sau 3 lần text là 3."
+  },
+  {
+   "q": "Với setLayout(new GridLayout(3, 2, 3, 3)) và thêm lần lượt 6 button Button 1..Button 6, Button 4 nằm ở đâu?",
+   "options": [
+    "Hàng 2, cột 1",
+    "Hàng 3, cột 1",
+    "Hàng 1, cột 2",
+    "Hàng 2, cột 2"
+   ],
+   "answer": 3,
+   "explain": "GridLayout(3,2) = 3 hàng 2 cột, thêm từ trái sang phải, trên xuống dưới: B1(1,1), B2(1,2), B3(2,1), B4(2,2), B5(3,1), B6(3,2)."
+  },
+  {
+   "q": "Vùng nào KHÔNG thuộc BorderLayout?",
+   "options": [
+    "NORTH",
+    "CENTER",
+    "MIDDLE",
+    "WEST"
+   ],
+   "answer": 2,
+   "explain": "BorderLayout có 5 vùng: NORTH, SOUTH, EAST, WEST, CENTER; không có MIDDLE."
+  },
+  {
+   "q": "Đoạn code sau là kiểu gì?\n\nbtnCount.addActionListener(new ActionListener() {\n  @Override public void actionPerformed(ActionEvent evt) { ++count; }\n});",
+   "options": [
+    "Named inner class",
+    "Anonymous inner class cài đặt ActionListener",
+    "Một interface được new trực tiếp mà không có class cài đặt",
+    "Một lambda của JavaFX"
+   ],
+   "answer": 1,
+   "explain": "new ActionListener() { ... } tạo instance của một class ẩn danh implements ActionListener ngay tại chỗ."
+  },
+  {
+   "q": "Thứ tự các bước đúng để thiết lập layout cho một container?",
+   "options": [
+    "Tạo đối tượng layout bằng new; gọi setLayout() của container; add() component theo thứ tự/vùng",
+    "add() component; tạo layout; gọi setLayout() ở cuối cùng để áp dụng",
+    "Gọi setVisible(true); sau đó tạo layout; không cần setLayout",
+    "Gọi setLayout(null); tạo layout bằng new; không add component"
+   ],
+   "answer": 0,
+   "explain": "Theo slide: new layout object, container.setLayout(layout), rồi container.add(...) theo đúng thứ tự hoặc vùng."
+  }
+ ]
+}

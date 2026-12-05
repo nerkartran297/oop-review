@@ -1,0 +1,252 @@
+{
+ "id": "09",
+ "title": "Polymorphism",
+ "tagline": "Upcasting/downcasting, dynamic binding, đa hình và lập trình tổng quát (generics, collections) trong Java.",
+ "summary": "Bài học bắt đầu với upcasting (tự động, đi lên cây kế thừa) và downcasting (phải cast tường minh, có thể gây ClassCastException, kiểm tra bằng instanceof). Tiếp theo so sánh static binding (lúc biên dịch) và dynamic binding (lúc chạy, mặc định của Java). Đa hình gồm overloading và object polymorphism (upcasting + overriding + dynamic binding), giúp ẩn nhiều cài đặt sau một interface. Phần cuối là generic programming: void*, template C++, Object trong Java và generics (Java 1.5) cùng Collection, List, Set, Map, Iterator và wildcard.",
+ "sections": [
+  {
+   "heading": "1. Upcasting",
+   "points": [
+    "Dữ liệu nguyên thủy: upcasting = chuyển từ miền giá trị nhỏ sang lớn (byte => short => int => double), tự động (implicit).",
+    "Đối tượng: upcasting là khả năng xem một object của class dẫn xuất như object của class cơ sở (đi lên cây kế thừa), cũng tự động.",
+    "Sau upcasting chỉ gọi được các method/thuộc tính khai báo trong kiểu tham chiếu (class cha); gọi member riêng của class con là lỗi biên dịch.",
+    "Upcasting xuất hiện khi gán, và cả khi truyền tham số: teamInfo(Person, Person) nhận được cả Employee lẫn Manager."
+   ],
+   "code": "byte b = 2;\nshort s = b;          // upcasting primitive, tu dong\n\npublic class Test1 {\n  public static void main(String arg[]) {\n    Person p;\n    Employee e = new Employee();\n    p = e;                       // upcasting\n    p.setName(\"Hoa\");\n    p.setSalary(350000);         // compile error: Person khong co setSalary\n    Employee e1 = (Employee) p;  // downcasting\n    e1.setSalary(350000);        // ok\n  }\n}\n\nclass Manager extends Employee {\n  Employee assistant;\n  public void setAssistant(Employee e) { assistant = e; }\n}\n// senior.setAssistant(junior);  // junior la Manager -> upcast thanh Employee\n\npublic class Test3 {\n  static String teamInfo(Person p1, Person p2) {\n    return \"Leader: \" + p1.getName() + \", member: \" + p2.getName();\n  }\n  public static void main(String arg[]) {\n    Employee e1, e2; Manager m1, m2;\n    System.out.println(teamInfo(e1, e2));\n    System.out.println(teamInfo(m1, m2));\n    System.out.println(teamInfo(m1, e2));\n  }\n}",
+   "mermaid": "classDiagram\n  class Person\n  class Employee\n  class Manager\n  class Student\n  Person <|-- Employee\n  Person <|-- Student\n  Employee <|-- Manager"
+  },
+  {
+   "heading": "2. Downcasting và instanceof",
+   "points": [
+    "Primitive: downcasting = từ miền lớn sang nhỏ (vd int => short), phải ép kiểu tường minh (short).",
+    "Object: downcasting là xem object của class cơ sở như object của class dẫn xuất (đi xuống cây kế thừa); KHÔNG tự động chuyển kiểu => phải cast tường minh.",
+    "Downcast sai kiểu thực của object sẽ biên dịch được nhưng lỗi lúc chạy (ClassCastException).",
+    "Toán tử instanceof kiểm tra object có thuộc kiểu nào trước khi downcast."
+   ],
+   "code": "public class Test2 {\n  public static void main(String arg[]) {\n    Employee e = new Employee();\n    Person p = e;                    // up casting\n    Employee ee = (Employee) p;      // down casting\n    Manager m = (Manager) ee;        // run-time error (ClassCastException)\n\n    Person p2 = new Manager();\n    Employee e2 = (Employee) p2;     // ok: object thuc te la Manager\n  }\n}\n\npublic class Employee extends Person {}\npublic class Student extends Person {}\npublic class Test {\n  public void doSomething(Person e) {\n    if (e instanceof Employee) { /* ... */ }\n    else if (e instanceof Student) { /* ... */ }\n    else { /* ... */ }\n  }\n}",
+   "note": "Biên dịch dựa vào kiểu tham chiếu (khai báo), còn ClassCastException dựa vào kiểu object thực tế lúc chạy. Dùng instanceof trước khi downcast để an toàn."
+  },
+  {
+   "heading": "3. Static binding và Dynamic binding",
+   "points": [
+    "Function call binding: xác định đoạn code cụ thể sẽ chạy khi gọi hàm (C: mỗi hàm có tên duy nhất).",
+    "Static binding (early/compile-time binding): gắn kết lúc biên dịch, chỉ có một bản của hàm; mọi lỗi là lỗi biên dịch; ưu điểm tốc độ. C/C++ function call, và method C++ (mặc định) cơ bản là static binding.",
+    "Dynamic binding (late/run-time binding): lời gọi method được xác định lúc chạy, phiên bản method phù hợp với đối tượng được gọi. Java dùng dynamic binding mặc định.",
+    "Với các lớp độc lập (không nằm trong cây kế thừa), quá trình gần giống function call binding: so sánh tên hàm và danh sách tham số."
+   ],
+   "code": "public class Test {\n  public static void main(String arg[]) {\n    Person p = new Person();\n    // ...\n    Employee e = new Employee();\n    Manager m = new Manager();\n    Person pArr[] = {p, e, m};      // upcasting\n    for (int i = 0; i < pArr.length; i++) {\n      System.out.println(pArr[i].getDetail());  // dynamic binding\n    }\n  }\n}",
+   "note": "Vòng for trên gọi getDetail() của Person, Employee, Manager tương ứng với đối tượng thực (không phải kiểu mảng Person[])."
+  },
+  {
+   "heading": "4. Polymorphism (đa hình)",
+   "points": [
+    "Polymorphism: một ký hiệu biểu diễn nhiều kiểu khác nhau; nhiều cách thể hiện/thực hiện.",
+    "Method polymorphism: các method cùng tên, chỉ khác danh sách tham số => method overloading.",
+    "Object polymorphism - nhiều kiểu: một object biểu diễn nhiều kiểu (upcasting và downcasting).",
+    "Object polymorphism - nhiều hành vi: một interface chung cho các đối tượng khác kiểu (upcasting + overriding => dynamic binding).",
+    "Lợi ích: ẩn nhiều cài đặt khác nhau sau một interface duy nhất; vd RemoteControl chỉ làm việc với TVInterface, không cần biết TV hãng A, B hay C.",
+    "Ví dụ khác: EmployeeList.add(Employee) nhận cả Employee và Manager; print() gọi getDetail() đúng phiên bản của từng phần tử."
+   ],
+   "code": "Person p1 = new Person();\nPerson p2 = new Employee();\nPerson p3 = new Manager();\nSystem.out.println(p1.getDetail());  // Person.getDetail\nSystem.out.println(p2.getDetail());  // Employee.getDetail\nSystem.out.println(p3.getDetail());  // Manager.getDetail\n\ninterface TVInterface {\n  public void turnOn();\n  public void volumnUp(int steps);\n}\nclass TVA implements TVInterface { public void turnOn() { } public void volumnUp(int s) { } }\nclass TVB implements TVInterface { public void turnOn() { } public void volumnUp(int s) { } }\nclass RemoteControl {\n  TVInterface tv;\n  RemoteControl(TVInterface tv) { setTV(tv); }\n  void setTV(TVInterface tv) { this.tv = tv; }\n}\n\nclass EmployeeList {\n  Employee list[];\n  public void add(Employee e) { /* ... */ }\n  public void print() {\n    for (int i = 0; i < list.length; i++)\n      System.out.println(list[i].getDetail());\n  }\n}"
+  },
+  {
+   "heading": "5. Generic programming",
+   "points": [
+    "Tổng quát hóa chương trình để chạy với nhiều kiểu dữ liệu, kể cả kiểu tương lai; thuật toán đã xác định sẵn.",
+    "C: dùng con trỏ void* (vd memcpy). C++: dùng template (vd hàm sort với ItemType).",
+    "Java: tận dụng upcasting với Object (vd MyStack.push(Object), pop trả về Object phải downcast). Java 1.5: template (generics).",
+    "Có generics: kiểm tra kiểu lúc biên dịch, thêm sai kiểu (Long vào List<Integer>) là compile error và không cần ép kiểu khi lấy ra."
+   ],
+   "code": "// Java dung upcasting + Object\nclass MyStack {\n  public void push(Object obj) { /* ... */ }\n  public Object pop() { /* ... */ return null; }\n}\nMyStack s = new MyStack();\nPoint p = new Point();\nCircle c = new Circle();\ns.push(p); s.push(c);              // upcasting\nCircle c1 = (Circle) s.pop();      // downcasting\nPoint p1 = (Point) s.pop();        // downcasting\n\n// Java 1.5 - co generics\nList<Integer> myList = new LinkedList<Integer>();\nmyList.add(new Integer(0));\nInteger x = myList.iterator().next();\n// myList.add(new Long(0));  // Compile error\n\n// Khong co generics\nList myList2 = new LinkedList();\nmyList2.add(new Integer(0));\nInteger x2 = (Integer) myList2.iterator().next();  // phai ep kieu\n\n// Viet lai equals (ke thua tu Object)\nclass MyValue {\n  private int number;\n  public MyValue(int number) { this.number = number; }\n  public boolean equals(Object obj) {\n    if (obj instanceof MyValue) return number == ((MyValue) obj).number;\n    return false;\n  }\n}",
+   "note": "Template của Java không tạo class mới; kiểm tra kiểu lúc biên dịch, còn về bản chất mọi object vẫn là kiểu Object. Khác C++ template (sinh code cho từng kiểu)."
+  },
+  {
+   "heading": "6. Java generic data structures: Collection, Map, Iterator",
+   "points": [
+    "Collection: tập hợp các object, interface cơ bản để thao tác: thêm, xóa, kiểm tra tồn tại, duyệt, chuyển sang mảng.",
+    "List: tuần tự, liên tiếp, cho phép lặp phần tử. Set: không cho phép phần tử lặp. Map: tập các cặp key-value (key duy nhất), như từ điển/danh bạ.",
+    "Map: thêm/xóa cặp, lấy value theo key, kiểm tra tồn tại (key hoặc value); có 3 view: key collection, value collection, mapping collection (cặp key-value).",
+    "Iterator: cơ chế duyệt qua mọi phần tử của collection (giống SQL cursor), ListIterator cho thêm tính tuần tự; collection đã sắp xếp thì duyệt theo thứ tự sắp xếp.",
+    "Khai báo qua interface, cài đặt bởi class cụ thể: Set<String> mySet = new TreeSet<String>(); Map<String,Integer> myMap = new HashMap<String,Integer>();"
+   ],
+   "code": "Collection c;\n// build the collection ...\nIterator i = c.iterator();\nwhile (i.hasNext()) {\n  Object o = i.next();\n  // process this object\n}\n\nSet<String> mySet = new TreeSet<String>();\nMap<String,Integer> myMap = new HashMap<String,Integer>();"
+  },
+  {
+   "heading": "7. Định nghĩa generic class và Wildcard",
+   "points": [
+    "Định nghĩa generic: class MyStack<T> { push(T x), T pop() }; sau đó MyStack<Integer>, MyStack<Long> là các kiểu cụ thể; push Long vào MyStack<Integer> là lỗi.",
+    "Interface List<E>, Iterator<E> cũng là generic; LinkedList<E> implements List<E>.",
+    "List<String> KHÔNG phải là List<Object>: List<Object> l1 = lst0; và printList(List<Object>) với List<String> đều lỗi.",
+    "Wildcard: '? extends Type' (các kiểu con của Type, hữu ích nhất), '? super Type' (các kiểu cha của Type), '?' (mọi kiểu).",
+    "printList(List<?>) nhận được List<String> lẫn List<Employee>; draw(List<? extends Shape>) nhận List của mọi lớp con Shape."
+   ],
+   "code": "class MyStack<T> {\n  public void push(T x) { /* ... */ }\n  public T pop() { /* ... */ return null; }\n}\nMyStack<Integer> s1 = new MyStack<Integer>();\ns1.push(new Integer(0));\nInteger x = s1.pop();\n// s1.push(new Long(0));  // Error\n\nList<String> lst0 = new LinkedList<String>();\n// List<Object> lst1 = lst0;  // Error\n// printList(lst0);           // Error neu printList(List<Object>)\n\nvoid printList(List<?> lst) {\n  Iterator it = lst.iterator();\n  while (it.hasNext()) System.out.println(it.next());\n}\nprintList(new LinkedList<String>());     // OK\nprintList(new LinkedList<Employee>());   // OK\n\npublic void draw(List<? extends Shape> shape) {\n  for (Shape s : shape) s.draw(this);\n}",
+   "note": "Cho Dog extends Animal thì List<Dog> vẫn không phải List<Animal>; muốn nhận cả hai phải dùng wildcard."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Upcasting",
+   "def": "Xem object lớp con như lớp cha (đi lên cây kế thừa); tự động, sau đó chỉ dùng được member của lớp cha."
+  },
+  {
+   "term": "Downcasting",
+   "def": "Xem object của lớp cha như lớp con; phải cast tường minh, sai kiểu thực gây ClassCastException."
+  },
+  {
+   "term": "instanceof",
+   "def": "Toán tử kiểm tra object có thuộc một kiểu (hoặc lớp con của nó) hay không, thường dùng trước downcast."
+  },
+  {
+   "term": "ClassCastException",
+   "def": "Lỗi runtime khi ép kiểu object sang kiểu không phù hợp với kiểu thực tế."
+  },
+  {
+   "term": "Static binding",
+   "def": "Gắn kết lời gọi hàm lúc biên dịch (early binding); nhanh, lỗi báo khi compile."
+  },
+  {
+   "term": "Dynamic binding",
+   "def": "Chọn phiên bản method theo object thực tế lúc chạy (late binding); mặc định của Java."
+  },
+  {
+   "term": "Polymorphism",
+   "def": "Một interface/ký hiệu dùng cho nhiều kiểu hoặc nhiều cách thực hiện: overloading, upcasting/downcasting, overriding + dynamic binding."
+  },
+  {
+   "term": "Generic programming",
+   "def": "Viết chương trình chạy với nhiều kiểu dữ liệu (void*, template, Object, generics)."
+  },
+  {
+   "term": "Collection / List / Set / Map",
+   "def": "Interface nền tảng: Collection (nhóm object), List (có thứ tự, trùng), Set (không trùng), Map (cặp key-value, key duy nhất)."
+  },
+  {
+   "term": "Iterator",
+   "def": "Đối tượng duyệt các phần tử collection bằng hasNext() và next(), giống cursor."
+  },
+  {
+   "term": "Wildcard",
+   "def": "Dấu ? trong generics: ?, ? extends Type, ? super Type."
+  }
+ ],
+ "examTips": [
+  "Sau upcasting chỉ gọi được method khai báo ở kiểu tham chiếu (compile error nếu không); nhưng method bị override sẽ chạy phiên bản của object thực tế (dynamic binding).",
+  "Downcast sai biên dịch vẫn qua nhưng ClassCastException lúc chạy: Person -> Employee -> Manager với object thực là Employee. Dùng instanceof để kiểm tra.",
+  "Overloading chọn theo kiểu khai báo của đối số lúc biên dịch; overriding chọn theo object thực lúc chạy.",
+  "List<String> không phải là List<Object>; dùng List<?> hoặc List<? extends T>. Generics kiểm tra lúc biên dịch.",
+  "equals(Object) phải nhận Object mới là override; equals(MyValue) chỉ là overload. == so sánh tham chiếu."
+ ],
+ "quiz": [
+  {
+   "q": "Cho Employee extends Person, chỉ Employee có setSalary(). Đoạn code sau cho kết quả gì?\n\nPerson p = new Employee();\np.setSalary(350000);",
+   "options": [
+    "Chạy bình thường vì object thực là Employee",
+    "Lỗi biên dịch vì kiểu tham chiếu Person không có setSalary",
+    "ClassCastException lúc chạy",
+    "Biên dịch được nhưng bỏ qua lệnh gọi"
+   ],
+   "answer": 1,
+   "explain": "Trình biên dịch dựa vào kiểu khai báo (Person). Muốn gọi setSalary phải downcast: ((Employee) p).setSalary(...)."
+  },
+  {
+   "q": "Cho Employee extends Person, Manager extends Employee (Manager KHÔNG override getDetail()). Đoạn code sau in ra gì?\n\nclass Person { String getDetail() { return \"Person\"; } }\nclass Employee extends Person { String getDetail() { return \"Employee\"; } }\nclass Manager extends Employee { }\nPerson[] a = { new Person(), new Employee(), new Manager() };\nfor (Person x : a) System.out.println(x.getDetail());",
+   "options": [
+    "Person, Person, Person",
+    "Person, Employee, Manager",
+    "Person, Employee, Employee (mỗi giá trị một dòng)",
+    "Person, Employee, Person"
+   ],
+   "answer": 2,
+   "explain": "Dynamic binding chọn method theo object thực: Manager không override nên dùng getDetail() của Employee (class cha gần nhất)."
+  },
+  {
+   "q": "Cho Employee extends Person, Manager extends Employee. Dòng nào gây lỗi lúc chạy (nhưng biên dịch được)?\n\nPerson p = new Employee();   // 1\nEmployee e = (Employee) p;   // 2\nManager m = (Manager) e;     // 3",
+   "options": [
+    "Dòng 1",
+    "Dòng 2",
+    "Không dòng nào, cả ba đều chạy bình thường",
+    "Dòng 3 (ClassCastException)"
+   ],
+   "answer": 3,
+   "explain": "Object thực là Employee; ép sang Manager (lớp con) không hợp lệ => ClassCastException. Dòng 1 là upcasting, dòng 2 hợp lệ."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\nclass P {\n  void f(Object o) { System.out.println(\"Object\"); }\n  void f(String s) { System.out.println(\"String\"); }\n}\nObject o = \"hi\";\nnew P().f(o);",
+   "options": [
+    "Object",
+    "String",
+    "Lỗi biên dịch: lời gọi mơ hồ",
+    "ClassCastException"
+   ],
+   "answer": 0,
+   "explain": "Overloading được chọn lúc biên dịch theo kiểu khai báo của đối số (Object), dù object thực là String."
+  },
+  {
+   "q": "Ngôn ngữ Java mặc định dùng kiểu binding nào cho lời gọi method instance bị override?",
+   "options": [
+    "Dynamic (late/run-time) binding",
+    "Static (early/compile-time) binding",
+    "Không binding, lấy theo tên biến",
+    "Chỉ binding lúc link như C"
+   ],
+   "answer": 0,
+   "explain": "Java dùng dynamic binding mặc định: phiên bản method được chọn theo object thực lúc chạy."
+  },
+  {
+   "q": "Cho Employee extends Person, Manager extends Employee, Student extends Person. Đoạn code sau in ra gì?\n\nPerson p = new Manager();\nSystem.out.println((p instanceof Employee) + \" \" + (p instanceof Person) + \" \" + (p instanceof Student));",
+   "options": [
+    "true true true",
+    "true false false",
+    "true true false",
+    "false true false"
+   ],
+   "answer": 2,
+   "explain": "Object thực là Manager: là một Employee, một Person, nhưng không phải Student."
+  },
+  {
+   "q": "Đoạn code nào sau đây gây lỗi biên dịch?",
+   "options": [
+    "List<String> a = new LinkedList<String>(); List<?> b = a;",
+    "List<Employee> a = new LinkedList<Employee>(); List<? extends Person> b = a;",
+    "List<Integer> a = new LinkedList<Integer>(); a.add(5);",
+    "List<String> a = new LinkedList<String>(); List<Object> b = a;"
+   ],
+   "answer": 3,
+   "explain": "List<String> không phải kiểu con của List<Object>. Các lựa chọn còn lại hợp lệ (wildcard hoặc add đúng kiểu)."
+  },
+  {
+   "q": "Phương thức nào nhận được cả List<String> lẫn List<Employee> làm đối số?",
+   "options": [
+    "void printList(List<Object> lst)",
+    "void printList(List<?> lst)",
+    "void printList(List<Employee> lst)",
+    "void printList(List<String> lst)"
+   ],
+   "answer": 1,
+   "explain": "List<?> chấp nhận List của mọi kiểu. List<Object> không nhận List<String>; hai lựa chọn còn lại chỉ nhận đúng một kiểu."
+  },
+  {
+   "q": "Câu lệnh nào sau đây biên dịch được?",
+   "options": [
+    "byte b = 2; short s = b;",
+    "int i = 5; short s = i;",
+    "double d = 3.5; int i = d;",
+    "long l = 4L; int i = l;"
+   ],
+   "answer": 0,
+   "explain": "byte sang short là upcasting (từ miền nhỏ sang lớn), tự động. Các lệnh còn lại là downcasting nên phải ép kiểu tường minh."
+  },
+  {
+   "q": "Giả sử MyValue override equals(Object) so sánh trường number. Đoạn code in ra gì?\n\nMyValue v1 = new MyValue(100);\nMyValue v2 = new MyValue(100);\nSystem.out.println(v1.equals(v2));\nSystem.out.println(v1 == v2);",
+   "options": [
+    "true rồi true",
+    "true rồi false (hai dòng)",
+    "false rồi false",
+    "false rồi true"
+   ],
+   "answer": 1,
+   "explain": "equals so sánh theo giá trị number đã override nên true; == so sánh tham chiếu, v1 và v2 là hai object khác nhau nên false."
+  }
+ ]
+}

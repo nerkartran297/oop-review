@@ -1,0 +1,256 @@
+{
+ "id": "05",
+ "title": "Some Techniques in Class Building",
+ "tagline": "Overloading method/constructor, this, final và static, varargs và cơ chế truyền tham số pass-by-value trong Java.",
+ "summary": "Bài này trình bày các kỹ thuật xây dựng class: method overloading (cùng tên, khác signature) và constructor overloading kết hợp từ khoá this để gọi constructor khác. Tiếp theo là constant member (final, static final) và phân biệt thành viên static (dùng chung cho cả class) với thành viên instance (riêng từng object), kèm quy tắc static context. Cuối cùng là varargs và cách Java truyền đối số: luôn pass-by-value, với object thì truyền bản copy của reference nên sửa trạng thái object có hiệu lực nhưng gán lại/hoán đổi reference thì không.",
+ "sections": [
+  {
+   "heading": "Method overloading (nạp chồng phương thức)",
+   "points": [
+    "Overloading: các method trong cùng một class có cùng tên nhưng khác signature.",
+    "Signature của method gồm: tên method + số lượng tham số + kiểu của các tham số (kiểu trả về KHÔNG nằm trong signature).",
+    "Nếu số tham số bằng nhau thì kiểu tham số phải khác nhau.",
+    "Chỉ coi là overloading khi các method thuộc cùng một class; chỉ nên dùng cho các method cùng mô tả một loại công việc, không lạm dụng.",
+    "Lúc compile, compiler dựa vào số lượng/kiểu đối số để chọn method phù hợp; nếu không có method nào hoặc có nhiều hơn một method phù hợp thì báo lỗi.",
+    "Lợi ích: cùng một tên cho cùng một tác vụ, lập trình viên chỉ nhớ một tên (vd System.out.println() có ~10 phiên bản: boolean, char[], char, double, float, int, long, Object, String và không tham số)."
+   ],
+   "code": "class MyDate {\n    int year, month, day;\n    public boolean setMonth(int m) { /* ... */ return true; }\n    public boolean setMonth(String s) { /* ... */ return true; }\n}\npublic class Test {\n    public static void main(String args[]) {\n        MyDate d = new MyDate();\n        d.setMonth(9);\n        d.setMonth(\"September\");\n    }\n}",
+   "note": "Chỉ khác kiểu trả về hoặc khác access modifier hoặc khác tên tham số thì KHÔNG phải overloading mà là lỗi trùng method (duplicate). Với test(String a, int b): test(String b, int a), private int test(String a, int b) đều trùng signature."
+  },
+  {
+   "heading": "Chọn method khi overload với kiểu nguyên thủy",
+   "points": [
+    "Compiler ưu tiên method khớp đúng kiểu; nếu không có thì mở rộng (widening) kiểu đối số lên kiểu gần nhất: byte -> short -> int -> long -> float -> double; char -> int -> long -> float -> double.",
+    "Với f1 có đủ char/byte/short/int/long/float/double: f1(5) gọi f1(int); f1(char) gọi f1(char); f1(byte) gọi f1(byte); f1(float) gọi f1(float).",
+    "Với f2 chỉ có short/int/long/float: f2(5) -> int; char x -> f2(int) (char là unsigned 0..2^16-1 nên không vừa short); byte y -> f2(short); float z -> f2(float).",
+    "f2(5.5): 5.5 là double, không có f2(double) và double không tự thu hẹp xuống float/long -> lỗi biên dịch."
+   ],
+   "code": "void f2(short x) { prt(\"f2(short)\"); }\nvoid f2(int x)   { prt(\"f2(int)\"); }\nvoid f2(long x)  { prt(\"f2(long)\"); }\nvoid f2(float x) { prt(\"f2(float)\"); }\n\nf2(5);                 // f2(int)\nchar x = 'a'; f2(x);   // f2(int)\nbyte y = 0;   f2(y);   // f2(short)\nfloat z = 0;  f2(z);   // f2(float)\n// f2(5.5);           // loi bien dich",
+   "note": "Phạm vi: byte -128..127; short -2^15..2^15-1; char 0..2^16-1 (unsigned); int -2^31..2^31-1."
+  },
+  {
+   "heading": "Constructor overloading và từ khoá this",
+   "points": [
+    "Constructor thường được overload để khởi tạo đối tượng theo nhiều cách khác nhau (số lượng constructor tuỳ ý, tuân theo nguyên tắc overloading).",
+    "this tham chiếu đến đối tượng hiện tại; truy cập attribute/method qua toán tử '.', ví dụ this.owner = owner; để phân biệt tham số và thuộc tính trùng tên.",
+    "Trong constructor, this(parameters) gọi constructor khác của cùng class; PHẢI là câu lệnh đầu tiên trong constructor.",
+    "Ví dụ Ship: constructor nhiều tham số gọi constructor ít tham số hơn qua this(...) để tránh lặp code."
+   ],
+   "code": "public class BankAccount {\n    private String owner;\n    private double balance;\n    public BankAccount() { owner = \"noname\"; }\n    public BankAccount(String o, double b) { owner = o; balance = b; }\n}\n\npublic class Ship {\n    private double x = 0.0, y = 0.0;\n    private double speed = 1.0, direction = 0.0;\n    public String name;\n    public Ship(String name) { this.name = name; }\n    public Ship(String name, double x, double y) {\n        this(name); this.x = x; this.y = y;\n    }\n    public Ship(String name, double x, double y,\n                double speed, double direction) {\n        this(name, x, y);\n        this.speed = speed;\n        this.direction = direction;\n    }\n}",
+   "mermaid": "flowchart LR\n  A[\"Ship 5 tham so\"] -->|this name x y| B[\"Ship 3 tham so\"]\n  B -->|this name| C[\"Ship 1 tham so\"]",
+   "note": "this(...) phải là lệnh đầu tiên; không thể gọi this(...) và super(...) cùng lúc trong một constructor. Thứ tự thực thi: constructor ở cuối chuỗi (ít tham số nhất) chạy xong trước, rồi mới đến phần thân của constructor gọi nó."
+  },
+  {
+   "heading": "Constant members (final)",
+   "points": [
+    "Constant member: attribute/method không thể thay đổi giá trị/nội dung trong quá trình sử dụng.",
+    "Cú pháp: access_modifier final data_type CONSTANT_VARIABLE = value;",
+    "Hằng liên quan đến cả class thường khai báo là static final để truy cập dễ dàng; quy ước tên viết HOA toàn bộ.",
+    "Với mảng khai báo final, tham chiếu không đổi được sang mảng khác (nội dung phần tử vẫn sửa được)."
+   ],
+   "code": "final double PI = 3.141592653589793;\npublic final int VAL_THREE = 39;\nprivate final int[] A = { 1, 2, 3, 4, 5, 6 };\npublic static final int MAX_SIZE = 100;   // hang cua class",
+   "note": "final áp dụng cho biến = gán đúng một lần. final với reference chỉ cố định reference, không cố định trạng thái đối tượng."
+  },
+  {
+   "heading": "Static (classifier) member vs instance member",
+   "points": [
+    "Instance member: thuộc từng đối tượng; mỗi object có bản copy riêng; chỉ truy cập qua object; giá trị khác nhau giữa các object.",
+    "Static (class/classifier) member: thuộc cả class, dùng chung (shared) cho mọi object; truy cập qua tên class mà không cần tạo object; giá trị giống nhau cho mọi object.",
+    "Sửa giá trị static qua một object sẽ thay đổi giá trị đó cho TẤT CẢ object của class.",
+    "Static method chỉ truy cập được static attribute và gọi được static method trong cùng class (không dùng được thành viên instance, không dùng this).",
+    "Gọi instance member từ static context -> lỗi: non-static variable/method cannot be referenced from a static context.",
+    "Ví dụ trong thư viện: JOptionPane.showMessageDialog(...), JOptionPane.ERROR_MESSAGE, Math.PI, MyUtils.mean(arr)."
+   ],
+   "code": "class TestStatic {\n    public static int iStatic;\n    public int iNonStatic;\n}\npublic class TestS {\n    public static void main(String[] args) {\n        TestStatic obj1 = new TestStatic();\n        obj1.iStatic = 10; obj1.iNonStatic = 11;\n        System.out.println(obj1.iStatic + \",\" + obj1.iNonStatic); // 10,11\n        TestStatic obj2 = new TestStatic();\n        System.out.println(obj2.iStatic + \",\" + obj2.iNonStatic); // 10,0\n        obj2.iStatic = 12;\n        System.out.println(obj1.iStatic + \",\" + obj1.iNonStatic); // 12,11\n    }\n}\n\npublic class Demo {\n    int i = 0;\n    void increase() { i++; }\n    public static void main(String[] args) {\n        increase();            // LOI: non-static method in static context\n        System.out.println(i); // LOI: non-static variable in static context\n    }\n}",
+   "note": "Bẫy hay thi: static field dùng chung nên obj2 thấy iStatic = 10 dù chỉ obj1 gán; còn iNonStatic của obj2 là giá trị mặc định 0."
+  },
+  {
+   "heading": "Variable arguments (varargs)",
+   "points": [
+    "Varargs cho phép truyền số lượng đối số tuỳ ý: methodName(data_type... parameterName).",
+    "Bên trong method, tham số varargs được xem như một mảng (dùng .length, chỉ số []).",
+    "Có thể truyền một mảng hoặc một dãy các đối số rời; cũng có thể truyền 0 đối số.",
+    "Ví dụ chuẩn: System.out.printf(String format, Object... args)."
+   ],
+   "code": "public Polygon polygonFrom(Point... corners) {\n    int numberOfSides = corners.length;\n    double squareOfSide1 = (corners[1].x - corners[0].x) * (corners[1].x - corners[0].x)\n                         + (corners[1].y - corners[0].y) * (corners[1].y - corners[0].y);\n    double lengthOfSide1 = Math.sqrt(squareOfSide1);\n    // tao va tra ve Polygon noi cac Point\n}\n\nPoint points[] = { new Point(1,2), new Point(3,4), new Point(5,6) };\npolygonFrom(points);                      // truyen mang\npolygonFrom(new Point(1,2), new Point(3,4), new Point(5,6)); // truyen day doi so",
+   "note": "Khác với khai báo Point[] corners (bắt buộc truyền một mảng), Point... corners cho phép gọi bằng dãy đối số."
+  },
+  {
+   "heading": "Passing arguments: Java luôn là pass-by-value",
+   "points": [
+    "C++ có truyền giá trị và con trỏ/tham chiếu; Java chỉ có pass-by-value cho mọi kiểu dữ liệu.",
+    "Kiểu nguyên thủy: truyền bản copy của giá trị -> sửa tham số hình thức (formal) không ảnh hưởng đối số thực (actual). Vì vậy hàm swap(int, int) không hoán đổi được biến của người gọi.",
+    "Kiểu tham chiếu (array, object): truyền bản copy của reference. Sau khi truyền, object có ít nhất 2 reference trỏ tới.",
+    "Sửa trạng thái bên trong object qua tham số (vd f2.setValue(888)) -> người gọi thấy thay đổi.",
+    "Gán lại tham số sang object mới (f3 = new Num(777)) hoặc hoán đổi hai tham số -> chỉ đổi bản copy reference, đối số gốc không đổi."
+   ],
+   "code": "public void changeValues(int f1, Num f2, Num f3) {\n    f1 = 999;                 // chi doi ban copy\n    f2.setValue(888);         // sua object that\n    f3 = new Num(777);        // chi doi reference cuc bo\n}\n// main: a1 = 111; a2 = new Num(222); a3 = new Num(333);\n// goi changeValues(a1, a2, a3):\n// trong method: f1,f2,f3 = 999, 888, 777\n// sau khi goi : a1,a2,a3 = 111, 888, 333\n\npublic static void tricky(Point arg1, Point arg2) {\n    arg1.setX(100); arg1.setY(100);\n    Point temp = arg1;\n    arg1 = arg2; arg2 = temp;   // chi hoan doi reference cuc bo\n}\n// pnt1 = (0,0), pnt2 = (0,0) -> sau tricky: pnt1 = (100,100), pnt2 = (0,0)",
+   "note": "Câu hỏi kinh điển: 'Java pass by value hay by reference?' -> luôn by value; với object là pass reference BY VALUE. Hoán đổi reference trong method không có tác dụng bên ngoài."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Method overloading",
+   "def": "Nhiều method cùng tên trong cùng class nhưng khác signature (số lượng hoặc kiểu tham số)."
+  },
+  {
+   "term": "Method signature",
+   "def": "Tên method + số lượng và kiểu các tham số; không gồm kiểu trả về."
+  },
+  {
+   "term": "Constructor overloading",
+   "def": "Nhiều constructor với tham số khác nhau để khởi tạo đối tượng theo nhiều cách."
+  },
+  {
+   "term": "this",
+   "def": "Tham chiếu đến đối tượng hiện tại; this(...) gọi constructor khác cùng class và phải là câu lệnh đầu tiên."
+  },
+  {
+   "term": "final",
+   "def": "Khai báo hằng/không đổi sau khi gán; hằng của class thường là static final, tên viết HOA."
+  },
+  {
+   "term": "static (classifier) member",
+   "def": "Thành viên thuộc class, dùng chung cho mọi object, truy cập qua tên class không cần tạo object."
+  },
+  {
+   "term": "Instance member",
+   "def": "Thành viên thuộc từng object; mỗi object có bản sao riêng."
+  },
+  {
+   "term": "Static context",
+   "def": "Ngữ cảnh static (vd main) không dùng được thành viên instance trực tiếp -> lỗi biên dịch."
+  },
+  {
+   "term": "Varargs",
+   "def": "Tham số số lượng tuỳ ý, cú pháp type... name; bên trong là một mảng."
+  },
+  {
+   "term": "Pass-by-value",
+   "def": "Java truyền bản copy của giá trị (nguyên thủy) hoặc bản copy của reference (object/array)."
+  },
+  {
+   "term": "Formal vs actual argument",
+   "def": "Formal: tham số khai báo trong method; actual: đối số thực lúc gọi. Sửa formal không đổi actual."
+  }
+ ],
+ "examTips": [
+  "Overloading chỉ xét tên + danh sách kiểu tham số; khác kiểu trả về hoặc access modifier mà cùng tham số -> lỗi biên dịch, không phải overloading.",
+  "Chọn method overload với kiểu nguyên thủy: khớp chính xác trước, sau đó widening; char không widening được sang short; double không tự xuống float/long.",
+  "this(...) phải đứng đầu constructor; thứ tự in ra thường là constructor được gọi (đích) chạy xong trước thân constructor gọi nó.",
+  "Static: giá trị dùng chung cho mọi object; static method không truy cập được instance member (lỗi non-static ... static context).",
+  "Pass-by-value: swap hai int không có tác dụng; sửa trạng thái object qua tham số có tác dụng; gán lại/hoán đổi reference tham số không có tác dụng bên ngoài."
+ ],
+ "quiz": [
+  {
+   "q": "Chữ ký (signature) của method dùng để phân biệt overloading trong Java gồm những thành phần nào?",
+   "options": [
+    "Tên method cùng kiểu trả về",
+    "Tên method cùng số lượng và kiểu các tham số",
+    "Kiểu trả về và access modifier",
+    "Chỉ tên của các tham số"
+   ],
+   "answer": 1,
+   "explain": "Signature = tên + số lượng + kiểu tham số. Kiểu trả về, access modifier, tên tham số không tham gia phân biệt overloading."
+  },
+  {
+   "q": "Cho method public double test(String a, int b). Method nào dưới đây là overload hợp lệ của nó (trong cùng class)?",
+   "options": [
+    "private int test(String a, int b)",
+    "void test(String b, int a)",
+    "double test(int b)",
+    "public double test(String x, int y)"
+   ],
+   "answer": 2,
+   "explain": "Ba phương án còn lại đều có cùng signature test(String, int) nên gây lỗi trùng method. test(int) có số tham số khác nên hợp lệ."
+  },
+  {
+   "q": "Cho các method overload sau:\nvoid f2(short x){System.out.println(\"short\");}\nvoid f2(int x){System.out.println(\"int\");}\nvoid f2(long x){System.out.println(\"long\");}\nvoid f2(float x){System.out.println(\"float\");}\nĐoạn char x = 'a'; f2(x); in ra gì?",
+   "options": [
+    "short",
+    "long",
+    "Lỗi biên dịch vì không có f2(char)",
+    "int"
+   ],
+   "answer": 3,
+   "explain": "char (0..65535, unsigned) không thể widening sang short, nên được mở rộng sang kiểu gần nhất là int -> in \"int\"."
+  },
+  {
+   "q": "Với các method f2(short), f2(int), f2(long), f2(float) như trên, lời gọi f2(5.5) cho kết quả gì?",
+   "options": [
+    "Lỗi biên dịch vì 5.5 là double và không tự thu hẹp xuống float/long/int",
+    "Gọi f2(float)",
+    "Gọi f2(int) sau khi cắt phần thập phân",
+    "Gọi f2(long)"
+   ],
+   "answer": 0,
+   "explain": "Literal 5.5 có kiểu double. Java không tự động narrowing double xuống float/long/int nên không có method phù hợp -> compile error."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\nclass A {\n  A() { this(\"x\"); System.out.print(\"1 \"); }\n  A(String s) { System.out.print(\"2 \"); }\n}\n... new A();",
+   "options": [
+    "1 2",
+    "1",
+    "2 1",
+    "Lỗi biên dịch vì this(...) không dùng được trong constructor"
+   ],
+   "answer": 2,
+   "explain": "A() gọi this(\"x\") trước -> A(String) chạy và in \"2 \", sau đó mới tới lệnh in \"1 \" của A()."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\nclass T { static int s; int n; }\nT a = new T(); a.s = 10; a.n = 11;\nT b = new T(); b.s++; b.n++;\nSystem.out.println(a.s + \",\" + a.n + \" \" + b.s + \",\" + b.n);",
+   "options": [
+    "10,11 11,1",
+    "11,11 11,1",
+    "10,11 1,1",
+    "11,11 11,0"
+   ],
+   "answer": 1,
+   "explain": "s là static dùng chung: a.s = 10 rồi b.s++ -> 11 cho cả a và b. n là instance: a.n = 11; b.n bắt đầu 0, b.n++ -> 1."
+  },
+  {
+   "q": "Kết quả biên dịch/chạy của đoạn code sau?\npublic class Demo {\n  int i = 0;\n  void increase() { i++; }\n  public static void main(String[] args) {\n    increase();\n    System.out.println(i);\n  }\n}",
+   "options": [
+    "In ra 1",
+    "In ra 0",
+    "Biên dịch được nhưng ném exception khi chạy",
+    "Lỗi biên dịch: non-static method/variable không thể tham chiếu từ static context"
+   ],
+   "answer": 3,
+   "explain": "main là static, không có đối tượng nên không gọi trực tiếp được increase() hay dùng i (instance member) -> compile error."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\nstatic void swap(int a, int b) { int t = a; a = b; b = t; }\n...\nint x = 1, y = 2;\nswap(x, y);\nSystem.out.println(x + \" \" + y);",
+   "options": [
+    "1 2",
+    "2 1",
+    "1 1",
+    "2 2"
+   ],
+   "answer": 0,
+   "explain": "Java pass-by-value: swap chỉ hoán đổi hai bản copy a, b; x và y của người gọi không đổi."
+  },
+  {
+   "q": "Cho Point có setX, setY và constructor Point(x, y).\npublic static void tricky(Point arg1, Point arg2) {\n  arg1.setX(100); arg1.setY(100);\n  Point temp = arg1; arg1 = arg2; arg2 = temp;\n}\nTrong main: Point pnt1 = new Point(0,0), pnt2 = new Point(0,0); tricky(pnt1, pnt2);\nSau lời gọi, giá trị của pnt1 và pnt2 là gì?",
+   "options": [
+    "pnt1 = (100,100), pnt2 = (0,0)",
+    "pnt1 = (0,0), pnt2 = (100,100)",
+    "pnt1 = (100,100), pnt2 = (100,100)",
+    "pnt1 = (0,0), pnt2 = (0,0)"
+   ],
+   "answer": 0,
+   "explain": "arg1.setX/setY sửa chính object mà pnt1 trỏ tới -> (100,100). Việc hoán đổi arg1, arg2 chỉ đổi bản copy reference cục bộ nên pnt2 vẫn (0,0)."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\nstatic int count(int... a) { return a.length; }\n...\nSystem.out.println(count() + \",\" + count(1,2,3) + \",\" + count(new int[]{7,8}));",
+   "options": [
+    "Lỗi biên dịch vì count() không có đối số",
+    "0,3,2",
+    "0,3,1",
+    "1,3,2"
+   ],
+   "answer": 1,
+   "explain": "Varargs xem như mảng: không đối số -> length 0; ba đối số -> 3; truyền một mảng int[] 2 phần tử -> 2."
+  }
+ ]
+}

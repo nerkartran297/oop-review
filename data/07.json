@@ -1,0 +1,272 @@
+{
+ "id": "07",
+ "title": "Aggregation and Inheritance",
+ "tagline": "Hai kỹ thuật tái sử dụng code: aggregation (has-a) và inheritance (is-a), cùng thứ tự khởi tạo/huỷ và super().",
+ "summary": "Bài này nói về tái sử dụng mã nguồn trong OOP bằng hai cách: aggregation (class mới chứa object của class có sẵn, quan hệ has-a, UML dùng hình thoi) và inheritance (class mới mở rộng class có sẵn, quan hệ is-a-kind-of, UML dùng tam giác rỗng). Với kế thừa, class con thừa hưởng thành viên public/protected của cha, không truy cập được private, và constructor/destructor không được kế thừa. Constructor con luôn gọi constructor cha trước (ngầm hoặc bằng super(...) ở lệnh đầu tiên), còn finalize() được gọi theo thứ tự ngược lại. Mọi class đều kế thừa trực tiếp hoặc gián tiếp từ Object.",
+ "sections": [
+  {
+   "heading": "Source code re-usability",
+   "points": [
+    "Tái sử dụng mã nguồn: lập trình cấu trúc tái sử dụng hàm/chương trình con; OOP mô hình hoá thế giới thực nơi nhiều kiểu đối tượng có thuộc tính/hành vi giống hoặc liên quan.",
+    "Cách 1: copy class có sẵn -> dư thừa, khó quản lý khi có thay đổi.",
+    "Cách 2: tạo class mới chứa object của class có sẵn -> Aggregation.",
+    "Cách 3: tạo class mới dựa trên mở rộng class có sẵn -> Inheritance.",
+    "Lợi ích: giảm nhân lực/chi phí, nâng chất lượng phần mềm, tăng khả năng mô hình hoá thế giới thực, dễ bảo trì."
+   ]
+  },
+  {
+   "heading": "Aggregation (has-a / is-a-part-of)",
+   "points": [
+    "Thành viên của class mới là các object của class có sẵn; tái sử dụng thông qua object.",
+    "Class mới gọi là Aggregate/Whole class; class có sẵn là Member class (part).",
+    "Quan hệ has-a hoặc is-a-part-of: Quadrangle có 4 Point; Game gồm 2 Player, 3 Die và 1 Arbitrator.",
+    "UML: dùng hình thoi (diamond) ở đầu class whole; multiplicity ở hai đầu: số nguyên dương (1, 2...), khoảng (0..1, 2..4), * (bất kỳ), không ghi = mặc định 1.",
+    "Tái sử dụng dữ liệu và hành vi của member class qua các member object."
+   ],
+   "code": "class Point {\n    private int x, y;\n    public Point() {}\n    public Point(int x, int y) { this.x = x; this.y = y; }\n    public void setX(int x) { this.x = x; }\n    public int getX() { return x; }\n    public void print() { System.out.print(\"(\" + x + \", \" + y + \")\"); }\n}\n\nclass Quadrangle {\n    private Point[] corners = new Point[4];\n    public Quadrangle(Point p1, Point p2, Point p3, Point p4) {\n        corners[0] = p1; corners[1] = p2;\n        corners[2] = p3; corners[3] = p4;\n    }\n    public Quadrangle() {\n        corners[0] = new Point();\n        corners[1] = new Point(0, 1);\n        corners[2] = new Point(1, 1);\n        corners[3] = new Point(1, 0);\n    }\n    public void print() {\n        corners[0].print(); corners[1].print();\n        corners[2].print(); corners[3].print();\n        System.out.println();\n    }\n}",
+   "mermaid": "classDiagram\n  class Quadrangle\n  class Point\n  Quadrangle \"1\" o-- \"4\" Point : corners\n  class Game\n  class Die\n  class Player\n  class Arbitrator\n  Game \"1\" o-- \"3\" Die : dies\n  Game \"1\" o-- \"2\" Player\n  Game \"1\" o-- \"1\" Arbitrator",
+   "note": "Hình thoi nằm ở phía class WHOLE (Quadrangle, Game), không phải ở phía part."
+  },
+  {
+   "heading": "Thứ tự khởi tạo trong aggregation",
+   "points": [
+    "Khi tạo object, các attribute của nó phải được khởi tạo và gán giá trị tương ứng.",
+    "Các member attribute phải được khởi tạo trước -> constructor của các member class được gọi trước khi chạy thân constructor của class whole.",
+    "Ví dụ Game: các thành phần dies[], player1, player2, arbitrator phải được tạo trong constructor Game() (khởi tạo cho mọi member)."
+   ],
+   "code": "class Game {\n    Die dies[];\n    Player player1, player2;\n    Arbitrator arbitrator;\n    Game() { /* khoi tao tat ca cac member */ }\n}",
+   "note": "Đừng quên new cho mảng và từng phần tử: Point[] corners = new Point[4] chỉ tạo mảng reference (toàn null), phải new từng Point."
+  },
+  {
+   "heading": "Inheritance (is-a-kind-of / is-a)",
+   "points": [
+    "Tạo class mới bằng cách mở rộng class có sẵn; class mới thừa hưởng những gì class cũ có và có thể thêm tính năng riêng.",
+    "Class có sẵn: parent, superclass, base class. Class mới: child, subclass, derived class.",
+    "Mối quan hệ is-a-kind-of (is-a): Child là một loại của Parent (Square là một Quadrangle; Whale là một Mammal).",
+    "Class con tái sử dụng dữ liệu/hành vi của class cha và có thể tuỳ biến theo 2 cách (hoặc cả hai): Extension (thêm attribute/method mới) và Redefinition (Method Overriding: sửa lại hành vi kế thừa).",
+    "Inheritance cũng là kỹ thuật tái sử dụng mã nguồn; UML dùng tam giác rỗng (empty triangle) ở đầu class cha.",
+    "Cây phân cấp (hierarchy tree): direct inheritance (B kế thừa trực tiếp A), indirect inheritance (C kế thừa gián tiếp A qua B); các class con cùng cha gọi là siblings; class con kế thừa mọi tổ tiên.",
+    "Class Object (java.lang) là gốc của cây phân cấp: class không khai báo cha thì mặc định là con trực tiếp của Object; Object chứa các method như toString(), equals()..."
+   ],
+   "mermaid": "classDiagram\n  Quadrangle <|-- Square\n  Quadrangle <|-- Trapezium\n  Vehicle <|-- Car\n  Vehicle <|-- Moto\n  Car <|-- SportCar\n  Moto <|-- SportMoto",
+   "note": "Java chỉ có single inheritance giữa các class (mỗi class một cha trực tiếp); tam giác rỗng trỏ về phía cha."
+  },
+  {
+   "heading": "So sánh Aggregation và Inheritance",
+   "points": [
+    "Giống nhau: cả hai đều là kỹ thuật OOP để tái sử dụng mã nguồn.",
+    "Aggregation: has-a / is-a-part-of; class mới CHỨA object của class cũ; tái sử dụng qua object; UML dùng hình thoi ở phía whole.",
+    "Inheritance: is-a-kind-of / is-a; class mới LÀ MỘT LOẠI của class cũ; tái sử dụng qua kế thừa structure/behavior; UML dùng tam giác rỗng ở phía cha.",
+    "Ví dụ: Quadrangle có 4 Point -> aggregation; Square là một Quadrangle -> inheritance."
+   ],
+   "note": "Mẹo chọn: nói 'A has a B' thì aggregation; nói 'A is a kind of B' thì inheritance."
+  },
+  {
+   "heading": "Nguyên tắc kế thừa và access modifier protected",
+   "points": [
+    "Cú pháp: <SubClass> extends <SuperClass> (vd class Square extends Quadrangle; class Bird extends Animal).",
+    "Class con kế thừa mọi attribute/method public và protected của class cha; KHÔNG truy cập được thành viên private của cha.",
+    "protected: truy cập được bởi members của chính class cha, members của class con, và members của các class cùng package với class cha.",
+    "Bảng hiển thị thành viên cha: public — mọi nơi; protected — cùng package, class con (cùng hay khác package), nhưng không phải class không liên quan ở package khác; default — chỉ cùng package (cả class con cùng package); private — không class nào khác.",
+    "Không được kế thừa: constructor và destructor (chỉ phục vụ khởi tạo/xoá trong từng class cụ thể) và toán tử gán =."
+   ],
+   "code": "class Person {\n    private String name;\n    private Date birthday;\n    public String getName() { return name; }\n}\nclass Employee extends Person {\n    private double salary;\n    public String getDetail() {\n        String s = name + \", \" + birthday + \", \" + salary; // LOI: name, birthday la private\n        return s;\n    }\n}\n\n// Sua: dung protected\npackage abc;\npublic class Person {\n    protected Date birthday;\n    protected String name;\n}\nimport abc.Person;\npublic class Employee extends Person {\n    public String getDetail() {\n        return name + \",\" + birthday + \",\" + salary; // OK: protected, la class con\n    }\n}",
+   "note": "Class con ở package khác truy cập được thành viên protected của cha (qua kế thừa); lớp không phải con ở package khác thì không. Thành viên default không dùng được từ class con ở package khác."
+  },
+  {
+   "heading": "Constructor và destructor trong kế thừa, super()",
+   "points": [
+    "Class cha được khởi tạo trước class con. Constructor của class con luôn gọi constructor của class cha ở lệnh đầu tiên.",
+    "Gọi ngầm (implicit): khi cha có constructor mặc định (không tham số), compiler tự chèn super().",
+    "Gọi tường minh (explicit): super(danh_sach_tham_so); phải là lệnh đầu tiên trong constructor con.",
+    "Bắt buộc gọi tường minh nếu class cha không có constructor mặc định (chỉ có constructor có tham số); nếu không -> lỗi biên dịch (cannot find symbol Quadrangle()).",
+    "Chuỗi constructor: constructor của class gốc cao nhất trong cây được gọi cuối cùng nhưng hoàn thành đầu tiên; constructor của class dẫn xuất hoàn thành sau cùng.",
+    "Huỷ object: finalize() được gọi theo thứ tự ngược với constructor: finalize() của class dẫn xuất trước, rồi tới class cha."
+   ],
+   "code": "public class Quadrangle {\n    public Quadrangle() { System.out.println(\"Parent Quadrangle()\"); }\n}\npublic class Square extends Quadrangle {\n    public Square() {\n        // ngam goi super();\n        System.out.println(\"Child Square()\");\n    }\n}\n// new Square(); -> Parent Quadrangle() roi Child Square()\n\npublic class Quadrangle {\n    protected Point[] corners = new Point[4];\n    public Quadrangle(Point p1, Point p2, Point p3, Point p4) {\n        System.out.println(\"Parent Quadrangle()\");\n        corners[0] = p1; corners[1] = p2; corners[2] = p3; corners[3] = p4;\n    }\n}\npublic class Square extends Quadrangle {\n    public Square() {\n        super(new Point(0,0), new Point(0,1), new Point(1,1), new Point(1,0));\n        System.out.println(\"Child Square()\");\n    }\n}\n\n// Neu Square() khong goi super(...) ma cha chi co constructor 4 tham so:\n// LOI bien dich: cannot find symbol Quadrangle()",
+   "mermaid": "flowchart TD\n  A[\"new Square\"] --> B[\"Square constructor bat dau\"]\n  B --> C[\"super goi Quadrangle constructor\"]\n  C --> D[\"Quadrangle chay xong\"]\n  D --> E[\"Than constructor Square chay\"]",
+   "note": "Thứ tự in khi tạo object: cha trước, con sau. Khi finalize(): con trước, cha sau (ngược lại)."
+  },
+  {
+   "heading": "Bài tập Bank Account (thiết kế UML)",
+   "points": [
+    "Khách hàng mở tài khoản thường với tên chủ tài khoản, số tài khoản và số dư ban đầu; số dư luôn tối thiểu 50.000 VND.",
+    "Tài khoản thường: deposit (nạp số tiền dương, tăng số dư); withdraw (rút số tiền dương, giảm số dư đúng số tiền rút và thu phí rút 5.000 VND).",
+    "Khách hàng cũng có thể mở tài khoản tiết kiệm (saving account) với lãi suất năm cho trước cùng thông tin chung của mọi tài khoản.",
+    "Lãi hằng tháng = số dư hiện tại x lãi suất năm / 12. Tài khoản tiết kiệm được nạp tiền nhưng không được rút.",
+    "Yêu cầu: vẽ class diagram và cài đặt bằng Java. Gợi ý thiết kế: SavingAccount kế thừa Account (is-a), thêm attribute annualInterestRate và method tính lãi tháng; override withdraw() để không cho rút."
+   ],
+   "mermaid": "classDiagram\n  class Account {\n    -owner : String\n    -number : String\n    -balance : double\n    +deposit(amount)\n    +withdraw(amount)\n  }\n  class SavingAccount {\n    -annualInterestRate : double\n    +monthlyInterest() double\n  }\n  Account <|-- SavingAccount",
+   "note": "Phần thiết kế chi tiết (tên attribute/method) chỉ là gợi ý; đề bài chỉ yêu cầu vẽ class diagram và cài đặt Java theo mô tả."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Aggregation",
+   "def": "Class mới chứa object của class có sẵn (has-a / is-a-part-of); tái sử dụng qua object."
+  },
+  {
+   "term": "Whole / Member (part) class",
+   "def": "Whole (aggregate) là class chứa; member là class thành phần được chứa."
+  },
+  {
+   "term": "Multiplicity",
+   "def": "Bội số quan hệ ở hai đầu: 1, 2, 0..1, 2..4, * (bất kỳ); mặc định 1."
+  },
+  {
+   "term": "Inheritance",
+   "def": "Tạo class mới bằng cách mở rộng class có sẵn; quan hệ is-a-kind-of."
+  },
+  {
+   "term": "Superclass / Subclass",
+   "def": "Superclass (parent, base) là class được kế thừa; subclass (child, derived) là class kế thừa."
+  },
+  {
+   "term": "extends",
+   "def": "Từ khoá khai báo kế thừa: class Square extends Quadrangle."
+  },
+  {
+   "term": "protected",
+   "def": "Truy cập được từ chính class, class con và các class cùng package."
+  },
+  {
+   "term": "super(...)",
+   "def": "Gọi constructor của class cha; phải là lệnh đầu tiên trong constructor con."
+  },
+  {
+   "term": "Method overriding",
+   "def": "Class con định nghĩa lại hành vi kế thừa từ class cha (redefinition)."
+  },
+  {
+   "term": "Extension",
+   "def": "Class con thêm attribute/method mới ngoài những gì kế thừa."
+  },
+  {
+   "term": "Class Object",
+   "def": "Gốc cây phân cấp trong java.lang; mọi class không có cha khác mặc định kế thừa trực tiếp Object."
+  },
+  {
+   "term": "Direct / indirect inheritance",
+   "def": "Direct: kế thừa trực tiếp cha; indirect: kế thừa gián tiếp tổ tiên qua class trung gian."
+  }
+ ],
+ "examTips": [
+  "Phân biệt has-a (aggregation, hình thoi phía whole) và is-a (inheritance, tam giác rỗng phía cha).",
+  "Thứ tự khởi tạo: member object / class cha trước, class con sau; finalize() thì ngược lại (con trước, cha sau).",
+  "Cha chỉ có constructor có tham số -> constructor con bắt buộc gọi super(args) tường minh ở lệnh đầu tiên, nếu không lỗi cannot find symbol.",
+  "Class con không truy cập trực tiếp được private của cha; dùng protected hoặc getter. Constructor, destructor và = không được kế thừa.",
+  "Class không extends gì thì mặc định extends Object; protected: cùng package + class con (kể cả khác package), không phải class không liên quan ở package khác."
+ ],
+ "quiz": [
+  {
+   "q": "Quan hệ giữa Square - Quadrangle và Quadrangle - Point nên mô hình hoá thế nào?",
+   "options": [
+    "Square - Quadrangle: inheritance (is-a); Quadrangle - Point: aggregation (has-a)",
+    "Square - Quadrangle: aggregation; Quadrangle - Point: inheritance",
+    "Cả hai đều là inheritance",
+    "Cả hai đều là aggregation"
+   ],
+   "answer": 0,
+   "explain": "Square là một loại Quadrangle (is-a-kind-of) nên dùng kế thừa; Quadrangle có 4 Point (is-a-part-of / has-a) nên dùng aggregation."
+  },
+  {
+   "q": "Đoạn code sau in ra gì khi chạy new C()?\nclass A { A(){ System.out.print(\"A \"); } }\nclass B extends A { B(){ System.out.print(\"B \"); } }\nclass C extends B { C(){ System.out.print(\"C \"); } }",
+   "options": [
+    "C B A",
+    "A B C",
+    "C",
+    "Lỗi biên dịch vì thiếu super()"
+   ],
+   "answer": 1,
+   "explain": "Mỗi constructor ngầm gọi super() ở dòng đầu, nên chuỗi chạy từ class gốc: A, rồi B, rồi C."
+  },
+  {
+   "q": "Đoạn code sau vì sao lỗi biên dịch?\nclass Quadrangle { Quadrangle(Point p1, Point p2, Point p3, Point p4){ ... } }\nclass Square extends Quadrangle {\n  Square(){ System.out.println(\"Child\"); }\n}",
+   "options": [
+    "Square phải được khai báo abstract",
+    "Constructor của Quadrangle bị kế thừa nên trùng với Square()",
+    "Square() ngầm gọi super() nhưng Quadrangle không có constructor không tham số",
+    "Thiếu lệnh import Point"
+   ],
+   "answer": 2,
+   "explain": "Khi cha không có constructor mặc định, constructor con phải gọi tường minh super(p1,p2,p3,p4) ở lệnh đầu tiên; nếu không bị lỗi cannot find symbol Quadrangle()."
+  },
+  {
+   "q": "Cho class Person { private String name; } và class Employee extends Person { String getDetail(){ return name + \"!\"; } }. Cách sửa hợp lý nhất là gì?",
+   "options": [
+    "Thêm super() vào đầu getDetail()",
+    "Dùng super.name thay cho name",
+    "Đổi Employee thành implements Person",
+    "Đổi name thành protected (hoặc dùng getName() ở Person)"
+   ],
+   "answer": 3,
+   "explain": "name là private nên class con không truy cập trực tiếp được, kể cả qua super.name. protected hoặc getter public mới truy cập được."
+  },
+  {
+   "q": "Đoạn code sau in ra gì khi chạy new B(1)?\nclass A {\n  A(){ System.out.print(\"A1 \"); }\n  A(int x){ System.out.print(\"A2 \"); }\n}\nclass B extends A {\n  B(){ super(5); System.out.print(\"B1 \"); }\n  B(int y){ System.out.print(\"B2 \"); }\n}",
+   "options": [
+    "A2 B2",
+    "A2 B1",
+    "A1 B2",
+    "A1 B1"
+   ],
+   "answer": 2,
+   "explain": "B(int) không có super(...) tường minh nên ngầm gọi super() = A() in \"A1 \", rồi mới in \"B2 \". Nếu gọi new B() mới ra \"A2 B1\"."
+  },
+  {
+   "q": "Một class Dog khai báo không có từ khoá extends. Phát biểu nào đúng?",
+   "options": [
+    "Dog mặc định là con trực tiếp của class Object trong java.lang",
+    "Dog không có class cha nào",
+    "Dog phải kế thừa từ String",
+    "Dog chỉ có cha khi dùng implements"
+   ],
+   "answer": 0,
+   "explain": "Nếu không khai báo cha, class mặc định extends Object, gốc của cây phân cấp và cung cấp toString(), equals()..."
+  },
+  {
+   "q": "Cho C extends B extends A (các class có finalize()). Khi gc thu hồi một object C, thứ tự gọi finalize() là gì?",
+   "options": [
+    "A, rồi B, rồi C",
+    "finalize() của C, rồi B, rồi A",
+    "Chỉ finalize() của C",
+    "Thứ tự ngẫu nhiên, không liên quan đến cây kế thừa"
+   ],
+   "answer": 1,
+   "explain": "Theo slide, thứ tự gọi finalize() ngược với thứ tự gọi constructor: class dẫn xuất trước, rồi tới class cha."
+  },
+  {
+   "q": "Class Person ở package abc có thành viên protected String name. Class nào KHÔNG truy cập được name trực tiếp?",
+   "options": [
+    "Class Employee extends Person ở package khác",
+    "Class Report ở cùng package abc",
+    "Class Manager extends Person ở cùng package abc",
+    "Class Helper ở package khác, không kế thừa Person"
+   ],
+   "answer": 3,
+   "explain": "protected cho phép: chính class, class con (cùng hoặc khác package) và các class cùng package. Class không liên quan ở package khác thì không."
+  },
+  {
+   "q": "Cách biểu diễn đúng trong UML?",
+   "options": [
+    "Aggregation: hình thoi ở đầu class part; Inheritance: tam giác rỗng ở đầu class con",
+    "Aggregation: tam giác rỗng ở đầu class whole; Inheritance: hình thoi ở đầu class cha",
+    "Aggregation: hình thoi ở đầu class whole; Inheritance: tam giác rỗng ở đầu class cha",
+    "Cả hai đều dùng mũi tên nét đứt"
+   ],
+   "answer": 2,
+   "explain": "Aggregation dùng diamond ở phía whole (cùng multiplicity); inheritance dùng empty triangle trỏ về class cha."
+  },
+  {
+   "q": "Đoạn code sau in ra gì khi chạy new Car()?\nclass Engine { Engine(){ System.out.print(\"Engine \"); } }\nclass Car {\n  Engine e = new Engine();\n  Car(){ System.out.print(\"Car \"); }\n}",
+   "options": [
+    "Car Engine",
+    "Engine Car",
+    "Car",
+    "Engine"
+   ],
+   "answer": 1,
+   "explain": "Trong aggregation, member object được khởi tạo trước khi chạy thân constructor của class whole nên in \"Engine \" rồi \"Car \"."
+  }
+ ]
+}

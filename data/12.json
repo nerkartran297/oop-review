@@ -1,0 +1,306 @@
+{
+ "id": "12",
+ "title": "Exception and Exception Handler",
+ "tagline": "Xử lý ngoại lệ trong Java: try/catch/finally, throw/throws, phân cấp Throwable và tự định nghĩa exception.",
+ "summary": "Exception là sự kiện bất thường làm gián đoạn luồng chạy bình thường; nếu không xử lý, chương trình thoát ngay. Cách xử lý lỗi kiểu cổ điển (mã lỗi, cờ) làm code rối và dễ bị bỏ sót, còn Java dùng mô hình hướng đối tượng: exception là đối tượng của lớp con của Throwable, tách code chính khỏi code xử lý lỗi bằng try/catch/finally. Có hai cách xử lý: bắt ngay bằng try-catch hoặc uỷ quyền cho nơi gọi bằng throws/throw, exception lan truyền ngược theo call stack. Khi override phương thức, lớp con không được ném exception mới rộng hơn lớp cha. Có thể tự định nghĩa exception bằng cách kế thừa Exception.",
+ "sections": [
+  {
+   "heading": "1. Exception là gì và xử lý lỗi cổ điển",
+   "points": [
+    "Exception = exceptional event: sự kiện xảy ra khi chạy chương trình và phá vỡ luồng thực thi mong đợi; là một dạng lỗi đặc biệt cho kết quả không mong muốn.",
+    "Nếu exception không được xử lý, chương trình thoát ngay lập tức và quyền điều khiển trả về hệ điều hành (OS).",
+    "Cách cổ điển: viết code xử lý ngay tại chỗ có lỗi, gửi trạng thái lên tầng trên qua tham số, giá trị trả về hoặc biến toàn cục (flag).",
+    "Nhược điểm: chương trình phức tạp hơn; không phải lúc nào cũng đủ thông tin để xử lý; có lỗi không cần xử lý; dễ hiểu nhầm, khó đọc.",
+    "Khó kiểm soát mọi trường hợp (lỗi số học, bộ nhớ...); lập trình viên hay quên xử lý (thiếu kinh nghiệm hoặc cố tình bỏ qua)."
+   ],
+   "code": "int devide(int num, int denom, int *error)\n{\n    if (denom != 0){\n        *error = 0;\n        return num/denom;\n    } else {\n        *error = 1;\n        return 0;\n    }\n}",
+   "note": "Ví dụ C ở trên: lỗi báo qua tham số error (flag), người gọi có thể quên kiểm tra."
+  },
+  {
+   "heading": "2. Mục tiêu và mô hình xử lý exception",
+   "points": [
+    "Mục tiêu: chương trình đáng tin cậy hơn, tránh kết thúc bất ngờ.",
+    "Tách khối code có thể gây exception khỏi khối code xử lý exception (tách logic chính và xử lý lỗi).",
+    "Lập trình cổ điển: hàm readFile() lồng nhiều if/else với errorCode, không tách logic chính khỏi xử lý lỗi.",
+    "Cơ chế exception: tập trung viết code luồng chính (try) rồi xử lý ngoại lệ ở nơi khác (các khối catch).",
+    "Exception phải được xử lý tại phương thức gây ra nó, hoặc uỷ quyền (delegate) cho phương thức gọi nó.",
+    "Cách tiếp cận hướng đối tượng: đóng gói điều kiện bất thường vào một object; khi exception xảy ra, object tương ứng được tạo và lưu toàn bộ thông tin chi tiết về exception.",
+    "Cơ chế hiệu quả: tách luồng điều khiển bất thường khỏi luồng bình thường."
+   ],
+   "code": "readFile() {\n  try {\n    open the file;\n    determine its size;\n    allocate that much memory;\n    read the file into memory;\n    close the file;\n  } catch (fileOpenFailed) {\n    doSomething;\n  } catch (sizeDeterminationFailed) {\n    doSomething;\n  } catch (memoryAllocationFailed) {\n    doSomething;\n  } catch (readFailed) {\n    doSomething;\n  } catch (fileCloseFailed) {\n    doSomething;\n  }\n}"
+  },
+  {
+   "heading": "3. Exception handling trong Java: try/catch",
+   "points": [
+    "Java xử lý exception theo mô hình hướng đối tượng: mọi exception là đối tượng của lớp dẫn xuất từ Throwable (hoặc lớp con của nó).",
+    "Object này mang thông tin (loại và trạng thái chương trình) từ nơi xảy ra exception tới nơi xử lý.",
+    "5 từ khoá: try, catch, finally, throw, throws.",
+    "try {...}: khối code có thể gây exception; catch (ExceptionType e) {...}: bắt và xử lý exception; ExceptionType phải là hậu duệ của Throwable.",
+    "Không xử lý: new args[0] khi không có tham số -> ArrayIndexOutOfBoundsException và chương trình dừng.",
+    "Ví dụ chia cho 0: try bọc lời gọi calculate(9,0), catch(Exception e) in e.toString() (hoặc e.getMessage())."
+   ],
+   "code": "try {\n    // Code block that might cause exception\n}\ncatch (ExceptionType e) {\n    // Handling exception\n}\n\nclass NoException {\n    public static void main(String args[]) {\n        String text = args[0];   // ném ArrayIndexOutOfBoundsException nếu không có tham số\n        System.out.println(text);\n    }\n}\n\nclass ArgExceptionDemo {\n    public static void main(String args[]) {\n        try {\n            String text = args[0];\n            System.out.println(text);\n        } catch (Exception e) {\n            System.out.println(\"Hay nhap tham so khi chay!\");\n        }\n    }\n}\n\npublic class ChiaCho0Demo {\n    public static void main(String args[]) {\n        try {\n            int num = calculate(9, 0);\n            System.out.println(num);\n        } catch (Exception e) {\n            System.err.println(\"Co loi xay ra: \" + e.toString());\n        }\n    }\n    static int calculate(int no, int no1) {\n        int num = no / no1;   // ArithmeticException: / by zero\n        return num;\n    }\n}",
+   "note": "Trong try, câu lệnh sau điểm ném exception sẽ KHÔNG chạy; điều khiển nhảy sang catch phù hợp."
+  },
+  {
+   "heading": "4. Cây phân cấp exception: Throwable, Error, Exception, RuntimeException",
+   "points": [
+    "Throwable là lớp cơ sở (tổ tiên) của mọi exception; con trực tiếp: Error và Exception.",
+    "Error: lỗi rất nghiêm trọng, chương trình không kiểm soát được (unchecked, 'un-recoverable'); không cần kiểm tra trong code. Ví dụ VirtualMachineError (OutOfMemoryError, StackOverflowError, InternalError, UnknownError), ThreadDeath, LinkageError.",
+    "Exception: lớp cơ sở cho các lỗi có thể kiểm soát; nên/phải được bắt và xử lý hoặc uỷ quyền. Người dùng tạo exception riêng bằng cách kế thừa Exception.",
+    "RuntimeException (con của Exception): xuất hiện khi JVM đang chạy; không bắt buộc phải catch dù có thể xảy ra lỗi; không nên tự viết exception kế thừa từ lớp này (theo slide).",
+    "Con của RuntimeException: NullPointerException, ClassCastException, ArithmeticException, IndexOutOfBoundsException (ArrayIndexOutOfBounds, StringIndexOutOfBounds), IllegalArgumentException (NumberFormatException, InvalidParameterException), BufferOverflowException.",
+    "Các lớp con khác của Exception (checked): ClassNotFoundException, SQLException, java.io.IOException (FileNotFoundException, EOFException).",
+    "Throwable lưu một String thông tin chi tiết. Các hàm cơ bản: new Throwable(String s), String getMessage(), toString() (mô tả ngắn), void printStackTrace() (in tên, loại, vị trí...)."
+   ],
+   "mermaid": "graph TD\n  Object --> Throwable\n  Throwable --> Error\n  Throwable --> Exception\n  Error --> VirtualMachineError\n  VirtualMachineError --> OutOfMemoryError\n  Exception --> IOException\n  Exception --> SQLException\n  Exception --> RuntimeException\n  IOException --> FileNotFoundException\n  RuntimeException --> NullPointerException\n  RuntimeException --> ArithmeticException\n  RuntimeException --> IllegalArgumentException\n  IllegalArgumentException --> NumberFormatException",
+   "code": "import java.io.InputStreamReader;\nimport java.io.IOException;\npublic class HelloWorld {\n    public static void main(String[] args) {\n        InputStreamReader isr = new InputStreamReader(System.in);\n        try {\n            System.out.print(\"Nhap vao 1 ky tu: \");\n            char c = (char) isr.read();\n            System.out.println(\"Ky tu vua nhap: \" + c);\n        } catch (IOException ioe) {\n            ioe.printStackTrace();\n        }\n    }\n}",
+   "note": "Checked = Exception và con của nó TRỪ RuntimeException (bắt buộc catch/throws, vd IOException, SQLException). Unchecked = Error + RuntimeException và con (vd NullPointerException, ArithmeticException). Slide viết nhầm 'getString()'; tên đúng là toString()."
+  },
+  {
+   "heading": "5. Nested try-catch và multiple catch",
+   "points": [
+    "Nested try-catch: một phần nhỏ code gây lỗi nhưng cả khối lớn có thể gây lỗi khác -> dùng các exception handler lồng nhau; try bên trong được thực hiện trước.",
+    "Multiple catch: một khối code có thể gây nhiều exception -> dùng nhiều khối catch.",
+    "Quy tắc thứ tự: ExceptionType1 (catch trước) phải là lớp con hoặc cùng cấp với ExceptionType2 (catch sau) -> catch lớp con trước, lớp cha sau.",
+    "Nếu để lớp cha (Exception) trước lớp con (NumberFormatException) -> lỗi biên dịch: exception has already been caught.",
+    "Có thể dùng catch(Throwable e) cuối cùng để bắt tất cả (catch all).",
+    "Ví dụ FileReader: constructor có thể ném FileNotFoundException, read() có thể ném IOException; FileNotFoundException là con của IOException nên phải catch trước."
+   ],
+   "code": "// Nested\ntry {\n    // May cause IOException\n    try {\n        // May cause NumberFormatException\n    } catch (NumberFormatException e1) {\n        // Handle NumberFormatException\n    }\n} catch (IOException e2) {\n    // Handle IOException\n}\n\n// SAI: lớp cha bắt trước lớp con\n} catch (Exception e1) {\n    System.out.println(\"Hay nhap canh cua hv!\");\n} catch (NumberFormatException e2) {   // Error: has already been caught\n    System.out.println(\"Not a number!\");\n}\n\n// ĐÚNG\nclass MultipleCatch1 {\n    public static void main(String args[]) {\n        try {\n            String num = args[0];\n            int numValue = Integer.parseInt(num);\n            System.out.println(\"Dien tich hv la: \" + numValue * numValue);\n        } catch (ArrayIndexOutOfBoundsException e1) {\n            System.out.println(\"Hay nhap canh cua hv!\");\n        } catch (NumberFormatException e2) {\n            System.out.println(\"Hay nhap 1 so!\");\n        }\n    }\n}",
+   "note": "Hay thi: thứ tự catch. Lớp con trước, lớp cha sau; ngược lại là lỗi biên dịch."
+  },
+  {
+   "heading": "6. Khối finally",
+   "points": [
+    "finally đảm bảo các việc cần thiết luôn được thực hiện: đóng file, socket, connection, giải phóng tài nguyên...",
+    "Luôn chạy dù exception xảy ra hay không: không có exception -> try rồi finally; có exception -> try, catch rồi finally.",
+    "Cú pháp: có try thì phải có ít nhất một catch hoặc finally (hoặc cả hai).",
+    "Ví dụ StrExceptionDemo: str là null nên str.length() ném NullPointerException; 'After exception' không in.",
+    "Slide minh hoạ openFile: đóng file trong finally; lưu ý biến reader phải được khai báo bên ngoài try mới dùng được trong finally (và close() cũng có thể ném IOException)."
+   ],
+   "code": "try {\n    // May cause exceptions\n}\ncatch (ExceptionType e) {\n    // Handle exceptions\n}\nfinally {\n    /* Necessary tasks for all cases:\n       exception is raised or not */\n}\n\nclass StrExceptionDemo {\n    static String str;\n    public static void main(String s[]) {\n        try {\n            System.out.println(\"Before exception\");\n            staticLengthmethod();\n            System.out.println(\"After exception\");\n        }\n        catch (NullPointerException ne) {\n            System.out.println(\"There is an error\");\n        }\n        finally {\n            System.out.println(\"In finally\");\n        }\n    }\n    static void staticLengthmethod() {\n        System.out.println(str.length());\n    }\n}\n// In ra: Before exception / There is an error / In finally",
+   "note": "finally chạy cả khi try có return (nó chạy trước khi method thực sự trả về). Output ví dụ trên: Before exception, There is an error, In finally."
+  },
+  {
+   "heading": "7. Uỷ quyền exception: throw, throws và propagation",
+   "points": [
+    "Hai cách xử lý: xử lý ngay bằng try-catch (finally nếu cần), hoặc uỷ quyền cho nơi gọi bằng throw và throws.",
+    "throws ở phần khai báo method: báo cho nơi gọi biết method có thể gây exception ExceptionType.",
+    "throw anExceptionObject trong thân method: ném exception khi cần.",
+    "Nếu method có code ném exception thì phải khai báo throws đúng exception đó hoặc lớp cha của nó, nếu không lỗi biên dịch: unreported exception ...; must be caught or declared to be thrown.",
+    "Method không khai báo exception sẽ ném RuntimeException (RuntimeException được uỷ quyền cho JVM, không bắt buộc khai báo).",
+    "Nơi gọi method có khai báo exception (trừ RuntimeException) phải: uỷ quyền tiếp cho nơi gọi nó, hoặc catch exception đó (hoặc lớp cha) và xử lý bằng try-catch (finally nếu cần).",
+    "Một method có thể throws nhiều exception, phân cách bằng dấu phẩy.",
+    "Exception propagation: C() ném exception mà không xử lý thì nơi xử lý là B() (nơi gọi C); B() không xử lý thì tới A(); đến main() mà vẫn không xử lý thì chương trình bị ngắt.",
+    "Lợi ích: dễ dùng, code dễ đọc và tin cậy; đưa điều khiển tới nơi có thể xử lý; ném nhiều loại; tách xử lý lỗi khỏi code chính; không bỏ sót exception; phân nhóm exception."
+   ],
+   "code": "public void myMethod(int param) throws Exception {\n    if (param < 10) {\n        throw new Exception(\"Too low!\");\n    }\n}\n\n// Thiếu throws -> lỗi biên dịch:\n// unreported exception java.lang.Exception; must be caught or declared to be thrown\npublic void myMethod2(int param) {\n    if (param < 10) {\n        throw new Exception(\"Too low!\");   // ERROR\n    }\n}\n\n// RuntimeException: không cần khai báo\nclass Test {\n    public void myMethod(int param) {\n        if (param < 10) {\n            throw new RuntimeException(\"Too low!\");\n        }\n    }\n}\n\n// main gọi calculate(...) throws Exception mà không catch -> lỗi biên dịch.\n// Sửa: bọc try-catch trong main\npublic class DelegateExceptionDemo {\n    public static void main(String args[]) {\n        try {\n            int num = calculate(9, 3);\n            System.out.println(\"Lan 1: \" + num);\n            num = calculate(9, 0);\n            System.out.println(\"Lan 2: \" + num);\n        } catch (Exception e) {\n            System.out.println(e.getMessage());\n        }\n    }\n    static int calculate(int no, int no1) throws Exception {\n        if (no1 == 0)\n            throw new ArithmeticException(\"Cannot divide by 0!\");\n        int num = no / no1;\n        return num;\n    }\n}\n// In ra: Lan 1: 3 / Cannot divide by 0!",
+   "mermaid": "graph TD\n  main --> A\n  A --> B\n  B --> C\n  C -->|throws exception| B\n  B -->|not handled| A\n  A -->|not handled| main",
+   "note": "throw (động từ, ném 1 đối tượng, trong thân method) khác throws (khai báo trên chữ ký method, liệt kê loại exception). Dù ném ArithmeticException (unchecked), khai báo 'throws Exception' vẫn bắt buộc nơi gọi catch/throws vì kiểu khai báo là Exception (checked)."
+  },
+  {
+   "heading": "8. Kế thừa và uỷ quyền exception khi override",
+   "points": [
+    "Khi override method của lớp cha, method ở lớp con không được ném bất kỳ exception mới nào.",
+    "Method override chỉ được ném tập exception là/giống/tập con của tập exception lớp cha ném.",
+    "Ví dụ lỗi: cha throws EOFException, con throws IOException (rộng hơn) -> ERROR.",
+    "Ví dụ hợp lệ: cha throws IOException, con throws EOFException (hẹp hơn) -> OK."
+   ],
+   "code": "class Disk {\n    void readFile() throws EOFException {}\n}\nclass FloppyDisk extends Disk {\n    void readFile() throws IOException {}   // ERROR!\n}\n\nclass Disk {\n    void readFile() throws IOException {}\n}\nclass FloppyDisk extends Disk {\n    void readFile() throws EOFException {}  // OK\n}",
+   "note": "Quy tắc: override có thể hẹp hơn hoặc không throws gì, không được rộng hơn / thêm checked exception mới."
+  },
+  {
+   "heading": "9. User-defined exception",
+   "points": [
+    "Các exception có sẵn không kiểm soát hết mọi lỗi -> cần exception do người dùng định nghĩa.",
+    "Kế thừa từ Exception hoặc một lớp con của nó; có đầy đủ phương thức của Throwable.",
+    "Thường cung cấp constructor (String msg) gọi super(msg) và constructor (String msg, Throwable cause) gọi super(msg, cause).",
+    "Dùng: khai báo throws MyException trên method, ném bằng throw new MyException(...), bắt bằng catch (MyException e).",
+    "Bài tập slide: sửa copyFile() để ném 2 exception: MyException nếu hai tên file bằng nhau và IOException nếu có lỗi khi copy (-> khai báo throws MyException, IOException).",
+    "Trong ví dụ Test: catch MyException trước, catch Exception sau (đúng thứ tự con trước cha)."
+   ],
+   "code": "public class MyException extends Exception {\n    public MyException(String msg) {\n        super(msg);\n    }\n    public MyException(String msg, Throwable cause) {\n        super(msg, cause);\n    }\n}\n\npublic class FileExample {\n    public void copyFile(String fName1, String fName2) throws MyException {\n        if (fName1.equals(fName2))\n            throw new MyException(\"File trung ten\");\n        // Copy file\n        System.out.println(\"Copy completed\");\n    }\n}\n\npublic class Test {\n    public static void main(String[] args) {\n        FileExample obj = new FileExample();\n        try {\n            String a = args[0];\n            String b = args[1];\n            obj.copyFile(a, b);\n        } catch (MyException e1) {\n            System.out.println(e1.getMessage());\n        } catch (Exception e2) {\n            System.out.println(e2.toString());\n        }\n    }\n}",
+   "note": "MyException extends Exception là checked exception: method ném nó phải throws, nơi gọi phải catch hoặc throws."
+  },
+  {
+   "heading": "10. Mở rộng (ngoài slide, Java 7+): multi-catch và try-with-resources",
+   "points": [
+    "Multi-catch: catch (IOException | NumberFormatException e) {...} gộp nhiều loại vào một khối; các loại trong dấu | không được có quan hệ cha-con với nhau.",
+    "try-with-resources: try (Resource r = new Resource()) {...} - resource phải implements AutoCloseable; close() được gọi tự động, theo thứ tự ngược với thứ tự khai báo, kể cả khi có exception.",
+    "Dùng try-with-resources thay cho đóng file thủ công trong finally (tránh lỗi như reader.close() không truy cập được biến khai báo trong try)."
+   ],
+   "code": "try (BufferedReader br = new BufferedReader(new FileReader(\"someFile\"))) {\n    System.out.println(br.readLine());\n} catch (IOException | NumberFormatException e) {\n    System.out.println(\"Error: \" + e.getMessage());\n}\n// br tự động được đóng, không cần finally",
+   "note": "Phần này không có trong slide; được thêm để đầy đủ kiến thức Java hiện đại (đúng với Java 7+)."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Exception",
+   "def": "Sự kiện bất thường khi chạy làm phá vỡ luồng thực thi mong đợi; trong Java là đối tượng của lớp con Throwable."
+  },
+  {
+   "term": "Throwable",
+   "def": "Lớp cha của mọi exception/error; có getMessage(), toString(), printStackTrace()."
+  },
+  {
+   "term": "Error",
+   "def": "Lỗi nghiêm trọng, không phục hồi (OutOfMemoryError, StackOverflowError); unchecked."
+  },
+  {
+   "term": "RuntimeException",
+   "def": "Con của Exception, unchecked: không bắt buộc catch/khai báo (NullPointerException, ArithmeticException...)."
+  },
+  {
+   "term": "Checked exception",
+   "def": "Exception (không phải RuntimeException) bắt buộc phải catch hoặc khai báo throws, vd IOException, SQLException."
+  },
+  {
+   "term": "try / catch",
+   "def": "try bao khối code có thể ném exception; catch bắt và xử lý đúng loại exception."
+  },
+  {
+   "term": "finally",
+   "def": "Khối luôn chạy dù có exception hay không, dùng để giải phóng tài nguyên."
+  },
+  {
+   "term": "throw",
+   "def": "Từ khoá ném một đối tượng exception trong thân method."
+  },
+  {
+   "term": "throws",
+   "def": "Khai báo trên chữ ký method các exception mà method có thể uỷ quyền cho nơi gọi."
+  },
+  {
+   "term": "Exception propagation",
+   "def": "Exception không được xử lý sẽ lan ngược lên call stack (C -> B -> A -> main); tới main mà không xử lý thì chương trình dừng."
+  },
+  {
+   "term": "User-defined exception",
+   "def": "Lớp tự định nghĩa kế thừa Exception (hoặc lớp con) để biểu diễn lỗi riêng của ứng dụng."
+  },
+  {
+   "term": "try-with-resources",
+   "def": "(Java 7+, ngoài slide) try (...) tự động close() resource AutoCloseable."
+  }
+ ],
+ "examTips": [
+  "Thứ tự catch: lớp con trước, lớp cha sau; để Exception trước NumberFormatException là lỗi biên dịch ('has already been caught').",
+  "Checked (Exception trừ RuntimeException, vd IOException) bắt buộc catch hoặc throws; unchecked (Error, RuntimeException) thì không. throw ném đối tượng trong thân method, throws khai báo trên chữ ký.",
+  "Trace thứ tự try -> catch -> finally: câu lệnh sau điểm ném trong try bị bỏ qua, finally luôn chạy (kể cả khi try có return), code sau cả khối try-catch-finally vẫn chạy nếu exception đã được catch.",
+  "Override: method con không được throws exception mới/rộng hơn method cha (cha IOException -> con EOFException OK; cha EOFException -> con IOException ERROR).",
+  "Tự định nghĩa exception bằng extends Exception (checked) với constructor gọi super(msg); phải throws ở method ném và catch/throws ở nơi gọi."
+ ],
+ "quiz": [
+  {
+   "q": "Chương trình sau in ra gì?\nclass StrExceptionDemo {\n  static String str;\n  public static void main(String[] s) {\n    try {\n      System.out.println(\"Before exception\");\n      System.out.println(str.length());\n      System.out.println(\"After exception\");\n    } catch (NullPointerException ne) {\n      System.out.println(\"There is an error\");\n    } finally {\n      System.out.println(\"In finally\");\n    }\n  }\n}",
+   "options": [
+    "Before exception / There is an error / In finally",
+    "Before exception / After exception / In finally",
+    "Before exception / In finally",
+    "Before exception / There is an error"
+   ],
+   "answer": 0,
+   "explain": "str là null nên str.length() ném NullPointerException: bỏ qua 'After exception', chạy catch rồi finally."
+  },
+  {
+   "q": "Đoạn code in ra gì?\nstatic int f() {\n  try { return 1; }\n  finally { System.out.print(\"F\"); }\n}\npublic static void main(String[] a) {\n  System.out.println(f());\n}",
+   "options": [
+    "1F",
+    "F1",
+    "1",
+    "F"
+   ],
+   "answer": 1,
+   "explain": "finally luôn chạy trước khi method thực sự trả về, nên in 'F' trước, sau đó println in giá trị trả về 1 -> 'F1'."
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\ntry {\n  int x = Integer.parseInt(\"abc\");\n} catch (Exception e) {\n  System.out.println(\"E\");\n} catch (NumberFormatException e) {\n  System.out.println(\"N\");\n}",
+   "options": [
+    "In ra E",
+    "In ra N",
+    "Lỗi biên dịch: NumberFormatException has already been caught",
+    "In ra E rồi N"
+   ],
+   "answer": 2,
+   "explain": "Lớp cha Exception bắt trước lớp con NumberFormatException nên catch thứ hai không bao giờ đạt tới -> lỗi biên dịch. Phải catch lớp con trước."
+  },
+  {
+   "q": "Exception nào sau đây là checked exception (bắt buộc catch hoặc khai báo throws)?",
+   "options": [
+    "NullPointerException",
+    "ArithmeticException",
+    "java.io.IOException",
+    "ArrayIndexOutOfBoundsException"
+   ],
+   "answer": 2,
+   "explain": "IOException kế thừa Exception nhưng không thuộc RuntimeException nên là checked. Ba loại còn lại là con của RuntimeException (unchecked)."
+  },
+  {
+   "q": "Phát biểu nào về throw và throws là đúng?",
+   "options": [
+    "throw ném một đối tượng exception trong thân method; throws khai báo các exception trên chữ ký method",
+    "throws ném đối tượng exception; throw khai báo trên chữ ký method",
+    "Cả hai đều dùng để bắt exception như catch",
+    "throw chỉ dùng được với RuntimeException, throws chỉ dùng với Error"
+   ],
+   "answer": 0,
+   "explain": "Slide: throws ở phần khai báo method báo cho nơi gọi biết có thể gây exception; throw anExceptionObject trong thân hàm để ném."
+  },
+  {
+   "q": "Cho class A { void m() throws IOException {} }. Khai báo override nào ở class B extends A là hợp lệ?",
+   "options": [
+    "void m() throws Exception {}",
+    "void m() throws FileNotFoundException {}",
+    "void m() throws IOException, SQLException {}",
+    "void m() throws Throwable {}"
+   ],
+   "answer": 1,
+   "explain": "Method override chỉ được ném exception giống hoặc hẹp hơn (tập con) của lớp cha. FileNotFoundException là con của IOException; các lựa chọn khác rộng hơn hoặc thêm exception mới."
+  },
+  {
+   "q": "Cho 'class MyException extends Exception'. Method void run() { throw new MyException(\"x\"); } không có khối try-catch hay throws. Kết quả?",
+   "options": [
+    "Biên dịch được; lỗi chỉ xuất hiện khi chạy",
+    "Biên dịch được vì MyException là RuntimeException",
+    "Lỗi biên dịch: unreported exception; must be caught or declared to be thrown",
+    "Biên dịch được nhưng JVM tự bắt exception"
+   ],
+   "answer": 2,
+   "explain": "MyException kế thừa Exception (không phải RuntimeException) nên là checked: phải catch hoặc khai báo throws MyException."
+  },
+  {
+   "q": "Chương trình in ra gì?\ntry {\n  System.out.print(\"A\");\n  int x = 5 / 0;\n  System.out.print(\"B\");\n} catch (ArithmeticException e) {\n  System.out.print(\"C\");\n} finally {\n  System.out.print(\"D\");\n}\nSystem.out.print(\"E\");",
+   "options": [
+    "ABCDE",
+    "ACD",
+    "ABDE",
+    "ACDE"
+   ],
+   "answer": 3,
+   "explain": "In A, 5/0 ném ArithmeticException nên bỏ qua B; catch in C; finally in D; exception đã được xử lý nên chương trình tiếp tục in E."
+  },
+  {
+   "q": "Chương trình in ra gì?\nstatic void c() { throw new RuntimeException(\"x\"); }\nstatic void b() { System.out.print(\"b1 \"); c(); System.out.print(\"b2 \"); }\nstatic void a() {\n  try { b(); }\n  catch (RuntimeException e) { System.out.print(\"a:\" + e.getMessage() + \" \"); }\n}\npublic static void main(String[] args) { a(); System.out.print(\"end\"); }",
+   "options": [
+    "b1 a:x end",
+    "b1 b2 a:x end",
+    "b1 a:x",
+    "b1 b2 end"
+   ],
+   "answer": 0,
+   "explain": "c() ném RuntimeException, b() không xử lý nên b2 bị bỏ qua, exception lan truyền lên a() và bị catch (in 'a:x'); sau đó main in 'end'."
+  },
+  {
+   "q": "(Ngoài slide, Java 7+) Chương trình in ra gì?\nclass R implements AutoCloseable {\n  String n;\n  R(String n) { this.n = n; System.out.print(\"open\" + n + \" \"); }\n  public void close() { System.out.print(\"close\" + n + \" \"); }\n}\ntry (R a = new R(\"1\"); R b = new R(\"2\")) {\n  System.out.print(\"body \");\n}",
+   "options": [
+    "open1 open2 body close1 close2",
+    "open1 body close1 open2 close2",
+    "open1 open2 body close2 close1",
+    "open1 open2 close2 close1 body"
+   ],
+   "answer": 2,
+   "explain": "Resource mở theo thứ tự khai báo, body chạy, rồi tự động close() theo thứ tự ngược lại: close2 trước close1."
+  }
+ ]
+}

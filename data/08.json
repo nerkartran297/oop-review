@@ -1,0 +1,261 @@
+{
+ "id": "08",
+ "title": "Abstract Class and Interface",
+ "tagline": "Override method, abstract class và interface để thiết kế hệ thống phân cấp trừu tượng trong Java (đơn kế thừa + nhiều interface).",
+ "summary": "Bài này nhắc lại overriding (cùng signature giữa class cha và con) cùng quy tắc về kiểu trả về và quyền truy cập, và cách dùng this/super. Tiếp theo là abstract class: class không thể new, có thể chứa abstract method và bắt class con cụ thể phải cài đặt. Java chỉ có đơn kế thừa nên tránh được xung đột tên và kế thừa lặp của đa kế thừa; thay vào đó dùng interface. Interface là hợp đồng gồm các public abstract method và hằng static final, một class có thể implements nhiều interface.",
+ "sections": [
+  {
+   "heading": "1. Re-definition / Overriding",
+   "points": [
+    "Class con có thể định nghĩa method trùng tên với method của class cha.",
+    "Cùng tên nhưng khác signature (số lượng hoặc kiểu tham số) => Method Overloading.",
+    "Cùng tên và cùng signature => Re-definition / Overriding (Method Redefine/Override).",
+    "Overriding method sẽ thay thế hoặc bổ sung chi tiết cho method bị override ở class cha.",
+    "Đối tượng của class con sẽ dùng method đã được định nghĩa lại."
+   ],
+   "code": "class Shape {\n  protected String name;\n  Shape(String n) { name = n; }\n  public String getName() { return name; }\n  public float calculateArea() { return 0.0f; }\n}\nclass Circle extends Shape {\n  private int radius;\n  Circle(String n, int r) { super(n); radius = r; }\n  public float calculateArea() {\n    float area = (float) (3.14 * radius * radius);\n    return area;\n  }\n}\nclass Square extends Shape {\n  private int side;\n  Square(String n, int s) { super(n); side = s; }\n  public float calculateArea() {\n    float area = (float) side * side;\n    return area;\n  }\n}\nclass Triangle extends Shape {\n  private int base, height;\n  Triangle(String n, int b, int h) { super(n); base = b; height = h; }\n  public float calculateArea() {\n    float area = 0.5f * base * height;\n    return area;\n  }\n}",
+   "note": "Phân biệt: overloading = cùng tên, KHÁC tham số; overriding = cùng tên, CÙNG tham số (và kiểu trả về) giữa class cha và class con."
+  },
+  {
+   "heading": "2. this và super",
+   "points": [
+    "this và super dùng được với thuộc tính/method non-static và với constructor.",
+    "this: tìm method/thuộc tính trong class hiện tại.",
+    "super: tìm method/thuộc tính trong class cha trực tiếp.",
+    "Từ khóa super cho phép tái sử dụng source code của class cha trong class con (vd: gọi super.getDetail() rồi nối thêm thông tin)."
+   ],
+   "code": "package abc;\npublic class Person {\n  private String name;\n  private int age;\n  public String getDetail() {\n    String s = name + \",\" + age;\n    return s;\n  }\n  private void pM() {}\n}\n\nimport abc.Person;\npublic class Employee extends Person {\n  double salary;\n  public String getDetail() {\n    String s = super.getDetail() + \",\" + salary;\n    return s;\n  }\n}"
+  },
+  {
+   "heading": "3. Quy tắc Overriding (Overriding Rules)",
+   "points": [
+    "Method override phải có danh sách tham số giống hệt method gốc (cùng signature).",
+    "Phải có cùng kiểu trả về với method bị override.",
+    "Quyền truy cập KHÔNG được hạn chế hơn class cha: override method protected thì chỉ được là protected hoặc public, không được private.",
+    "Không thể override: method final, method static, method private của class cha."
+   ],
+   "code": "class Parent {\n  public void doSomething() {}\n  protected int doSomething2() { return 0; }\n}\nclass Child extends Parent {\n  protected void doSomething() {}   // loi: quyen truy cap yeu hon (public -> protected)\n  protected void doSomething2() {}  // loi: kieu tra ve khong tuong thich\n}",
+   "note": "Hay thi: access modifier chỉ được giữ nguyên hoặc mở rộng (private < default < protected < public). Đổi kiểu trả về cũng không được."
+  },
+  {
+   "heading": "4. Abstract class",
+   "points": [
+    "Abstract class là class không thể tạo object (new). Thường dùng để định nghĩa 'khái niệm chung', đóng vai trò class cơ sở cho các class 'chi tiết' hơn.",
+    "Khai báo bằng từ khóa abstract. Lớp ngược lại gọi là concrete class.",
+    "Abstract class chưa hoàn chỉnh, thường làm class cha; các class con sẽ bổ sung phần còn thiếu.",
+    "Có thể chứa abstract method: chỉ có signature, không có phần thực thi, vd public abstract float calculateArea();",
+    "Class con phải override (implement) tất cả abstract method của class cha; nếu không thì bản thân nó cũng phải là abstract.",
+    "Class có từ một abstract method trở lên bắt buộc phải là abstract class.",
+    "Abstract class không thể khai báo final hoặc static (vì cần được kế thừa)."
+   ],
+   "code": "Product aProduct = new Product(); // loi bien dich: Product la abstract\n\nabstract class Shape {\n  protected String name;\n  Shape(String n) { name = n; }\n  public String getName() { return name; }\n  public abstract float calculateArea();\n}\nclass Circle extends Shape {\n  private int radius;\n  Circle(String n, int r) { super(n); radius = r; }\n  public float calculateArea() {\n    float area = (float) (3.14 * radius * radius);\n    return area;\n  }\n}",
+   "note": "Abstract class vẫn có constructor (được gọi qua super(...) từ class con) và có thể có method thường lẫn thuộc tính."
+  },
+  {
+   "heading": "5. Ví dụ abstract class: Action và Point",
+   "points": [
+    "Action định nghĩa moveTo() dùng chung (erase -> đổi tọa độ -> draw) nhưng để erase() và draw() là abstract; Circle phải cài đặt chi tiết.",
+    "Abstract class có thể kế thừa abstract class khác (ColoredPoint extends Point) mà không cài plot(); chỉ class cụ thể cuối cùng (SimpleColoredPoint) mới phải override plot()."
+   ],
+   "code": "import java.awt.Graphics;\nabstract class Action {\n  protected int x, y;\n  public void moveTo(Graphics g, int x1, int y1) {\n    erase(g);\n    x = x1; y = y1;\n    draw(g);\n  }\n  public abstract void erase(Graphics g);\n  public abstract void draw(Graphics g);\n}\nclass Circle extends Action {\n  int radius;\n  public Circle(int x, int y, int r) { super(x, y); radius = r; }\n  public void draw(Graphics g) {\n    System.out.println(\"Draw circle at (\" + x + \",\" + y + \")\");\n    g.drawOval(x - radius, y - radius, 2 * radius, 2 * radius);\n  }\n  public void erase(Graphics g) {\n    System.out.println(\"Erase circle at (\" + x + \",\" + y + \")\");\n  }\n}\n\nabstract class Point {\n  private int x, y;\n  public Point(int x, int y) { this.x = x; this.y = y; }\n  public abstract void plot();\n}\nabstract class ColoredPoint extends Point {\n  int color;\n  public ColoredPoint(int x, int y, int color) { super(x, y); this.color = color; }\n}\nclass SimpleColoredPoint extends ColoredPoint {\n  public SimpleColoredPoint(int x, int y, int color) { super(x, y, color); }\n  public void plot() { /* ve diem */ }\n}"
+  },
+  {
+   "heading": "6. Đơn kế thừa và đa kế thừa",
+   "points": [
+    "Multiple inheritance: một class kế thừa nhiều class khác (C++ hỗ trợ).",
+    "Single inheritance: một class chỉ kế thừa một class (Java chỉ hỗ trợ đơn kế thừa) => cần thêm khái niệm Interface.",
+    "Vấn đề của đa kế thừa: (1) xung đột tên thuộc tính/phương thức (vd Animal và FlyingThing cùng có color, getColor() trong Bird); (2) kế thừa lặp (repeated inheritance, kiểu kim cương A -> B, C -> D).",
+    "Cách giải quyết các vấn đề này phụ thuộc vào cài đặt của từng ngôn ngữ."
+   ],
+   "mermaid": "classDiagram\n  class Animal {\n    +color\n    +getColor()\n  }\n  class FlyingThing {\n    +color\n    +getColor()\n  }\n  class Bird\n  Animal <|-- Bird\n  FlyingThing <|-- Bird"
+  },
+  {
+   "heading": "7. Interface: khái niệm và UML",
+   "points": [
+    "Interface là khai báo một tập các public feature và nghĩa vụ (obligations) có tính nhất quán.",
+    "Là 'hợp đồng' (contract) giữa nhà cung cấp và người dùng dịch vụ; vd một Remote Control dùng chung cho TV của Manufacturer A, B, C.",
+    "UML: biểu diễn dạng quả bóng (ball, elided/iconic) hoặc dạng class với stereotype <<interface>> (canonical).",
+    "Ví dụ: Drawable là interface chung cho 2DShape (Circle, Rectangle, Square) và 3DShape (Sphere, Cube)."
+   ]
+  },
+  {
+   "heading": "8. Interface trong Java",
+   "points": [
+    "Interface giống một 'class' đặc biệt: method mặc định public và abstract; thuộc tính mặc định là static và final.",
+    "Chỉ viết: method signature và các hằng static final. Không thể khởi tạo trực tiếp (new).",
+    "Dùng từ khóa interface để định nghĩa; class dùng từ khóa implements.",
+    "Class có thể implement nhiều interface cùng lúc. Class thực thi interface: abstract class, hoặc concrete class (bắt buộc cài đặt TẤT CẢ method của interface).",
+    "Cú pháp: SubClass extends SuperClass implements ListOfInterfaces; SubInterface extends SuperInterface.",
+    "Reading assignment: so sánh abstract class và interface; vì sao interface giải quyết được vấn đề đa kế thừa."
+   ],
+   "code": "interface TVInterface {\n  public void turnOn();\n  public void turnOff();\n  public void changeChannel(int i);\n}\nclass PanasonicTV implements TVInterface {\n  public void turnOn() { /* ... */ }\n  public void turnOff() { /* ... */ }\n  public void changeChannel(int i) { /* ... */ }\n}\n\npublic interface Symmetrical { }\npublic interface Movable { }\npublic class Square extends Shape implements Symmetrical, Movable { }\n\nabstract class Shape {\n  protected String name;\n  protected int x, y;\n  Shape(String n, int x, int y) { name = n; this.x = x; this.y = y; }\n  public String getName() { return name; }\n  public abstract float calculateArea();\n}\ninterface Actable {\n  public void draw(Graphics g);\n  public void moveTo(Graphics g, int x1, int y1);\n  public void erase(Graphics g);\n}\nclass Circle extends Shape implements Actable {\n  private int radius;\n  public Circle(String n, int x, int y, int r) { super(n, x, y); radius = r; }\n  public float calculateArea() { return (float) (3.14 * radius * radius); }\n  public void draw(Graphics g) { /* ... */ }\n  public void moveTo(Graphics g, int x1, int y1) { erase(g); x = x1; y = y1; draw(g); }\n  public void erase(Graphics g) { /* ... */ }\n}",
+   "mermaid": "classDiagram\n  class Shape {\n    <<abstract>>\n    +getName() String\n    +calculateArea() float\n  }\n  class Actable {\n    <<interface>>\n    +draw(g)\n    +moveTo(g, x1, y1)\n    +erase(g)\n  }\n  class Circle {\n    -radius float\n    +calculateArea() float\n    +draw(g)\n    +moveTo(g, x1, y1)\n    +erase(g)\n  }\n  Shape <|-- Circle\n  Actable <|.. Circle",
+   "note": "Làm rõ thêm (ngoài slide): từ Java 8, interface còn có thể có default method và static method có thân hàm. Slide mô tả interface kiểu cổ điển: mọi method đều abstract."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Overriding (Redefine)",
+   "def": "Class con định nghĩa lại method của class cha với cùng tên, cùng signature, cùng kiểu trả về; object con dùng bản mới."
+  },
+  {
+   "term": "Overloading",
+   "def": "Nhiều method cùng tên nhưng khác danh sách tham số (số lượng hoặc kiểu)."
+  },
+  {
+   "term": "super",
+   "def": "Tham chiếu tới class cha trực tiếp: super(...) gọi constructor cha, super.method() gọi method cha."
+  },
+  {
+   "term": "Abstract class",
+   "def": "Class khai báo bằng abstract, không thể new; dùng làm class cơ sở cho các class chi tiết hơn."
+  },
+  {
+   "term": "Abstract method",
+   "def": "Method chỉ có signature, không có thân; class con cụ thể phải override."
+  },
+  {
+   "term": "Concrete class",
+   "def": "Class đầy đủ, không abstract, có thể tạo object."
+  },
+  {
+   "term": "Single inheritance",
+   "def": "Mỗi class chỉ kế thừa tối đa một class cha (Java)."
+  },
+  {
+   "term": "Multiple inheritance",
+   "def": "Một class kế thừa nhiều class (C++); gây xung đột tên và kế thừa lặp."
+  },
+  {
+   "term": "Interface",
+   "def": "Hợp đồng gồm các public abstract method và hằng static final; class implements để thực thi."
+  },
+  {
+   "term": "implements / extends",
+   "def": "Class implements interface; class extends class; interface extends interface."
+  },
+  {
+   "term": "Access restriction rule",
+   "def": "Method override không được có quyền truy cập yếu hơn method gốc."
+  }
+ ],
+ "examTips": [
+  "Overloading (khác tham số, cùng class hoặc khác class) khác overriding (cùng signature, giữa cha và con). Đổi kiểu trả về hay thu hẹp quyền truy cập khi override đều gây lỗi biên dịch.",
+  "Không override được method final, static, private. Class có abstract method thì phải là abstract; class con cụ thể phải cài đặt hết abstract method nếu không cũng phải abstract.",
+  "Không thể new abstract class hoặc interface, nhưng abstract class vẫn có constructor và có thể có method đã cài đặt.",
+  "Java: extends một class, implements nhiều interface. Thuộc tính trong interface mặc định public static final; method mặc định public abstract.",
+  "Concrete class implements interface mà thiếu một method là lỗi biên dịch."
+ ],
+ "quiz": [
+  {
+   "q": "Đoạn code sau có vấn đề gì?\n\nclass Parent { public void show() { System.out.println(\"P\"); } }\nclass Child extends Parent { protected void show() { System.out.println(\"C\"); } }",
+   "options": [
+    "Lỗi biên dịch: override với quyền truy cập yếu hơn (protected thay cho public)",
+    "Biên dịch được, in P khi gọi qua Child",
+    "Lỗi biên dịch: Child phải khai báo abstract",
+    "Biên dịch được, đây là overloading"
+   ],
+   "answer": 0,
+   "explain": "Method override không được hạn chế quyền truy cập hơn method gốc. public -> protected là yếu hơn nên lỗi."
+  },
+  {
+   "q": "Method nào của class cha sau đây CÓ THỂ được override ở class con?",
+   "options": [
+    "Method khai báo final",
+    "Method khai báo static",
+    "Method khai báo private",
+    "Một instance method protected không final"
+   ],
+   "answer": 3,
+   "explain": "Không thể override method final, static hoặc private của class cha."
+  },
+  {
+   "q": "Phát biểu nào đúng về abstract class?",
+   "options": [
+    "Abstract class có thể tạo object bằng new nếu có constructor",
+    "Class có ít nhất một abstract method thì bắt buộc phải khai báo abstract",
+    "Abstract class không được có method đã cài đặt",
+    "Abstract class có thể khai báo final để ngăn kế thừa"
+   ],
+   "answer": 1,
+   "explain": "Class có abstract method phải là abstract. Abstract class không new được, có thể có method thường, và không thể final (vì cần được kế thừa)."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\nabstract class Shape {\n  public abstract float area();\n  public String describe() { return \"Area=\" + area(); }\n}\nclass Sq extends Shape {\n  int s = 3;\n  public float area() { return s * s; }\n}\npublic class T {\n  public static void main(String[] a) {\n    Shape sh = new Sq();\n    System.out.println(sh.describe());\n  }\n}",
+   "options": [
+    "Area=9.0",
+    "Area=9",
+    "Lỗi biên dịch vì Shape không new được",
+    "Area=0.0"
+   ],
+   "answer": 0,
+   "explain": "sh thực chất là Sq; describe() của Shape gọi area() (dynamic binding) của Sq trả về 9 (float) nên nối chuỗi ra 9.0."
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\ninterface Actable { void draw(); void erase(); }\nclass Circle implements Actable {\n  public void draw() { System.out.println(\"draw\"); }\n}",
+   "options": [
+    "Biên dịch được, chỉ lỗi khi gọi erase()",
+    "Biên dịch được vì interface method không bắt buộc cài đặt",
+    "Lỗi biên dịch: Circle không abstract nhưng chưa cài đặt erase()",
+    "Lỗi biên dịch vì interface không có method abstract"
+   ],
+   "answer": 2,
+   "explain": "Concrete class implements interface phải cài đặt tất cả method; thiếu erase() là lỗi biên dịch (trừ khi Circle khai báo abstract)."
+  },
+  {
+   "q": "Cho interface A { int X = 5; }. Câu lệnh A.X = 10; sẽ ra sao?",
+   "options": [
+    "Biên dịch được, X trở thành 10",
+    "Lỗi biên dịch vì thuộc tính interface ngầm định là public static final",
+    "Lỗi biên dịch vì X phải là private",
+    "Biên dịch được nhưng ném exception lúc chạy"
+   ],
+   "answer": 1,
+   "explain": "Thuộc tính trong interface ngầm định public static final, tức là hằng số, không thể gán lại."
+  },
+  {
+   "q": "Khai báo nào hợp lệ trong Java?",
+   "options": [
+    "class C extends A, B { }",
+    "class C implements A extends B { }",
+    "interface I extends class A { }",
+    "class C extends A implements I1, I2 { }"
+   ],
+   "answer": 3,
+   "explain": "Java chỉ cho extends một class và implements nhiều interface, theo thứ tự extends trước implements. Không đa kế thừa class."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\ninterface Greeter { default void hi() { System.out.println(\"Hi from interface\"); } }\nclass Impl implements Greeter { }\npublic class T { public static void main(String[] a) { new Impl().hi(); } }",
+   "options": [
+    "Lỗi biên dịch: Impl chưa cài đặt hi()",
+    "Lỗi biên dịch: interface không có thân method",
+    "Hi from interface",
+    "Không in gì"
+   ],
+   "answer": 2,
+   "explain": "Từ Java 8, interface có thể có default method với phần thân; class implements không bắt buộc override nó (ngoài slide, mở rộng)."
+  },
+  {
+   "q": "Vì sao Java dùng interface để thay thế đa kế thừa class?",
+   "options": [
+    "Interface chạy nhanh hơn abstract class",
+    "Interface cho phép tạo object trực tiếp bằng new",
+    "Interface chỉ khai báo hợp đồng (không mang cài đặt/trạng thái của class cha) nên tránh xung đột tên và kế thừa lặp",
+    "Interface có thể thay thế hoàn toàn mọi class"
+   ],
+   "answer": 2,
+   "explain": "Đa kế thừa class gây xung đột tên thuộc tính/phương thức và kế thừa lặp. Interface chỉ có signature và hằng nên class có thể implements nhiều interface mà không bị mơ hồ."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\nabstract class A { A() { System.out.println(\"A\"); } }\nclass B extends A { B() { System.out.println(\"B\"); } }\npublic class T { public static void main(String[] x) { new B(); } }",
+   "options": [
+    "Chỉ in B",
+    "B rồi A",
+    "Lỗi biên dịch: abstract class không được có constructor",
+    "A rồi B (hai dòng)"
+   ],
+   "answer": 3,
+   "explain": "Abstract class vẫn có constructor; constructor của B ngầm gọi super() trước nên A in trước, sau đó B."
+  }
+ ]
+}

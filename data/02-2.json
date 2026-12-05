@@ -1,0 +1,273 @@
+{
+ "id": "02-2",
+ "title": "Version Control",
+ "tagline": "Vì sao cần quản lý phiên bản, các mô hình lock/merge, central vs distributed và các lệnh Git cơ bản.",
+ "summary": "Version control giúp khôi phục phiên bản cũ khi chương trình hỏng, đồng thời cho phép nhiều người cùng sửa code mà vẫn gộp (merge) được thay đổi. Một version control system lưu nhiều phiên bản của mọi thứ, yêu cầu ghi chú cho mỗi thay đổi, cho phép check-in/check-out và hiển thị khác biệt giữa các phiên bản. Slide so sánh hai mô hình: Lock-Modify-Unlock và Copy-Modify-Merge, cùng hai kiến trúc: Central (một repository) và Distributed (mỗi người có local repository, dùng clone/commit/push/pull). Phần cuối giới thiệu Git, các lệnh cơ bản (clone, pull, add, commit, status, init, remote add, push) và các trang hosting như GitHub, SourceForge, Bitbucket.",
+ "sections": [
+  {
+   "heading": "Why version control? (vì sao cần)",
+   "points": [
+    "Kịch bản cá nhân 1: hôm qua chương trình chạy tốt, tối qua bạn cải tiến rất nhiều nhưng chưa chạy được, mà phải nộp ngay - cần quay lại bản cũ.",
+    "Kịch bản cá nhân 2: chương trình đang chạy, bạn đổi 'chỉ một thứ' thì hỏng; đổi lại nhưng vẫn hỏng - vì sao?",
+    "Kịch bản nhóm 1: bạn và đồng nghiệp cùng cải tiến một class theo hai hướng khác nhau - làm sao merge các thay đổi?",
+    "Kịch bản nhóm 2: bạn sửa một phần chạy tốt, đồng nghiệp sửa phần khác cũng chạy tốt, ghép lại thì lỗi - thay đổi ở phần này đã làm hỏng phần kia; mọi thay đổi là gì?"
+   ]
+  },
+  {
+   "heading": "Công cụ so sánh (diff) và Version control system",
+   "points": [
+    "Các công cụ giúp phát hiện khác biệt giữa hai file: diff, rcsdiff, jDiff... Chúng chỉ hữu ích nếu bạn đã giữ bản sao của phiên bản cũ; phù hợp để tìm ít khác biệt trong vài file.",
+    "jDiff là plugin của trình soạn thảo jEdit. Ưu điểm: tô màu mọi thứ, cuộn đồng bộ, nằm trong editor nên sửa trực tiếp. Nhược điểm: không độc lập (phải dùng trong jEdit), chỉ là công cụ diff chứ không phải giải pháp hoàn chỉnh.",
+    "Version control system (source code control system) thực hiện: lưu nhiều phiên bản cũ và mới của mọi thứ (không chỉ source code); yêu cầu ghi chú (comment) cho mọi thay đổi; cho phép check in / check out file để biết ai đang làm file nào; hiển thị khác biệt giữa các phiên bản."
+   ],
+   "note": "Công cụ diff chỉ so sánh file, không phải version control hoàn chỉnh: không tự lưu lịch sử phiên bản."
+  },
+  {
+   "heading": "Lock-Modify-Unlock model",
+   "points": [
+    "Andy và Bobby check-out file A: check-out không khóa file, họ chỉ nhận bản sao local.",
+    "Andy lock file A và bắt đầu sửa (local edit).",
+    "Bobby cũng cố lock nhưng không được; Bobby phải chờ (Wait) Andy xong và unlock.",
+    "Andy commit thay đổi và unlock file.",
+    "Bobby lock file (giờ đã lấy được bản đã sửa), sửa bản local, rồi commit và unlock.",
+    "Andy update để lấy thay đổi mới từ repository."
+   ],
+   "mermaid": "flowchart TD\n  A[Andy and Bobby check-out A] --> B[Andy locks A and edits]\n  B --> C[Bobby cannot lock and waits]\n  C --> D[Andy commits and unlocks]\n  D --> E[Bobby locks edits commits unlocks]\n  E --> F[Andy updates]",
+   "note": "Tại một thời điểm chỉ một người sửa file, nên không có conflict nhưng người khác phải chờ."
+  },
+  {
+   "heading": "Copy-Modify-Merge model",
+   "points": [
+    "Andy và Bobby check-out file A, không khóa.",
+    "Cả hai sửa bản local cùng lúc.",
+    "Bobby commit trước lên repository.",
+    "Andy cố commit nhưng bị conflict (local conflict).",
+    "Andy update: thay đổi từ repository được merge vào bản local của anh; có thể xảy ra merge conflict.",
+    "Andy commit bản đã merge: repository có phiên bản chung chứa thay đổi của Andy và Bobby.",
+    "Bobby update để nhận phiên bản chung có cả hai thay đổi."
+   ],
+   "mermaid": "flowchart TD\n  A[Both check-out A without lock] --> B[Both edit local copies]\n  B --> C[Bobby commits]\n  C --> D[Andy commit fails: conflict]\n  D --> E[Andy updates and merges locally]\n  E --> F[Andy commits merged version]\n  F --> G[Bobby updates]",
+   "note": "Ngược với Lock-Modify-Unlock: không khóa, ai commit sau phải update/merge và có thể gặp conflict."
+  },
+  {
+   "heading": "Central vs. Distributed Version Control",
+   "points": [
+    "Central version control: chỉ có một repository dùng chung.",
+    "Distributed version control: mỗi người có local repository riêng cộng với remote repository (server).",
+    "Quy trình Distributed: (1) Andy và Bobby clone remote repository về local, cùng có file A. (2) Cả hai sửa file A local. (3) Cả hai commit locally vào local repository của mình, chưa có conflict. (4) Andy push file A lên remote. (5) Bobby push nhưng bị conflict. (6) Bobby pull (Fetch + Merge) từ remote vào local, giải quyết conflict ở local. (7) Bobby commit bản đã merge. (8) Bobby push (không conflict). (9) Andy pull (update) để lấy file mới từ remote."
+   ],
+   "mermaid": "flowchart TD\n  R[Remote Repository Server] -->|clone| A[Local Repo Andy]\n  R -->|clone| B[Local Repo Bobby]\n  A -->|push| R\n  B -->|push conflict then pull and merge| R\n  R -->|pull| A",
+   "note": "Trong DVCS, commit chỉ lưu vào local repository; muốn người khác thấy phải push lên remote. Pull = Fetch + Merge."
+  },
+  {
+   "heading": "Vocabulary (thuật ngữ)",
+   "points": [
+    "Repository: server lưu các file (tài liệu) và giữ change log.",
+    "Revision, Version: một phiên bản (trạng thái) riêng của tài liệu, là kết quả của nhiều thay đổi.",
+    "Check-Out, Clone: lấy working copy của file từ remote repository về thư mục local; có thể lock file.",
+    "Change: sửa đổi trên file local đang được quản lý. Change Set / Change List: tập thay đổi trên nhiều file sẽ được commit cùng lúc.",
+    "Commit, Check-In: gửi thay đổi từ working copy local lên repository; tự động tạo version mới; có thể xảy ra conflict.",
+    "Update, Get Latest Version, Fetch / Pull: tải phiên bản mới nhất từ repository về thư mục local và merge các file bị xung đột.",
+    "Conflict: nhiều người cùng thay đổi đồng thời một file; có thể giải quyết tự động hoặc thủ công.",
+    "Merge: kết hợp thay đổi local với thay đổi đồng thời trên repository; đa số trường hợp tự động được.",
+    "Undo Check-Out, Revert / Undo Changes: hủy thay đổi local, khôi phục trạng thái từ repository.",
+    "Label / Tag: đặt tên cho một nhóm file ở một phiên bản nhất định (vd một release).",
+    "Branch / Branching: chia repository thành nhiều luồng công việc (workflow) riêng biệt."
+   ]
+  },
+  {
+   "heading": "Tools: Git và các lệnh cơ bản",
+   "points": [
+    "Central version control: SVN (Subversion), TFS, Source safe (thương mại). Distributed version control: Git, Mercurial.",
+    "Git: hệ thống source control phân tán; làm việc với local và remote repository; Git bash là giao diện dòng lệnh; miễn phí, mã nguồn mở; có bản Windows (msysGit).",
+    "Cài đặt: Windows - tải msysGit, chọn mặc định ('Use Git Bash only', 'Checkout Windows-style, commit Unix-style endings'); Linux - sudo apt-get install git.",
+    "git clone [remote url]: sao chép repository có sẵn. git pull: fetch và merge thay đổi mới nhất từ remote.",
+    "git add [filename] (git add . thêm tất cả): chuẩn bị file cho commit. git commit -m \"message\": commit vào local repository.",
+    "git status: xem trạng thái repository local (các thay đổi local). git init: tạo repository local mới tại thư mục hiện tại.",
+    "git remote add [remote name] [remote url]: gán tên ngắn cho URL remote. git push [remote name] [local name]: gửi thay đổi lên remote."
+   ],
+   "code": "mkdir work\ncd work\ngit clone https://github.com/SoftUni/test.git dir\ncd test\ndir\ngit status\n(edit some file)\ngit status\ngit add .\ngit commit -m \"changes\"\ngit push",
+   "note": "Thứ tự gửi thay đổi lên remote: git add -> git commit (vào local repo) -> git push (lên remote). Commit không tự động gửi lên server."
+  },
+  {
+   "heading": "Project hosting sites",
+   "points": [
+    "GitHub (github.com): trang hosting dự án số 1 thế giới; miễn phí cho dự án mã nguồn mở, có gói trả phí cho dự án private; có client riêng GitHub for Windows giúp đơn giản hóa Git (dành cho người mới).",
+    "Google Code: source control (SVN), file release, wiki, tracker; rất đơn giản, miễn phí, mọi dự án đều public và mã nguồn mở, đăng ký 1 phút.",
+    "SourceForge: source control (SVN, Git...), web hosting, tracker, wiki, blog, mailing list, file release, thống kê; miễn phí, mọi dự án public và mã nguồn mở.",
+    "CodePlex: trang dự án mã nguồn mở của Microsoft, dựa trên hạ tầng Team Foundation Server (TFS); source control (TFS), issue tracker, downloads, discussions, wiki.",
+    "Bitbucket: source control (Mercurial), issue tracker, wiki, công cụ quản lý; hỗ trợ dự án private, có bản miễn phí và trả phí."
+   ],
+   "note": "Slide mô tả các trang hosting theo thời điểm biên soạn (một số dịch vụ như Google Code, CodePlex nay đã ngừng hoạt động); trong môn học dùng GitHub."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Version control system",
+   "def": "Hệ thống lưu nhiều phiên bản của mọi thứ, yêu cầu comment cho thay đổi, hỗ trợ check-in/check-out và hiển thị khác biệt giữa các phiên bản."
+  },
+  {
+   "term": "Repository",
+   "def": "Nơi (server) lưu các file và giữ change log của chúng."
+  },
+  {
+   "term": "Check-out / Clone",
+   "def": "Lấy working copy của file từ remote repository về thư mục local."
+  },
+  {
+   "term": "Commit / Check-in",
+   "def": "Gửi thay đổi từ working copy local lên repository, tạo version mới."
+  },
+  {
+   "term": "Update / Pull",
+   "def": "Tải phiên bản mới nhất từ repository về local và merge các file xung đột; pull = fetch + merge."
+  },
+  {
+   "term": "Push",
+   "def": "Gửi các commit từ local repository lên remote repository."
+  },
+  {
+   "term": "Conflict",
+   "def": "Tình trạng nhiều người cùng thay đổi đồng thời một file; giải quyết tự động hoặc thủ công."
+  },
+  {
+   "term": "Merge",
+   "def": "Kết hợp thay đổi local với thay đổi trong repository cho cùng một file."
+  },
+  {
+   "term": "Branch",
+   "def": "Chia repository thành nhiều luồng công việc riêng biệt."
+  },
+  {
+   "term": "Label / Tag",
+   "def": "Tên đánh dấu một nhóm file ở một phiên bản nhất định, ví dụ một bản release."
+  },
+  {
+   "term": "Lock-Modify-Unlock",
+   "def": "Mô hình khóa file khi sửa: người khác phải chờ đến khi file được commit và unlock."
+  },
+  {
+   "term": "Copy-Modify-Merge",
+   "def": "Mô hình không khóa: mọi người sửa bản local song song, sau đó merge thay đổi khi commit."
+  }
+ ],
+ "examTips": [
+  "Phân biệt Lock-Modify-Unlock (khóa, người sau phải chờ, không conflict) với Copy-Modify-Merge (không khóa, sửa song song, có thể conflict rồi merge).",
+  "Central: một repository dùng chung (SVN, TFS). Distributed: mỗi người một local repository + remote (Git, Mercurial).",
+  "Git: commit chỉ vào local repository, muốn lên server phải git push; git pull = fetch + merge; git clone lấy repository về.",
+  "Thứ tự lệnh hay gặp: git add . -> git commit -m \"...\" -> git push; git init tạo repository mới, git status xem thay đổi.",
+  "Nhớ các thuật ngữ: Commit/Check-in, Update/Pull, Revert, Tag/Label (đánh dấu release), Branch (nhiều luồng làm việc)."
+ ],
+ "quiz": [
+  {
+   "q": "Trong mô hình Lock-Modify-Unlock, khi Andy đang lock file A mà Bobby cũng cố lock thì điều gì xảy ra?",
+   "options": [
+    "Bobby sửa song song và merge sau",
+    "Bobby ghi đè bản của Andy",
+    "Bobby không lock được và phải chờ Andy commit và unlock",
+    "File tự động được merge cho cả hai"
+   ],
+   "answer": 2,
+   "explain": "Bobby tries to lock the file too, but she can't. Bobby waits for Andy to finish and unlock the file."
+  },
+  {
+   "q": "Trong mô hình Copy-Modify-Merge, Bobby commit trước, sau đó Andy cố commit. Điều gì xảy ra?",
+   "options": [
+    "Xảy ra conflict; Andy phải update/merge thay đổi từ repository vào bản local rồi commit lại",
+    "Commit của Andy thành công và ghi đè thay đổi của Bobby",
+    "Commit của Andy bị từ chối vì file đang bị khóa",
+    "Không bao giờ xảy ra conflict trong mô hình này"
+   ],
+   "answer": 0,
+   "explain": "Andy tries to commit his changes -> a conflict occurs. Andy updates (merge vào local), giải quyết conflict rồi commit bản đã merge."
+  },
+  {
+   "q": "Cặp công cụ nào đều là distributed version control theo slide?",
+   "options": [
+    "SVN và TFS",
+    "SVN và Git",
+    "TFS và Mercurial",
+    "Git và Mercurial"
+   ],
+   "answer": 3,
+   "explain": "Central: SVN (Subversion), TFS, Source safe. Distributed: Git và Mercurial."
+  },
+  {
+   "q": "Trong distributed version control, 'clone' (git clone) có tác dụng gì?",
+   "options": [
+    "Tạo một repository trống mới trong thư mục hiện tại",
+    "Lấy bản sao repository từ remote về local để làm việc",
+    "Đẩy thay đổi local lên remote",
+    "Giải quyết conflict tự động"
+   ],
+   "answer": 1,
+   "explain": "Check-Out/Clone: retrieve a working copy of the files from a remote repository into a local directory. Tạo repository trống là git init."
+  },
+  {
+   "q": "Chuỗi lệnh nào đúng để gửi thay đổi của một file đã sửa lên remote repository?",
+   "options": [
+    "git add . -> git commit -m \"msg\" -> git push",
+    "git push -> git add . -> git commit -m \"msg\"",
+    "git commit -> git clone -> git push",
+    "git init -> git pull -> git status"
+   ],
+   "answer": 0,
+   "explain": "Đúng quy trình trong slide: git add (chuẩn bị file), git commit -m (commit vào local repository), git push (gửi lên remote)."
+  },
+  {
+   "q": "Lệnh git pull tương đương với thao tác nào?",
+   "options": [
+    "Chỉ tải file về, không merge",
+    "Đẩy commit lên remote",
+    "Fetch + Merge",
+    "Tạo repository mới"
+   ],
+   "answer": 2,
+   "explain": "Slide: Pull (Fetch + Merge) - tải bản mới nhất từ remote và merge với bản local."
+  },
+  {
+   "q": "Thao tác 'Revert / Undo Changes' có nghĩa là gì?",
+   "options": [
+    "Gửi thay đổi lên repository",
+    "Tải phiên bản mới nhất về",
+    "Gộp thay đổi local với repository",
+    "Hủy thay đổi local và khôi phục trạng thái từ repository"
+   ],
+   "answer": 3,
+   "explain": "Undo Check-Out, Revert/Undo Changes: cancels the local changes and restores their state from the repository."
+  },
+  {
+   "q": "Label / Tag trong version control dùng để làm gì?",
+   "options": [
+    "Chia repository thành nhiều luồng công việc",
+    "Đặt tên đánh dấu một nhóm file ở một phiên bản nhất định, ví dụ một release",
+    "Khóa file không cho người khác sửa",
+    "Hiển thị khác biệt giữa hai file"
+   ],
+   "answer": 1,
+   "explain": "Labels mark with a name a group of files in a given version, for example a release. Chia luồng là Branch."
+  },
+  {
+   "q": "Branch / Branching là gì?",
+   "options": [
+    "Hủy thay đổi local của file",
+    "Đặt tên đánh dấu một phiên bản release",
+    "Chia repository thành nhiều luồng công việc (workflow) riêng biệt",
+    "Gộp thay đổi local và repository"
+   ],
+   "answer": 2,
+   "explain": "Branch / Branching: division of the repositories in a number of separate workflows."
+  },
+  {
+   "q": "Lệnh nào dùng để tạo một repository local mới trong thư mục hiện tại?",
+   "options": [
+    "git init",
+    "git clone",
+    "git remote add",
+    "git status"
+   ],
+   "answer": 0,
+   "explain": "Slide: Creating a new local repository (in the current directory): git init. git clone lấy repository có sẵn từ remote; git status xem thay đổi local."
+  }
+ ]
+}

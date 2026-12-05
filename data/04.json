@@ -1,0 +1,281 @@
+{
+ "id": "04",
+ "title": "Abstraction & Encapsulation",
+ "tagline": "Trừu tượng hóa tạo ra class, đóng gói và che giấu dữ liệu trong class, rồi tạo và dùng object trong Java.",
+ "summary": "Abstraction là việc chỉ giữ lại các thuộc tính liên quan trong một ngữ cảnh và bỏ qua chi tiết không cần thiết; class là kết quả của abstraction, còn object là thể hiện (instance) của class. Encapsulation gom attributes và methods vào một class, dùng access modifier (public, protected, private) để che giấu dữ liệu và chỉ cho truy cập qua getter/setter. Bài trình bày cách xây dựng class trong Java (package, khai báo class, member, final), constructor (default constructor, tự sinh nếu không viết), cách khai báo/khởi tạo object bằng new (mặc định là null), gọi member bằng toán tử dấu chấm và dùng từ khóa this để phân biệt tham số với thuộc tính.",
+ "sections": [
+  {
+   "heading": "1. Abstraction",
+   "points": [
+    "Abstraction: giảm bớt và tách chi tiết để chỉ tập trung vào một vài khái niệm tại một thời điểm; là khái niệm/ý tưởng không gắn với một instance cụ thể (ví dụ định nghĩa toán học 1+2 = 3).",
+    "Tiến hóa ngôn ngữ: Assembly (trừu tượng hóa kiểu dữ liệu và lệnh cơ bản) -> ngôn ngữ cấu trúc (control abstraction, functional abstraction) -> ngôn ngữ OO (data abstraction).",
+    "Đối tượng thực tế rất phức tạp -> cần đơn giản hóa bằng cách bỏ chi tiết không cần thiết, chỉ lấy thông tin quan trọng liên quan tới bài toán.",
+    "Ví dụ điện thoại Nokia: điểm chung (đều là Nokia phone) và điểm riêng (trượt/gập, dành cho doanh nhân/nhạc/3G, bàn phím QWERTY/cơ bản/không bàn phím, màu, kích thước).",
+    "ABSTRACTION là một góc nhìn về một thực thể, chỉ chứa các thuộc tính liên quan trong một ngữ cảnh. CLASS là kết quả của abstraction, đại diện cho nhóm thực thể có cùng thuộc tính trong một góc nhìn cụ thể.",
+    "Ví dụ slide: cùng tập 'organisms, mammals, humans' nhưng với góc nhìn khác (dangerous mammals) thì abstraction khác."
+   ],
+   "note": "Abstraction phụ thuộc ngữ cảnh: cùng một thực thể có thể có các abstraction khác nhau tùy bài toán."
+  },
+  {
+   "heading": "2. Class vs Object và biểu diễn trong UML",
+   "points": [
+    "Class là mô hình khái niệm, mô tả thực thể; là prototype/blueprint định nghĩa thuộc tính và method chung của object. Class là abstraction của một tập object.",
+    "Object là thực thể thực, là biểu diễn (instance) của class, được tạo từ blueprint. Mỗi object thuộc một class, dữ liệu của các object khác nhau là khác nhau.",
+    "Class là định nghĩa trừu tượng của object: xác định cấu trúc và hành vi của mỗi object, là template để tạo object. Classes are not collections of objects.",
+    "UML vẽ class là hình chữ nhật 3 phần: Class name, Structure (Attributes), Behavior (Operations).",
+    "Object trong UML: ghi dạng tên:Class (ví dụ :Student hoặc sv2:Student) kèm giá trị cụ thể của thuộc tính (name = 'M. Modano').",
+    "Attribute là đặc tính có tên của class, xác định miền giá trị; class có thể không có hoặc có nhiều attribute.",
+    "Visibility dùng để thực thi encapsulation: + public, # protected, - private (áp dụng cho cả attribute và operation)."
+   ],
+   "mermaid": "classDiagram\n  class BankAccount {\n    -String owner\n    -double balance\n    +debit(double) boolean\n    +credit(double) void\n  }",
+   "note": "Ký hiệu: + public, # protected, - private. Object khác class ở chỗ có giá trị cụ thể cho attribute."
+  },
+  {
+   "heading": "3. Encapsulation và Class building",
+   "points": [
+    "Object có 2 góc nhìn: Internal view (chi tiết attributes và methods của class) và External view (dịch vụ object cung cấp và cách giao tiếp với phần còn lại của hệ thống).",
+    "Dữ liệu/attributes và hành vi/methods được đóng gói (encapsulated) trong một class; attributes và methods là các member của class.",
+    "Class name: nêu abstraction đang nắm bắt gì; nên số ít, ngắn và rõ ràng.",
+    "Data elements: các mẩu dữ liệu mà một instance giữ. Operations/Messages: danh sách message mà instance có thể nhận. Methods: phần cài đặt cho các message đó.",
+    "Method: định nghĩa cách object phản hồi một yêu cầu, xác định các thao tác của class; mọi method phải thuộc một class.",
+    "Method signature gồm: tên method, số lượng và kiểu các tham số; kèm theo kiểu dữ liệu trả về.",
+    "Method có trả về giá trị hoặc object thì phải có lệnh return; method void không cần return; method có nhiều return thì return nào gặp đầu tiên sẽ được thực thi."
+   ]
+  },
+  {
+   "heading": "4. Xây dựng class trong Java: package, access modifier, final",
+   "points": [
+    "Package gom các class có quan hệ logic, như một thư mục để tổ chức và tìm class; Java có sẵn java.lang, javax.swing, java.io...; người dùng có thể tự định nghĩa, tên phân cách bằng dấu chấm (ví dụ package oolt.hedspi;).",
+    "Cú pháp khai báo class: package packagename; rồi access_modifier class ClassName { // body }.",
+    "Access modifier của class: public (truy cập từ mọi nơi, kể cả ngoài package); none/default (truy cập trong cùng package); slide ghi private (chỉ trong chính class).",
+    "Member có access tương tự class. Bảng truy cập: public: cùng class Yes, cùng package Yes, khác package Yes. none (default): Yes, Yes, No. private: Yes, No, No.",
+    "Attribute phải khai báo bên trong class, có thể khởi tạo ngay khi khai báo; nếu không thì dùng giá trị mặc định. Mỗi object có bản sao attribute riêng, giá trị khác nhau.",
+    "Hằng (constant member): không đổi trong suốt quá trình chạy, cú pháp access_modifier final data_type CONSTANT_NAME = value;",
+    "Ví dụ: final double PI = 3.141592653589793; public final int VAL_THREE = 39; private final int[] A = {1, 2, 3, 4, 5, 6};"
+   ],
+   "code": "public class BankAccount {\n  private String owner;\n  private double balance;\n  public BankAccount(String o, double b) {\n    owner = o;\n    balance = b;\n  }\n  public double getBalance() { return balance; }\n  public boolean debit(double amount) {\n    if (amount >= balance) return false;\n    else { balance -= amount; return true; }\n  }\n}",
+   "note": "Bảng access: private chỉ trong cùng class; default thêm cùng package; public truy cập mọi nơi. Lưu ý: slide viết credit() là 'balance = amount' kèm ghi chú //check amount (thực tế thường cộng dồn vào balance)."
+  },
+  {
+   "heading": "5. Data hiding, getter/setter",
+   "points": [
+    "Data hiding: dữ liệu ẩn trong class, chỉ được truy cập và sửa qua các method -> tránh sửa đổi sai (illegal modification).",
+    "Cơ chế: data member để private; object khác muốn truy cập dữ liệu private phải đi qua public methods.",
+    "Vì dữ liệu private, class thường cung cấp dịch vụ truy cập/sửa: Accessor (getter) trả về giá trị hiện tại; Mutator (setter) sửa giá trị; thường đặt tên getX và setX.",
+    "Get method (query method, accessor) có nhiều loại: simple query (x bằng bao nhiêu?), conditional query (x lớn hơn 10 không?), complex query (tổng x và y là bao nhiêu?).",
+    "Đặc điểm quan trọng của get method: không được thay đổi trạng thái hiện tại của object (không sửa giá trị data member nào).",
+    "Ví dụ: private double balance; public double getBalance() { return balance; }. Class khác chỉ đổi balance qua deposit/withdraw.",
+    "Câu hỏi thảo luận của slide: có nên để mọi attribute private và tạo getter/setter cho tất cả attribute không?"
+   ],
+   "code": "private double balance;\npublic double getBalance() {\n  return balance;\n}",
+   "note": "Getter không được sửa trạng thái object. Không nhất thiết mọi attribute đều cần getter/setter (đề thảo luận của slide)."
+  },
+  {
+   "heading": "6. Constructor và khởi tạo dữ liệu",
+   "points": [
+    "Dữ liệu phải được khởi tạo trước khi dùng (lỗi khởi tạo là lỗi rất phổ biến). Kiểu cơ bản dùng toán tử =; object cần constructor.",
+    "Khi tạo object, bộ nhớ được cấp và thuộc tính được gán giá trị khởi tạo tự động, trước mọi thao tác của developer. Giải phóng bộ nhớ: Java do JVM, C++ dùng destructor.",
+    "Constructor là method đặc biệt tự động gọi khi tạo object; mục đích chính là khởi tạo thuộc tính của object.",
+    "Mỗi class phải có ít nhất một constructor. Tên constructor trùng tên class; KHÔNG có kiểu trả về.",
+    "Constructor có thể dùng access modifier: public, private, none (default, dùng trong package). Constructor không dùng được các từ khóa abstract, static, final, native, synchronized.",
+    "Constructor không được coi là member của class.",
+    "Default constructor là constructor không tham số. Nếu class không viết constructor nào, JVM cung cấp default constructor có cùng access với class. Khuyến nghị class nên có default constructor."
+   ],
+   "code": "// Example 1: dùng default constructor do Java cung cấp\npublic class BankAccount {\n  private String owner;\n  private double balance;\n}\npublic class Test {\n  public static void main(String args[]) {\n    BankAccount acc1 = new BankAccount();\n  }\n}\n\n// Example 3: đã viết constructor có tham số => Java KHÔNG sinh default constructor nữa\npublic class BankAccount {\n  private String owner;\n  private double balance;\n  public BankAccount(String name) { setOwner(name); }\n  public void setOwner(String o) { owner = o; }\n}\npublic class Test {\n  public static void main(String args[]) {\n    BankAccount account1 = new BankAccount(); // Error: constructor BankAccount() is undefined\n    BankAccount account2 = new BankAccount(\"Hoang\");\n  }\n}",
+   "note": "Hay thi: đã tự viết constructor có tham số thì không còn default constructor tự sinh -> new BankAccount() báo lỗi 'constructor BankAccount() is undefined'."
+  },
+  {
+   "heading": "7. Khai báo, khởi tạo và sử dụng object",
+   "points": [
+    "Object được tạo và khởi tạo từ class; phải khai báo kiểu (class) trước khi dùng, ví dụ BankAccount acc;",
+    "Khởi tạo bằng toán tử = và từ khóa new: new gọi constructor tương ứng để tạo object mới. Giá trị mặc định của biến object là null.",
+    "Có thể gộp khai báo và khởi tạo: ClassName object_name = new Constructor(parameters); Object được thao tác qua reference (tương tự con trỏ).",
+    "Object có Identity (reference hoặc tên biến), State (giá trị hiện tại của các field), Behavior (methods). Constructor không có giá trị trả về, nhưng khi dùng với new thì trả về reference tới object mới.",
+    "Mảng object khai báo giống mảng kiểu nguyên thủy, khởi tạo với null: Department dept[] = new Department[100]; Test[] t = {new Test(1), new Test(2)};",
+    "C++: object tạo ngay khi khai báo (Point p1;). Java: khai báo chỉ tạo reference, trỏ tới object thật khi dùng new (Box x; x = new Box();). Object cấp phát động trên heap.",
+    "Dùng object: toán tử '.' để gửi message / gọi member (thuộc tính hoặc method) của object; gọi method ngay trong class thì không cần '.'."
+   ],
+   "code": "Employee emp1 = new Employee(123456);\nEmployee emp2;\nemp2 = emp1;            // emp2 và emp1 cùng reference tới 1 object\nDepartment dept[] = new Department[100];   // 100 phần tử đều null\nTest[] t = {new Test(1), new Test(2)};",
+   "note": "emp2 = emp1 chỉ copy reference, không tạo object mới. Mảng object mới tạo chứa toàn null."
+  },
+  {
+   "heading": "8. Self-reference: this",
+   "points": [
+    "this cho phép truy cập object hiện tại của class.",
+    "Dùng để phân biệt biến cục bộ/tham số với thuộc tính của class (khi trùng tên) và quan trọng khi method thao tác trên hai hay nhiều object.",
+    "Không dùng this trong static code block."
+   ],
+   "code": "public class BankAccount {\n  private String owner;\n  private double balance;\n  public BankAccount() { }\n  public void setOwner(String owner) {\n    this.owner = owner;   // vế trái: thuộc tính, vế phải: tham số\n  }\n  public String getOwner() { return owner; }\n}\npublic class Test {\n  public static void main(String args[]) {\n    BankAccount acc1 = new BankAccount();\n    BankAccount acc2 = new BankAccount();\n    acc1.setOwner(\"Hoa\");\n    acc2.setOwner(\"Hong\");\n    System.out.println(acc1.getOwner() + \" \" + acc2.getOwner()); // Hoa Hong\n  }\n}",
+   "note": "Nếu viết owner = owner; trong setter có tham số trùng tên thì chỉ gán tham số cho chính nó, thuộc tính không đổi."
+  }
+ ],
+ "terms": [
+  {
+   "term": "Abstraction",
+   "def": "Góc nhìn về thực thể chỉ chứa các thuộc tính liên quan trong một ngữ cảnh; bỏ chi tiết không cần thiết."
+  },
+  {
+   "term": "Class",
+   "def": "Kết quả của abstraction; blueprint định nghĩa thuộc tính và method chung của một nhóm object."
+  },
+  {
+   "term": "Object",
+   "def": "Thể hiện (instance) của class; có identity, state, behavior."
+  },
+  {
+   "term": "Encapsulation",
+   "def": "Đóng gói attributes và methods vào một class."
+  },
+  {
+   "term": "Data hiding",
+   "def": "Che dữ liệu bên trong class (private), chỉ truy cập qua method để tránh sửa đổi sai."
+  },
+  {
+   "term": "Accessor / Mutator",
+   "def": "Getter trả về giá trị thuộc tính; setter sửa giá trị thuộc tính."
+  },
+  {
+   "term": "Visibility",
+   "def": "Mức truy cập: + public, # protected, - private."
+  },
+  {
+   "term": "Constructor",
+   "def": "Method đặc biệt trùng tên class, không có kiểu trả về, tự gọi khi tạo object để khởi tạo thuộc tính."
+  },
+  {
+   "term": "Default constructor",
+   "def": "Constructor không tham số; Java tự sinh nếu class không có constructor nào."
+  },
+  {
+   "term": "new",
+   "def": "Từ khóa tạo object mới và gọi constructor tương ứng; trả về reference."
+  },
+  {
+   "term": "this",
+   "def": "Tham chiếu tới object hiện tại; phân biệt thuộc tính với tham số trùng tên."
+  },
+  {
+   "term": "Package",
+   "def": "Nhóm các class có quan hệ logic, như một thư mục tổ chức class."
+  }
+ ],
+ "examTips": [
+  "Ký hiệu visibility: + public, # protected, - private. Bảng access: private chỉ cùng class; default thêm cùng package; public mọi nơi.",
+  "Đã viết constructor có tham số thì Java KHÔNG sinh default constructor: new Class() sẽ lỗi biên dịch.",
+  "Biến object mặc định null; mảng object mới tạo chứa null -> gọi method trên phần tử chưa new gây NullPointerException.",
+  "Setter có tham số trùng tên thuộc tính phải dùng this.owner = owner; nếu viết owner = owner thì thuộc tính không đổi.",
+  "Constructor: trùng tên class, không có kiểu trả về, không dùng abstract/static/final/native/synchronized. Getter không được sửa state."
+ ],
+ "quiz": [
+  {
+   "q": "Theo slide, ABSTRACTION và CLASS quan hệ với nhau thế nào?",
+   "options": [
+    "Class là kết quả của abstraction, đại diện cho nhóm thực thể có cùng thuộc tính trong một góc nhìn",
+    "Abstraction là bản sao của class",
+    "Class và abstraction là hai tên gọi khác nhau của object",
+    "Abstraction chỉ có trong C++, class chỉ có trong Java"
+   ],
+   "answer": 0,
+   "explain": "Abstraction là góc nhìn chỉ giữ thuộc tính liên quan; class là kết quả của abstraction."
+  },
+  {
+   "q": "Phát biểu nào về class và object là đúng?",
+   "options": [
+    "Class là tập hợp các object",
+    "Object là blueprint, class là thể hiện của object",
+    "Mọi object của cùng class luôn có cùng giá trị thuộc tính",
+    "Class là template định nghĩa cấu trúc và hành vi; object là instance của class"
+   ],
+   "answer": 3,
+   "explain": "Classes are not collections of objects. Class là template; dữ liệu các object khác nhau là khác nhau."
+  },
+  {
+   "q": "Trong UML, ký hiệu nào biểu diễn quyền truy cập protected?",
+   "options": [
+    "+",
+    "#",
+    "~",
+    "-"
+   ],
+   "answer": 1,
+   "explain": "+ là public, # là protected, - là private."
+  },
+  {
+   "q": "Một attribute khai báo private trong class A (package p1). Class B cùng package p1 có truy cập trực tiếp được không?",
+   "options": [
+    "Có, vì cùng package",
+    "Chỉ khi B ở package khác mới được",
+    "Có, nếu B kế thừa A mới được",
+    "Không, private chỉ truy cập được trong chính class"
+   ],
+   "answer": 3,
+   "explain": "Theo bảng access: private chỉ Yes ở cùng class, No ở cùng package và khác package."
+  },
+  {
+   "q": "Cơ chế data hiding trong Java thường thực hiện như thế nào?",
+   "options": [
+    "Khai báo attribute private, truy cập qua các public method (getter/setter)",
+    "Khai báo attribute public và không viết method",
+    "Khai báo mọi method là private",
+    "Khai báo attribute là final"
+   ],
+   "answer": 0,
+   "explain": "Data member để private; đối tượng khác muốn truy cập phải đi qua public methods, tránh sửa đổi sai."
+  },
+  {
+   "q": "Phát biểu nào về constructor trong Java là ĐÚNG?",
+   "options": [
+    "Có kiểu trả về là void",
+    "Không có kiểu trả về và tên trùng tên class",
+    "Tên khác tên class",
+    "Có thể khai báo là static hoặc final"
+   ],
+   "answer": 1,
+   "explain": "Constructor trùng tên class, không có kiểu trả về, và không dùng được abstract, static, final, native, synchronized."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\npublic class BankAccount {\n  private String owner;\n  private double balance;\n  public String getOwner() { return owner; }\n  public double getBalance() { return balance; }\n}\npublic class Test {\n  public static void main(String[] args) {\n    BankAccount acc = new BankAccount();\n    System.out.println(acc.getOwner() + \" \" + acc.getBalance());\n  }\n}",
+   "options": [
+    "(chuỗi rỗng) 0",
+    "Lỗi biên dịch vì không có constructor",
+    "null 0.0",
+    "NullPointerException"
+   ],
+   "answer": 2,
+   "explain": "Class không viết constructor nên Java sinh default constructor; attribute nhận giá trị mặc định: String là null, double là 0.0."
+  },
+  {
+   "q": "Đoạn code sau có kết quả gì?\n\npublic class BankAccount {\n  private String owner;\n  public BankAccount(String name) { owner = name; }\n}\npublic class Test {\n  public static void main(String[] args) {\n    BankAccount account1 = new BankAccount();\n    BankAccount account2 = new BankAccount(\"Hoang\");\n  }\n}",
+   "options": [
+    "Lỗi biên dịch: constructor BankAccount() is undefined",
+    "Chạy bình thường, account1 có owner là null",
+    "Lỗi runtime NullPointerException",
+    "Chạy bình thường, account1 có owner là chuỗi rỗng"
+   ],
+   "answer": 0,
+   "explain": "Đã viết constructor có tham số nên Java không sinh default constructor; new BankAccount() không có constructor khớp -> lỗi biên dịch."
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\npublic class BankAccount {\n  private String owner;\n  public void setOwner(String owner) { owner = owner; }\n  public String getOwner() { return owner; }\n}\n// main:\nBankAccount acc = new BankAccount();\nacc.setOwner(\"Hoa\");\nSystem.out.println(acc.getOwner());",
+   "options": [
+    "Hoa",
+    "null",
+    "Lỗi biên dịch",
+    "Chuỗi rỗng"
+   ],
+   "answer": 1,
+   "explain": "owner = owner gán tham số cho chính nó; thuộc tính owner không đổi nên vẫn là null. Phải viết this.owner = owner."
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\nBankAccount[] arr = new BankAccount[3];\nSystem.out.println(arr[0].getOwner());",
+   "options": [
+    "In ra null",
+    "In ra chuỗi rỗng",
+    "NullPointerException khi chạy",
+    "Lỗi biên dịch"
+   ],
+   "answer": 2,
+   "explain": "Mảng object được khởi tạo với null; arr[0] là null nên gọi getOwner() gây NullPointerException."
+  }
+ ]
+}
