@@ -2,7 +2,7 @@
  "id": "11",
  "title": "GUI Programming with JavaFX",
  "tagline": "Xây dựng giao diện desktop bằng JavaFX: MVC, FXML + Controller, scene graph, layout, binding và dữ liệu quan sát được.",
- "summary": "JavaFX là nền tảng tạo ứng dụng desktop và RIA, được thiết kế để thay thế Swing; giao diện có thể mô tả bằng FXML (XML) + CSS thay vì code Java. Ứng dụng tổ chức theo mô hình MVC: Model giữ dữ liệu, View là FXML (tạo bằng Scene Builder), Controller là lớp Java xử lý sự kiện. Giao diện là một scene graph (cây các Node) đặt trong Scene, Scene đặt trong Stage; FXMLLoader nạp FXML để dựng cây này. JavaFX có nhiều layout pane, shape, và cơ chế binding property (một chiều / hai chiều) cùng listener. Dữ liệu được đưa lên UI qua ObservableList gắn vào ListView nên UI tự cập nhật khi dữ liệu đổi.",
+ "summary": "Bài này gồm các ý chính:\n- JavaFX: nền tảng tạo ứng dụng desktop và RIA, được thiết kế để thay thế Swing\n  - Giao diện mô tả bằng FXML (XML) + CSS thay vì code Java\n- Tổ chức theo mô hình MVC:\n  - Model: giữ dữ liệu\n  - View: FXML (tạo bằng Scene Builder)\n  - Controller: lớp Java xử lý sự kiện, nối với FXML qua `fx:controller`, `fx:id`, `onAction=\"#method\"`\n- Cấu trúc cửa sổ: scene graph (cây các `Node`) đặt trong `Scene`, `Scene` đặt trong `Stage`\n  - `FXMLLoader` nạp FXML để dựng cây này\n  - Ứng dụng kế thừa `Application`, vòng đời `init` → `start` → `stop`\n- Layout pane (`HBox`, `VBox`, `BorderPane`, `GridPane`, `StackPane`...) và shape\n- Xử lý sự kiện bằng `EventHandler`/lambda\n- Binding property (một chiều / hai chiều) và listener\n- Data-driven UI: `ObservableList` gắn vào `ListView` → UI tự cập nhật khi dữ liệu đổi",
  "sections": [
   {
    "heading": "1. JavaFX Overview – vì sao dùng JavaFX",
@@ -10,175 +10,721 @@
     "JavaFX là software platform để tạo và triển khai desktop application và rich internet application (RIA) chạy trên nhiều loại thiết bị.",
     "RIA = ứng dụng nền web nhưng có một số đặc điểm của ứng dụng desktop đồ hoạ.",
     "JavaFX được định hướng thay thế Swing làm thư viện GUI chuẩn của Java SE (hiện tại cả hai vẫn cùng tồn tại).",
-    "Phong cách nhất quán hơn Swing; thiết kế GUI kiểu web bằng XML + CSS (FXML) thay vì viết code Java -> tiết kiệm thời gian.",
-    "Tích hợp 3D, chart, audio, video, và nhúng website (WebView dùng WebKit) vào GUI; nhẹ và có tăng tốc phần cứng.",
-    "Hỗ trợ animation (fade, rotate, motion path; tuỳ biến với KeyFrame và Timeline), thiết bị cảm ứng (scroll, swipe, rotate, zoom), nhiều control đẹp (vd Collapsible TitledPane); xử lý event nhất quán hơn."
+    "Ưu điểm so với Swing:\n- Phong cách nhất quán hơn\n- Thiết kế GUI kiểu web bằng XML + CSS (FXML) thay vì viết code Java → tiết kiệm thời gian\n- Xử lý event nhất quán hơn",
+    "Tính năng đa phương tiện:\n- Tích hợp 3D, chart, audio, video\n- Nhúng website vào GUI (`WebView` dùng WebKit)\n- Nhẹ và có tăng tốc phần cứng",
+    "Hỗ trợ animation: fade, rotate, motion path; tuỳ biến với `KeyFrame` và `Timeline`.",
+    "Hỗ trợ thiết bị cảm ứng (scroll, swipe, rotate, zoom) và nhiều control đẹp (vd Collapsible `TitledPane`).",
+    "Hai cách dựng giao diện:\n- Viết code Java thuần: tạo node bằng `new`, add vào pane\n- Khai báo bằng FXML + controller (thường dùng Scene Builder)\n- Cả hai cuối cùng đều tạo ra cùng một scene graph"
    ],
-   "note": "Slide dùng chữ 'Swing?' để so sánh: JavaFX = thay thế Swing, không phải thư viện bổ sung."
+   "note": "- Slide dùng chữ 'Swing?' để so sánh: JavaFX = thay thế Swing, không phải thư viện bổ sung.\n- Thực tế (ngoài slide):\n  - JavaFX có sẵn trong Oracle JDK 8\n  - Từ JDK 11 đã tách khỏi JDK thành dự án OpenJFX, phải thêm thư viện riêng (Maven/Gradle hoặc JavaFX SDK)\n  - Swing thì vẫn nằm trong JDK"
   },
   {
    "heading": "2. MVC Architectural Pattern",
    "points": [
     "Architectural pattern = giải pháp chung, tái sử dụng được cho một vấn đề thường gặp trong kiến trúc phần mềm.",
-    "MVC chia logic chương trình thành 3 phần liên kết với nhau, tách biểu diễn nội bộ của thông tin khỏi cách thông tin được hiển thị / nhận từ người dùng.",
-    "Model: quản lý dữ liệu ứng dụng, độc lập với giao diện (lưu trữ lâu dài, data members, domain logic).",
-    "View: hiển thị dữ liệu (từ model) theo một định dạng cho người dùng (bảng, form, control lắng nghe sự kiện).",
-    "Controller: nhận và phản hồi input của người dùng, chứa logic xử lý input, thao tác trên model, cập nhật view / hiển thị dữ liệu lên view.",
-    "Luồng: (1) người dùng nhìn VIEW -> (2) dùng CONTROLLER -> (3) thao tác dữ liệu (thêm/sửa/xoá) làm MODEL thay đổi -> (4) dữ liệu MODEL được hiển thị lại trên VIEW.",
-    "Thảo luận trong slide: lợi ích của việc tách UI (View) khỏi logic chương trình (Controller)."
+    "MVC chia logic chương trình thành 3 phần liên kết với nhau:\n- Mục đích: tách biểu diễn nội bộ của thông tin khỏi cách thông tin được hiển thị / nhận từ người dùng",
+    "Model: quản lý dữ liệu ứng dụng, độc lập với giao diện:\n- Lưu trữ lâu dài\n- Data members\n- Domain logic",
+    "View: hiển thị dữ liệu (từ model) theo một định dạng cho người dùng:\n- Bảng, form\n- Control lắng nghe sự kiện",
+    "Controller: nhận và phản hồi input của người dùng:\n- Chứa logic xử lý input\n- Thao tác trên model\n- Cập nhật view / hiển thị dữ liệu lên view",
+    "Luồng MVC:\n- (1) Người dùng nhìn VIEW\n- (2) Dùng CONTROLLER\n- (3) Thao tác dữ liệu (thêm/sửa/xoá) làm MODEL thay đổi\n- (4) Dữ liệu MODEL được hiển thị lại trên VIEW",
+    "Thảo luận trong slide: lợi ích của việc tách UI (View) khỏi logic chương trình (Controller):\n- Đổi giao diện (sửa FXML/CSS) không phải sửa logic\n- Một Model dùng cho nhiều View\n- Nhóm thiết kế và nhóm lập trình làm song song\n- Dễ test logic mà không cần giao diện"
    ],
-   "mermaid": "graph LR\n  U[User] -->|uses| C[Controller]\n  C -->|updates| M[Model]\n  M -->|data shown on| V[View]\n  V -->|seen by| U\n  C -->|updates| V",
+   "table": {
+    "title": "MVC trong ứng dụng JavaFX",
+    "head": [
+     "Thành phần",
+     "Trong JavaFX là",
+     "Ví dụ Show Date Time",
+     "Không nên chứa"
+    ],
+    "rows": [
+     [
+      "Model",
+      "Lớp Java thuần mô tả dữ liệu (vd `Book`), có thể dùng property/`ObservableList`",
+      "`Date` + chuỗi đã format",
+      "Code UI (`Button`, `Stage`...)"
+     ],
+     [
+      "View",
+      "File `.fxml` (+ `.css`), tạo bằng Scene Builder",
+      "`Button` “Show Date Time”, `TextField`",
+      "Logic xử lý"
+     ],
+     [
+      "Controller",
+      "Lớp Java có field `@FXML` và handler",
+      "`MyController.showDateTime(ActionEvent)`",
+      "Mô tả layout chi tiết"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Vòng tương tác MVC",
+     "src": "flowchart LR\n  U((User)) -->|\"1. nhìn\"| V[\"View<br/>FXML + CSS\"]\n  U -->|\"2. thao tác (click, gõ)\"| C[\"Controller<br/>lớp Java @FXML\"]\n  C -->|\"3. thêm/sửa/xoá\"| M[\"Model<br/>dữ liệu + domain logic\"]\n  M -->|\"4. dữ liệu mới\"| C\n  C -->|\"cập nhật control\"| V",
+     "caption": "- Người dùng chỉ thấy View; mọi thao tác đi qua Controller.\n- Model không biết gì về giao diện.\n- Vì luồng đi User → Controller → Model → View nên slide đùa rằng nên gọi là “Model-Controller-View”."
+    },
+    {
+     "title": "Một lần bấm nút theo MVC",
+     "src": "sequenceDiagram\n  actor U as User\n  participant V as View (Button, TextField)\n  participant C as MyController\n  participant M as Model (Date, DateFormat)\n  U->>V: click Show Date Time\n  V->>C: showDateTime(ActionEvent)\n  C->>M: new Date(), df.format(now)\n  M-->>C: \"05-12-2026 10:30:00.123\"\n  C->>V: myTextField.setText(...)\n  V-->>U: hiển thị ngày giờ",
+     "caption": "- View không tự tính ngày giờ, Model không tự gọi `setText`.\n- Controller là cầu nối duy nhất."
+    }
+   ],
    "note": "Slide ghi 'Should probably be Model-Controller-View' vì luồng thực tế đi qua Controller trước khi đến Model/View."
   },
   {
    "heading": "3. MVC trong JavaFX: View (FXML), Scene Builder, Controller",
    "points": [
-    "View = FXML: từ vựng XML để định nghĩa và sắp xếp các control GUI JavaFX mà không cần viết code Java; ghi lại các widget, thuộc tính hiển thị và quan hệ giữa chúng.",
+    "View = FXML: từ vựng XML để định nghĩa và sắp xếp các control GUI JavaFX mà không cần viết code Java:\n- Ghi lại các widget, thuộc tính hiển thị và quan hệ giữa chúng\n- Thẻ lồng nhau = node con",
     "Scene Builder: công cụ GUI builder cho phép kéo-thả widget để tạo FXML.",
     "Controller = một lớp Java tương tác với các UI control trong FXML, là event handler cho view.",
-    "Tên lớp controller phải khớp thuộc tính fx:controller của panel chính trong FXML.",
-    "Khai báo biến UI control phải trùng tên với thuộc tính fx:id của control đó trong FXML (đánh dấu @FXML).",
-    "Phải viết các phương thức xử lý sự kiện tương ứng với khai báo trong FXML (vd onAction=\"#showDateTime\").",
-    "Model = tập lớp mô tả dữ liệu mà GUI cho phép người dùng tương tác; CSS (cascading style sheets) dùng để chỉ định thêm look-and-feel."
+    "Tên lớp controller (tên đầy đủ kèm package nếu có) phải khớp thuộc tính `fx:controller` của panel chính (root) trong FXML.",
+    "Khai báo biến UI control phải trùng tên với thuộc tính `fx:id` của control đó trong FXML:\n- Đánh dấu `@FXML`\n- Field `private` bắt buộc có `@FXML`",
+    "Phải viết các phương thức xử lý sự kiện tương ứng với khai báo trong FXML (vd `onAction=\"#showDateTime\"`):\n- Method có thể nhận 1 tham số `ActionEvent` hoặc không có tham số",
+    "Model và CSS:\n- Model = tập lớp mô tả dữ liệu mà GUI cho phép người dùng tương tác\n- CSS (cascading style sheets) dùng để chỉ định thêm look-and-feel\n  - Thuộc tính có tiền tố `-fx-`, vd `-fx-font-size: 16px;`"
    ],
-   "code": "// FXML (minh hoạ): panel chính khai báo controller, control có fx:id và onAction\n<AnchorPane xmlns:fx=\"http://javafx.com/fxml\" fx:controller=\"MyController\">\n  <Button fx:id=\"myButton\" text=\"Show Date Time\" onAction=\"#showDateTime\"/>\n  <TextField fx:id=\"myTextField\"/>\n</AnchorPane>",
-   "note": "Hay nhầm: fx:id (gắn control với biến @FXML), fx:controller (gắn FXML với lớp controller), onAction=\"#tenPhuongThuc\" (gắn event với method)."
+   "code": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<?import javafx.scene.layout.AnchorPane?>\n<?import javafx.scene.control.Button?>\n<?import javafx.scene.control.TextField?>\n\n<!-- FXML (minh hoạ): panel chính khai báo controller, control có fx:id và onAction -->\n<AnchorPane xmlns:fx=\"http://javafx.com/fxml\" fx:controller=\"MyController\">\n  <Button fx:id=\"myButton\" text=\"Show Date Time\" onAction=\"#showDateTime\"/>\n  <TextField fx:id=\"myTextField\" layoutY=\"40\"/>\n</AnchorPane>",
+   "diagrams": [
+    {
+     "title": "Ba sợi dây nối FXML với Controller",
+     "src": "flowchart LR\n  subgraph FX [\"MyView.fxml\"]\n    R[\"AnchorPane<br/>fx:controller=MyController\"]\n    B[\"Button<br/>fx:id=myButton<br/>onAction=#showDateTime\"]\n    T[\"TextField<br/>fx:id=myTextField\"]\n  end\n  subgraph JC [\"MyController.java\"]\n    K[\"class MyController\"]\n    F1[\"@FXML Button myButton\"]\n    F2[\"@FXML TextField myTextField\"]\n    H[\"void showDateTime(ActionEvent e)\"]\n  end\n  R -->|\"tên lớp\"| K\n  B -->|\"fx:id = tên field\"| F1\n  T -->|\"fx:id = tên field\"| F2\n  B -->|\"#tên method\"| H",
+     "caption": "- `fx:controller` ↔ tên lớp\n- `fx:id` ↔ tên field `@FXML`\n- `onAction=\"#xxx\"` ↔ tên method\n- Sai tên ở bất kỳ sợi nào cũng gây lỗi, nhưng mỗi loại lỗi biểu hiện khác nhau (xem pitfalls)."
+    }
+   ],
+   "pitfalls": [
+    "`fx:id` khác tên field (vd `fx:id=\"txt\"` nhưng field `myTextField`):\n- Không có lỗi khi load, field vẫn `null`\n- → `NullPointerException` khi dùng",
+    "`onAction=\"#showDate\"` mà controller không có method `showDate`:\n- `FXMLLoader.load()` ném `LoadException` ngay lúc nạp FXML\n- Không phải lỗi biên dịch, vì FXML không được compile",
+    "Quên dấu `#` trong `onAction=\"showDateTime\"`:\n- FXMLLoader hiểu đó là script chứ không phải tên method → lỗi khi load",
+    "Sai `fx:controller` (thiếu package): `LoadException` do không tìm thấy class."
+   ],
+   "note": "Hay nhầm:\n- `fx:id`: gắn control với biến `@FXML`\n- `fx:controller`: gắn FXML với lớp controller\n- `onAction=\"#tenPhuongThuc\"`: gắn event với method"
   },
   {
    "heading": "4. Controller: code Java (Show Date Time)",
    "points": [
-    "Controller khai báo control bằng @FXML với tên trùng fx:id.",
-    "Method xử lý sự kiện nhận ActionEvent; khi click button, method được gọi.",
-    "Ví dụ: lấy ngày giờ hiện tại (Model data), định dạng, rồi hiển thị lên TextField (VIEW).",
-    "Bài tập trong slide: tạo ứng dụng hiển thị ngày giờ hiện tại vào text field khi bấm nút 'Show Date Time'."
+    "Controller khai báo control bằng `@FXML` với tên trùng `fx:id`.",
+    "Method xử lý sự kiện nhận `ActionEvent`; khi click button, method được gọi.",
+    "Ví dụ: lấy ngày giờ hiện tại (Model data), định dạng, rồi hiển thị lên `TextField` (VIEW).",
+    "Bài tập trong slide: tạo ứng dụng hiển thị ngày giờ hiện tại vào text field khi bấm nút 'Show Date Time'.",
+    "Thứ tự FXMLLoader làm việc với controller:\n- Gọi constructor không tham số\n- Inject các field `@FXML`\n- Gắn handler\n- Gọi `initialize()`\n- Hệ quả: trong constructor các field `@FXML` vẫn còn `null` → code khởi tạo dùng control phải đặt trong `initialize()`",
+    "`initialize()` có 2 dạng:\n- Implements `Initializable` và viết `initialize(URL location, ResourceBundle resources)`\n- Chỉ viết method `@FXML public void initialize()` không tham số (cách mới hơn)"
    ],
    "code": "public class MyController implements Initializable {\n    @FXML\n    private Button myButton;\n    @FXML\n    private TextField myTextField;\n\n    // When user click on myButton, this method will be called\n    public void showDateTime(ActionEvent event) {\n        System.out.println(\"Button Clicked!\");\n        Date now = new Date();\n        DateFormat df = new SimpleDateFormat(\"dd-MM-yyyy HH:mm:ss.SSS\");\n        // Model Data\n        String dateTimeString = df.format(now);\n        // Show in VIEW\n        myTextField.setText(dateTimeString);\n    }\n}",
-   "note": "Slide ghi chú: phần này 'must be completed by the programmer to bring the GUI to life'. (Controller trong slide implements Initializable nên cần thêm method initialize, không hiển thị trong đoạn trích.)"
+   "diagrams": [
+    {
+     "title": "FXMLLoader.load() làm gì, theo thứ tự",
+     "src": "sequenceDiagram\n  participant App as Main.start()\n  participant L as FXMLLoader\n  participant C as MyController\n  participant N as Các Node\n  App->>L: load(MyView.fxml)\n  L->>L: đọc thẻ root, thấy fx:controller\n  L->>C: new MyController() (field @FXML = null)\n  L->>N: tạo AnchorPane, Button, TextField\n  L->>C: gán myButton, myTextField theo fx:id\n  L->>N: myButton.setOnAction(e -> showDateTime(e))\n  L->>C: initialize()\n  L-->>App: trả về Parent root\n  App->>App: new Scene(root), stage.setScene, stage.show()",
+     "caption": "- Constructor chạy trước khi inject nên không được dùng `myTextField` ở đó.\n- `initialize()` chạy sau cùng, khi mọi control đã sẵn sàng."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Controller đầy đủ với initialize()",
+     "lang": "java",
+     "code": "public class MyController implements Initializable {\n    @FXML private Button myButton;\n    @FXML private TextField myTextField;\n\n    public MyController() {\n        // myTextField == null o day!\n    }\n\n    @Override\n    public void initialize(URL location, ResourceBundle resources) {\n        myTextField.setEditable(false);    // an toan: da duoc inject\n    }\n\n    @FXML\n    private void showDateTime(ActionEvent event) {\n        DateFormat df = new SimpleDateFormat(\"dd-MM-yyyy HH:mm:ss.SSS\");\n        myTextField.setText(df.format(new Date()));\n    }\n}",
+     "explain": "- Handler có thể `private` nếu gắn `@FXML`.\n- Từ Java 8 có thể thay `Date`/`SimpleDateFormat` bằng `LocalDateTime.now().format(DateTimeFormatter.ofPattern(...))`."
+    }
+   ],
+   "pitfalls": [
+    "Dùng field `@FXML` trong constructor của controller → `NullPointerException`.",
+    "Tự `new MyController()` trong code rồi gọi method:\n- Object đó KHÔNG được inject control (chỉ controller do FXMLLoader tạo mới có)\n- Muốn lấy controller thật:\n  - `FXMLLoader loader = new FXMLLoader(url);`\n  - `Parent root = loader.load();`\n  - `MyController c = loader.getController();`"
+   ],
+   "note": "- Slide ghi chú: phần này 'must be completed by the programmer to bring the GUI to life'.\n- Controller trong slide implements `Initializable` nên cần thêm method `initialize` (không hiển thị trong đoạn trích)."
   },
   {
    "heading": "5. JavaFX Window Structure: Stage, Scene, Scene Graph, FXMLLoader",
    "points": [
     "Giao diện JavaFX dựa trên scene graph: một cây (tree) các node, giống tài liệu HTML.",
-    "Stage: container cấp cao nhất (top-level) của JavaFX, tương đương cửa sổ.",
-    "Scene: container chứa toàn bộ nội dung (scene graph); đặt Scene vào Stage.",
-    "Node gốc của scene graph thường là một Pane/layout; các UI control, shape, ... là node con.",
-    "FXMLLoader.load(): dùng file FXML của app để tạo scene graph; trả về tham chiếu Parent (javafx.scene) tới root node.",
-    "load() cũng khởi tạo các biến instance của controller, tạo và đăng ký các event handler cho sự kiện khai báo trong FXML.",
-    "Lớp ứng dụng kế thừa Application, ghi đè start(Stage), và gọi launch(args) trong main."
+    "`Stage`: container cấp cao nhất (top-level) của JavaFX, tương đương cửa sổ:\n- Stage chính (primary stage) do runtime tạo và truyền vào `start(Stage)`\n- Có thể tạo thêm `new Stage()` cho cửa sổ phụ",
+    "`Scene`: container chứa toàn bộ nội dung (scene graph):\n- Đặt Scene vào Stage bằng `stage.setScene(scene)`\n- Một Stage hiển thị 1 Scene tại một thời điểm (đổi Scene = đổi màn hình)",
+    "Node gốc (root) của scene graph phải là một `Parent` (thường là Pane/layout):\n- Các UI control, shape, ... là node con\n- Constructor: `Scene(Parent root)` / `Scene(Parent root, double width, double height)`",
+    "Mỗi node chỉ có tối đa một parent:\n- Add một node đã có parent vào parent khác → nó tự động bị gỡ khỏi parent cũ\n- Add cùng một node hai lần vào cùng parent → `IllegalArgumentException`",
+    "`FXMLLoader.load()`: dùng file FXML của app để tạo scene graph:\n- Trả về tham chiếu `Parent` (`javafx.scene`) tới root node",
+    "`load()` cũng:\n- Khởi tạo các biến instance của controller\n- Tạo và đăng ký các event handler cho sự kiện khai báo trong FXML",
+    "Lớp ứng dụng kế thừa `Application`:\n- Ghi đè `start(Stage)` (method abstract duy nhất)\n- Gọi `launch(args)` trong `main`\n- `init()` và `stop()` có sẵn thân rỗng, override nếu cần",
+    "Vòng đời ứng dụng:\n- `launch()` → tạo instance lớp Application (constructor) → `init()` → `start(stage)` → (ứng dụng chạy, chờ)\n- Khi `Platform.exit()` được gọi hoặc cửa sổ cuối cùng đóng → `stop()`\n- `start` và `stop` chạy trên JavaFX Application Thread\n- `init` chạy trên launcher thread → không được tạo `Stage`/`Scene` trong `init`",
+    "`launch()` chỉ được gọi một lần trong một chương trình; gọi lần hai ném `IllegalStateException`."
    ],
    "code": "// Mẫu start() cho ứng dụng nạp FXML (kiến thức chuẩn JavaFX, slide chỉ minh hoạ bằng hình)\npublic class Main extends Application {\n    @Override\n    public void start(Stage primaryStage) throws Exception {\n        Parent root = FXMLLoader.load(getClass().getResource(\"MyView.fxml\"));\n        Scene scene = new Scene(root);\n        primaryStage.setTitle(\"Show Date Time\");\n        primaryStage.setScene(scene);\n        primaryStage.show();\n    }\n    public static void main(String[] args) {\n        launch(args);\n    }\n}",
-   "mermaid": "graph TD\n  Stage --> Scene\n  Scene --> Root[Root Pane]\n  Root --> Button\n  Root --> TextField\n  Root --> Label",
-   "note": "Stage = cửa sổ (top-level); Scene = chứa nội dung; Scene Graph = cây node bên trong Scene."
+   "diagrams": [
+    {
+     "title": "Stage → Scene → scene graph của ứng dụng Show Date Time",
+     "src": "flowchart TD\n  ST[\"Stage (cửa sổ)<br/>title: Show Date Time\"] -->|setScene| SC[\"Scene<br/>kích thước nội dung\"]\n  SC -->|root| AP[\"AnchorPane (Parent - root)\"]\n  AP --> B[\"Button myButton\"]\n  AP --> T[\"TextField myTextField\"]\n  subgraph SG [\"Scene graph = cây Node\"]\n    AP\n    B\n    T\n  end",
+     "caption": "- Stage và Scene KHÔNG phải Node; scene graph chỉ bắt đầu từ root.\n- Node có con là branch (`Parent`), node không có con là leaf."
+    },
+    {
+     "title": "Cây phân cấp class Node (javafx.scene)",
+     "src": "classDiagram\n  class Node {\n    <<abstract>>\n    +setOnMouseClicked(h)\n    +setVisible(b)\n    +getParent() Parent\n  }\n  class Parent {\n    <<abstract>>\n    #getChildren() ObservableList\n  }\n  class Shape {\n    <<abstract>>\n  }\n  Node <|-- Parent\n  Node <|-- Shape\n  Node <|-- ImageView\n  Node <|-- Canvas\n  Parent <|-- Group\n  Parent <|-- Region\n  Region <|-- Pane\n  Region <|-- Control\n  Pane <|-- HBox\n  Pane <|-- VBox\n  Pane <|-- BorderPane\n  Pane <|-- GridPane\n  Pane <|-- StackPane\n  Pane <|-- FlowPane\n  Pane <|-- AnchorPane\n  Control <|-- Labeled\n  Labeled <|-- Label\n  Labeled <|-- ButtonBase\n  ButtonBase <|-- Button\n  ButtonBase <|-- CheckBox\n  Control <|-- TextInputControl\n  TextInputControl <|-- TextField\n  Control <|-- ListView\n  Control <|-- Slider\n  Shape <|-- Circle\n  Shape <|-- Rectangle\n  Shape <|-- Line\n  Shape <|-- Text",
+     "caption": "- Chỉ các lớp dưới `Parent` (Pane, Control, Group) mới chứa được con → chỉ chúng làm root của Scene được.\n- `Circle`, `ImageView` là leaf.\n- `getChildren()` của `Parent` là protected; `Pane` và `Group` mở nó thành public."
+    },
+    {
+     "title": "Vòng đời của một Application",
+     "src": "sequenceDiagram\n  participant M as main()\n  participant RT as JavaFX runtime\n  participant A as MyApp\n  M->>RT: launch(args)\n  RT->>A: new MyApp() (constructor)\n  RT->>A: init() - launcher thread\n  RT->>A: start(primaryStage) - FX Application Thread\n  A->>A: tạo Scene, setScene, show()\n  Note over RT,A: chờ sự kiện của người dùng...\n  RT->>A: stop() khi cửa sổ cuối đóng hoặc Platform.exit()\n  RT-->>M: launch() trả về, main tiếp tục",
+     "caption": "- `launch()` chặn (block) cho tới khi ứng dụng kết thúc.\n- `System.exit()` thoát ngay mà KHÔNG gọi `stop()`.\n- Muốn dọn dẹp tài nguyên đúng cách hãy dùng `Platform.exit()`."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Ứng dụng JavaFX không dùng FXML",
+     "lang": "java",
+     "code": "public class Hello extends Application {\n    @Override\n    public void start(Stage stage) {\n        Label lbl = new Label(\"Chưa bấm\");\n        Button btn = new Button(\"Bấm tôi\");\n        btn.setOnAction(e -> lbl.setText(\"Đã bấm!\"));\n\n        VBox root = new VBox(10, lbl, btn);   // spacing 10\n        root.setPadding(new Insets(20));\n\n        Scene scene = new Scene(root, 250, 120);\n        stage.setTitle(\"Hello JavaFX\");\n        stage.setScene(scene);\n        stage.show();                         // thieu dong nay: khong thay cua so\n    }\n\n    public static void main(String[] args) {\n        launch(args);\n    }\n}",
+     "explain": "Ba bước bắt buộc:\n- Tạo root (`Parent`)\n- `new Scene(root, w, h)`\n- `stage.setScene(scene)` + `stage.show()`\n\nSo với Swing:\n- `Stage` ~ `JFrame`\n- `Scene` + root ~ content pane\n- `setOnAction` ~ `addActionListener`"
+    }
+   ],
+   "pitfalls": [
+    "Quên `stage.show()` → không có cửa sổ nào hiện ra.",
+    "Quên `stage.setScene(scene)` → cửa sổ hiện ra nhưng không có nội dung của bạn.",
+    "`new Scene(new Circle(50))` → lỗi biên dịch:\n- Root phải là `Parent`, còn `Circle` là `Shape`\n- Sửa: bọc trong `new Pane(circle)` hoặc `new Group(circle)`",
+    "`getClass().getResource(\"MyView.fxml\")` trả về `null` khi sai đường dẫn/tên file:\n- `FXMLLoader.load(null)` ném exception\n- Thường là `NullPointerException` hoặc `IllegalStateException: Location is not set`",
+    "Add cùng một node vào hai pane khác nhau với hy vọng hiện ở hai chỗ:\n- Node chỉ còn ở pane được add sau"
+   ],
+   "note": "- Stage = cửa sổ (top-level)\n- Scene = chứa nội dung\n- Scene Graph = cây node bên trong Scene"
   },
   {
    "heading": "6. Panes, UI Controls và Shapes",
    "points": [
-    "Lớp tiện ích: Color, Font, Image, ImageView (ImageView hiển thị một Image).",
-    "Layout panes: JavaFX cung cấp nhiều loại pane để sắp xếp node trong container: FlowPane, GridPane, BorderPane, HBox, VBox.",
-    "HBox xếp node theo hàng ngang; VBox xếp theo cột dọc; FlowPane xếp tuần tự và xuống dòng; GridPane xếp theo lưới hàng/cột; BorderPane chia 5 vùng top/bottom/left/right/center.",
-    "Shapes: Text, Line, Rectangle, Circle, Ellipse, Arc, Polygon, Polyline (gói javafx.scene.shape).",
-    "Arc: tham số centerX, centerY, radiusX, radiusY, startAngle, length; góc có thể âm/dương (0 độ ở hướng đông).",
-    "Polygon(double... points): tạo đa giác từ các toạ độ x, y; getPoints() trả về ObservableList<Double>.",
-    "Hệ toạ độ Java: gốc (0,0) ở góc trên trái, trục Y hướng xuống (khác hệ toạ độ toán học)."
+    "Lớp tiện ích: `Color`, `Font`, `Image`, `ImageView`:\n- `ImageView` hiển thị một `Image`\n- Một `Image` dùng chung được cho nhiều `ImageView`",
+    "Layout panes: JavaFX cung cấp nhiều loại pane để sắp xếp node trong container:\n- Slide: `FlowPane`, `GridPane`, `BorderPane`, `HBox`, `VBox`\n- Thêm: `StackPane`, `AnchorPane`, `TilePane`, và `Pane` (không tự sắp xếp)",
+    "Cách mỗi pane sắp xếp:\n- `HBox`: hàng ngang\n- `VBox`: cột dọc\n- `FlowPane`: tuần tự và xuống dòng\n- `GridPane`: lưới hàng/cột\n- `BorderPane`: 5 vùng top/bottom/left/right/center",
+    "Thêm con vào pane:\n- `pane.getChildren().add(node)` / `addAll(...)`\n- Qua constructor: `new HBox(10, b1, b2)`\n- `BorderPane`: `setTop/setBottom/setLeft/setRight/setCenter`\n- `GridPane`: `add(node, columnIndex, rowIndex)` — CỘT trước, HÀNG sau, đánh số từ 0",
+    "Shapes: `Text`, `Line`, `Rectangle`, `Circle`, `Ellipse`, `Arc`, `Polygon`, `Polyline` (gói `javafx.scene.shape`).",
+    "`Arc`: tham số `centerX`, `centerY`, `radiusX`, `radiusY`, `startAngle`, `length`:\n- Góc tính bằng độ, có thể âm/dương\n- 0 độ ở hướng đông, dương = ngược chiều kim đồng hồ",
+    "`Polygon(double... points)`: tạo đa giác từ các toạ độ x, y:\n- `getPoints()` trả về `ObservableList<Double>`",
+    "Hệ toạ độ Java: gốc $(0, 0)$ ở góc trên trái, trục $y$ hướng xuống (khác hệ toạ độ toán học)."
+   ],
+   "tables": [
+    {
+     "title": "Các layout pane JavaFX",
+     "head": [
+      "Pane",
+      "Cách sắp xếp",
+      "Thêm con",
+      "Tương đương Swing"
+     ],
+     "rows": [
+      [
+       "`Pane`",
+       "Không tự sắp xếp, node đặt theo toạ độ của nó",
+       "`getChildren().add(n)`",
+       "`setLayout(null)`"
+      ],
+      [
+       "`HBox`",
+       "1 hàng ngang, không xuống dòng",
+       "`new HBox(spacing, n1, n2)`",
+       "`BoxLayout(X_AXIS)`"
+      ],
+      [
+       "`VBox`",
+       "1 cột dọc",
+       "`new VBox(spacing, n1, n2)`",
+       "`BoxLayout(Y_AXIS)`"
+      ],
+      [
+       "`FlowPane`",
+       "Trái → phải, hết chỗ xuống dòng (hoặc theo cột)",
+       "`getChildren().addAll(...)`",
+       "`FlowLayout`"
+      ],
+      [
+       "`BorderPane`",
+       "5 vùng top/bottom/left/right/center",
+       "`setTop(n)`, `setCenter(n)`...",
+       "`BorderLayout`"
+      ],
+      [
+       "`GridPane`",
+       "Lưới hàng/cột, ô có thể span nhiều hàng/cột, kích thước cột co theo nội dung",
+       "`add(n, col, row)`, `add(n, col, row, colSpan, rowSpan)`",
+       "`GridBagLayout` (≈ `GridLayout` nhưng linh hoạt hơn)"
+      ],
+      [
+       "`StackPane`",
+       "Chồng các node lên nhau, mặc định căn giữa; node add sau nằm trên",
+       "`new StackPane(n1, n2)`",
+       "`OverlayLayout`"
+      ],
+      [
+       "`TilePane`",
+       "Lưới ô đều nhau, tự xuống dòng",
+       "`getChildren().addAll(...)`",
+       "`GridLayout`"
+      ],
+      [
+       "`AnchorPane`",
+       "Neo node vào cạnh (top/left/right/bottom) với khoảng cách cố định",
+       "`AnchorPane.setTopAnchor(n, 10.0)`",
+       "—"
+      ]
+     ]
+    },
+    {
+     "title": "Một số UI control thường dùng",
+     "head": [
+      "Control",
+      "Dùng để",
+      "Lấy/đặt giá trị",
+      "Sự kiện/property hay dùng"
+     ],
+     "rows": [
+      [
+       "`Label`",
+       "Hiển thị text",
+       "`setText`, `getText`",
+       "`textProperty()`"
+      ],
+      [
+       "`Button`",
+       "Nút bấm",
+       "`setText`",
+       "`setOnAction`"
+      ],
+      [
+       "`TextField`",
+       "Nhập 1 dòng",
+       "`getText`, `setText`",
+       "`setOnAction` (Enter), `textProperty()`"
+      ],
+      [
+       "`CheckBox`",
+       "Bật/tắt",
+       "`isSelected`",
+       "`selectedProperty()`"
+      ],
+      [
+       "`RadioButton` + `ToggleGroup`",
+       "Chọn 1 trong nhóm",
+       "`group.getSelectedToggle()`",
+       "`selectedToggleProperty()`"
+      ],
+      [
+       "`ComboBox<T>`",
+       "Danh sách thả xuống",
+       "`getValue`",
+       "`setOnAction`, `valueProperty()`"
+      ],
+      [
+       "`ListView<T>`",
+       "Danh sách",
+       "`setItems(ObservableList)`",
+       "`getSelectionModel().selectedItemProperty()`"
+      ],
+      [
+       "`Slider`",
+       "Chọn số trong khoảng",
+       "`getValue`",
+       "`valueProperty()`"
+      ]
+     ]
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "GridPane: add(node, column, row)",
+     "src": "flowchart TB\n  subgraph R0 [\"row 0\"]\n    direction LR\n    A[\"add(lblName, 0, 0)\"] --- B[\"add(tfName, 1, 0)\"]\n  end\n  subgraph R1 [\"row 1\"]\n    direction LR\n    C[\"add(lblAge, 0, 1)\"] --- D[\"add(tfAge, 1, 1)\"]\n  end\n  subgraph R2 [\"row 2\"]\n    direction LR\n    E[\"add(btnOk, 1, 2)<br/>cột 0 để trống\"]\n  end\n  R0 --- R1 --- R2",
+     "caption": "- Tham số thứ hai là CỘT, thứ ba là HÀNG — ngược với `GridLayout(rows, cols)` của Swing.\n- Ô không add gì thì để trống."
+    },
+    {
+     "title": "BorderPane của Cover Viewer",
+     "src": "flowchart TB\n  T[\"top (trống)\"]\n  subgraph MID [\" \"]\n    direction LR\n    L[\"left<br/>ListView booksListView\"] --- C[\"center<br/>ImageView coverImageView\"] --- R[\"right (trống)\"]\n  end\n  B[\"bottom (trống)\"]\n  T --- MID --- B",
+     "caption": "- Giống `BorderLayout` của Swing: vùng trống không chiếm chỗ, center nhận phần còn lại.\n- Đặt node bằng `setLeft(...)`, `setCenter(...)`."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Các pane cơ bản",
+     "lang": "java",
+     "code": "HBox hbox = new HBox(10, new Button(\"A\"), new Button(\"B\"));  // A  B ngang\nVBox vbox = new VBox(5, new Label(\"Tên\"), new TextField());   // doc\n\nGridPane grid = new GridPane();\ngrid.setHgap(8); grid.setVgap(8);\ngrid.add(new Label(\"Name:\"), 0, 0);   // cot 0, hang 0\ngrid.add(new TextField(),    1, 0);   // cot 1, hang 0\ngrid.add(new Label(\"Age:\"),  0, 1);\ngrid.add(new TextField(),    1, 1);\n\nBorderPane border = new BorderPane();\nborder.setTop(hbox);\nborder.setLeft(vbox);\nborder.setCenter(grid);\n\nStackPane stack = new StackPane(new Rectangle(100, 60, Color.LIGHTBLUE),\n                                new Label(\"Trên cùng\"));  // label de len hinh",
+     "explain": "Các pane lồng nhau tạo thành scene graph:\n- `border` là root\n- `hbox`, `vbox`, `grid` là con của nó"
+    },
+    {
+     "title": "Shape và hệ toạ độ",
+     "lang": "java",
+     "code": "Pane pane = new Pane();\nCircle c = new Circle(100, 50, 30);            // tam (100, 50), r = 30\nRectangle r = new Rectangle(10, 10, 80, 40);   // x, y, width, height\nLine l = new Line(0, 0, 200, 100);              // tu goc tren trai xuong duoi phai\nArc a = new Arc(150, 150, 40, 40, 0, 90);       // 1/4 hinh tron, tu huong dong nguoc kim dong ho\na.setType(ArcType.ROUND);\nPolygon tri = new Polygon(0.0, 200.0, 50.0, 120.0, 100.0, 200.0);\npane.getChildren().addAll(c, r, l, a, tri);",
+     "explain": "- Trong `Pane` node giữ đúng toạ độ đã đặt.\n- `Line(0, 0, 200, 100)` đi xuống dưới bên phải vì trục $y$ hướng xuống."
+    }
+   ],
+   "pitfalls": [
+    "`grid.add(node, row, col)` theo thói quen Swing → node bị đặt sai vị trí (JavaFX là `col, row`).",
+    "Đặt `setLayoutX/Y` cho node trong `HBox`/`VBox`:\n- Không có tác dụng vì pane tự sắp xếp lại\n- Chỉ `Pane`/`Group` giữ toạ độ",
+    "`Circle(0, 0, 50)` trong `Pane`: tâm ở góc trên trái nên chỉ thấy 1/4 hình tròn."
    ],
    "note": "Hệ toạ độ Java có trục y hướng xuống, gốc ở góc trên trái Pane."
   },
   {
-   "heading": "7. Binding Properties",
+   "heading": "7. Event handling trong JavaFX (mở rộng)",
+   "points": [
+    "Ý tưởng giống Swing (source – event – handler) nhưng chỉ có một interface chung:\n- `EventHandler<T extends Event>` với method duy nhất `void handle(T event)`\n- → là functional interface, viết bằng lambda được",
+    "Cách đăng ký phổ biến: property tiện ích `setOnXxx(...)`:\n- `button.setOnAction(e -> ...)`\n- `node.setOnMouseClicked(...)`\n- `scene.setOnKeyPressed(...)`\n- Mỗi `setOnXxx` chỉ giữ MỘT handler: gọi lần hai sẽ thay thế handler cũ",
+    "Muốn nhiều handler cho cùng loại sự kiện:\n- `node.addEventHandler(ActionEvent.ACTION, h)` (cộng dồn)\n- Gỡ bằng `removeEventHandler`",
+    "Các event hay dùng:\n- `ActionEvent`: nút, Enter trong TextField, chọn menu\n- `MouseEvent`: `MOUSE_CLICKED`, `MOUSE_PRESSED`, `MOUSE_DRAGGED`...\n- `KeyEvent`: `KEY_PRESSED`, `KEY_TYPED`...\n- `WindowEvent`: `stage.setOnCloseRequest(...)`",
+    "Event dispatch chain khi click một node:\n- Capturing phase: event đi từ `Stage` → `Scene` → các node cha → node đích\n  - Chạy các event filter đăng ký bằng `addEventFilter`\n- Bubbling phase: event đi ngược lên, chạy các event handler\n- `event.consume()` dừng lan truyền",
+    "Threading:\n- Mọi handler chạy trên JavaFX Application Thread (giống EDT của Swing)\n- Từ thread khác muốn cập nhật UI phải dùng `Platform.runLater(() -> ...)`\n  - Tương đương `SwingUtilities.invokeLater`"
+   ],
+   "table": {
+    "title": "Các cách viết handler cho Button",
+    "head": [
+     "Cách",
+     "Code",
+     "Ghi chú"
+    ],
+    "rows": [
+     [
+      "Lambda (phổ biến nhất)",
+      "`btn.setOnAction(e -> lbl.setText(\"Hi\"));`",
+      "Ngắn gọn, `e` có kiểu `ActionEvent`"
+     ],
+     [
+      "Anonymous class",
+      "`btn.setOnAction(new EventHandler<ActionEvent>() { public void handle(ActionEvent e) { ... } });`",
+      "Cách viết trước Java 8"
+     ],
+     [
+      "Class riêng / inner class",
+      "`btn.setOnAction(new OkHandler());` với `class OkHandler implements EventHandler<ActionEvent>`",
+      "Tái sử dụng được"
+     ],
+     [
+      "Method reference",
+      "`btn.setOnAction(this::onOk);` với `void onOk(ActionEvent e)`",
+      "Gọn khi handler dài"
+     ],
+     [
+      "FXML",
+      "`onAction=\"#onOk\"` + method `onOk` trong controller",
+      "FXMLLoader tự đăng ký"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Event dispatch chain khi click Button nằm trong VBox",
+     "src": "sequenceDiagram\n  participant St as Stage\n  participant Sc as Scene\n  participant V as VBox (root)\n  participant B as Button (target)\n  Note over St,B: 1. Capturing: chạy event filter từ trên xuống\n  St->>Sc: MouseEvent\n  Sc->>V: MouseEvent\n  V->>B: MouseEvent\n  Note over St,B: 2. Bubbling: chạy event handler từ dưới lên\n  B->>V: handler của Button chạy trước\n  V->>Sc: rồi handler của VBox\n  Sc->>St: rồi Scene, Stage",
+     "caption": "- Filter của cha chạy TRƯỚC handler của con (capturing).\n- Handler của con chạy TRƯỚC handler của cha (bubbling).\n- Gọi `e.consume()` ở đâu thì các bước phía sau bị bỏ."
+    }
+   ],
+   "examples": [
+    {
+     "title": "setOnAction thay thế, addEventHandler cộng dồn",
+     "lang": "java",
+     "code": "Button b = new Button(\"OK\");\nb.setOnAction(e -> System.out.println(\"A\"));\nb.setOnAction(e -> System.out.println(\"B\"));   // thay the handler A\nb.fire();                                        // in: B\n\nButton c = new Button(\"OK\");\nc.addEventHandler(ActionEvent.ACTION, e -> System.out.println(\"X\"));\nc.addEventHandler(ActionEvent.ACTION, e -> System.out.println(\"Y\"));\nc.fire();                                        // ca X va Y deu chay",
+     "explain": "- `fire()` giả lập một lần bấm (giống `doClick()` của Swing).\n- `onAction` là một property nên chỉ chứa một giá trị."
+    }
+   ],
+   "pitfalls": [
+    "Gọi `setOnAction` hai lần với mong muốn cả hai chạy → chỉ handler sau cùng còn hiệu lực.",
+    "Chạy việc nặng (`Thread.sleep`, đọc mạng) trong handler → cửa sổ đơ, giống Swing.",
+    "Sửa control từ thread nền không qua `Platform.runLater`:\n- Có thể ném `IllegalStateException: Not on FX application thread`\n- Hoặc lỗi hiển thị"
+   ]
+  },
+  {
+   "heading": "8. Binding Properties",
    "points": [
     "Binding property: cho phép một target object được ràng buộc (bind) với source object.",
-    "Khi giá trị của source đổi, property của target tự động đổi theo; target gọi là binding object / binding property.",
-    "Unidirectional binding: text1 đổi -> label1 đổi theo; label1 đổi thì text1 không đổi.",
-    "Bidirectional binding: text1 đổi -> text2 đổi và ngược lại.",
-    "Ví dụ ShowCircleCentered: bind centerX/centerY của Circle với width/height của Pane chia 2 để hình tròn luôn nằm giữa khi đổi kích thước cửa sổ."
+    "Khi giá trị của source đổi, property của target tự động đổi theo:\n- Target gọi là binding object / binding property",
+    "Property là object bọc một giá trị và có thể quan sát được:\n- Kiểu: `StringProperty`, `IntegerProperty`, `DoubleProperty`, `BooleanProperty`, `ObjectProperty<T>`\n- Lớp cụ thể: `SimpleStringProperty`, `SimpleIntegerProperty`...\n- Quy ước: `getX()`, `setX(v)`, `xProperty()`",
+    "Unidirectional binding: `label1.textProperty().bind(text1.textProperty())`:\n- `text1` đổi → `label1` đổi theo\n- `label1` không được tự `set` nữa (ném `RuntimeException: A bound value cannot be set.`)\n- Gỡ bằng `unbind()`",
+    "Bidirectional binding: `text1.textProperty().bindBidirectional(text2.textProperty())`:\n- `text1` đổi → `text2` đổi và ngược lại\n- Khi gọi, target lấy ngay giá trị hiện tại của tham số",
+    "Binding biểu thức:\n- Property số có `add`, `subtract`, `multiply`, `divide`; có `asString(...)`\n- Property chuỗi có `concat`\n- Kết quả là một `Binding` tự tính lại khi nguồn đổi",
+    "Ví dụ ShowCircleCentered:\n- Bind `centerX`/`centerY` của `Circle` với `width`/`height` của `Pane` chia 2\n- → Hình tròn luôn nằm giữa khi đổi kích thước cửa sổ"
    ],
    "code": "// Unidirectional\nlabel1.textProperty().bind(text1.textProperty());\n// Bidirectional\ntext1.textProperty().bindBidirectional(text2.textProperty());\n\npublic class ShowCircleCentered extends Application {\n  public void start(Stage primaryStage) {\n    // Create a pane to hold the circle\n    Pane pane = new Pane();\n    Circle circle = new Circle();\n    circle.centerXProperty().bind(pane.widthProperty().divide(2));\n    circle.centerYProperty().bind(pane.heightProperty().divide(2));\n    circle.setRadius(50);\n    circle.setStroke(Color.BLACK);\n    circle.setFill(Color.WHITE);\n    pane.getChildren().add(circle); // Add circle to the pane\n    // Create a scene and place it in the stage\n    Scene scene = new Scene(pane, 200, 200);\n    primaryStage.setTitle(\"ShowCircleCentered\");\n    primaryStage.setScene(scene);\n    primaryStage.show();\n  }\n  public static void main(String[] args) { launch(args); }\n}",
-   "note": "bind() = một chiều (source -> target), bindBidirectional() = hai chiều. Nhớ hướng: target.bind(source)."
+   "table": {
+    "title": "bind, bindBidirectional, listener",
+    "head": [
+     "",
+     "`target.bind(source)`",
+     "`a.bindBidirectional(b)`",
+     "`p.addListener(...)`"
+    ],
+    "rows": [
+     [
+      "Hướng",
+      "source → target",
+      "a ↔ b",
+      "Không đồng bộ gì, chỉ chạy code"
+     ],
+     [
+      "Set target trực tiếp",
+      "Ném `RuntimeException`",
+      "Được, bên kia đổi theo",
+      "Được"
+     ],
+     [
+      "Kiểu",
+      "Target phải là property; source là `ObservableValue` cùng kiểu",
+      "Cả hai phải là property cùng kiểu",
+      "`ChangeListener` (old, new) hoặc `InvalidationListener`"
+     ],
+     [
+      "Dùng khi",
+      "Hiển thị giá trị phụ thuộc (label theo slider)",
+      "Hai control luôn đồng bộ",
+      "Hành động tuỳ ý (đổi màu, ghi log, gọi Model)"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Một chiều vs hai chiều",
+     "src": "flowchart LR\n  subgraph U [\"label1.textProperty().bind(text1.textProperty())\"]\n    direction LR\n    T1[\"text1.text<br/>(source)\"] -->|\"tự cập nhật\"| L1[\"label1.text<br/>(target, không set được)\"]\n  end\n  subgraph B [\"text1.textProperty().bindBidirectional(text2.textProperty())\"]\n    direction LR\n    A1[\"text1.text\"] <-->|\"đồng bộ hai chiều\"| A2[\"text2.text\"]\n  end",
+     "caption": "Nhớ hướng: object đứng TRƯỚC `.bind(...)` là target, tham số là source."
+    },
+    {
+     "title": "ShowCircleCentered: chuỗi binding",
+     "src": "flowchart LR\n  W[\"pane.widthProperty()\"] -->|\"divide(2)\"| DW[\"DoubleBinding = width / 2\"]\n  DW -->|\"bind\"| CX[\"circle.centerXProperty()\"]\n  H[\"pane.heightProperty()\"] -->|\"divide(2)\"| DH[\"DoubleBinding = height / 2\"]\n  DH -->|\"bind\"| CY[\"circle.centerYProperty()\"]",
+     "caption": "- Người dùng kéo cửa sổ → width/height của Pane đổi → binding tính lại → tâm Circle đổi.\n- Không cần viết listener."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Property dùng độc lập (không cần giao diện)",
+     "lang": "java",
+     "code": "IntegerProperty a = new SimpleIntegerProperty(2);\nIntegerProperty b = new SimpleIntegerProperty(3);\nNumberBinding sum = a.add(b);         // sum = a + b, tu cap nhat\na.set(10);\nSystem.out.println(sum.intValue());   // 13\n\nStringProperty first = new SimpleStringProperty(\"Ada\");\nStringProperty full  = new SimpleStringProperty();\nfull.bind(first.concat(\" Lovelace\"));\nfirst.set(\"Grace\");\nSystem.out.println(full.get());       // Grace Lovelace",
+     "explain": "Binding được tính lại mỗi khi nguồn thay đổi, nên sau `a.set(10)` tổng là $10 + 3 = 13$."
+    }
+   ],
+   "pitfalls": [
+    "Viết ngược hướng: `text1.textProperty().bind(label1.textProperty())`:\n- `text1` bị phụ thuộc `label1`\n- Người dùng không gõ được vào `text1` nữa",
+    "`setText(...)` lên property đã `bind` → `RuntimeException`:\n- Phải `unbind()` trước",
+    "Bind `textProperty()` (String) trực tiếp với `valueProperty()` (Number) → lỗi biên dịch:\n- Phải chuyển bằng `asString()`"
+   ],
+   "note": "- `bind()` = một chiều (source → target)\n- `bindBidirectional()` = hai chiều\n- Nhớ hướng: `target.bind(source)`"
   },
   {
-   "heading": "8. Ví dụ ColorChooser: property binding và listener",
+   "heading": "9. Ví dụ ColorChooser: property binding và listener",
    "points": [
-    "Giao diện: GridPane (4 hàng, 4 cột) chứa Label, Slider (red, green, blue, alpha), TextField, Circle và Rectangle; Slider red/green/blue có Max = 255, alpha Max = 1.0 (RGBA).",
-    "Circle thêm trước Rectangle để nằm phía sau; cả hai Row Span = Remainder để trải qua 4 hàng; các Pref Width/Height đặt USE_COMPUTED_SIZE.",
-    "Chỉ định tên lớp controller (ColorChooserController) trong FXML; dùng View > Show Sample Controller Skeleton của Scene Builder để sinh khung controller.",
-    "Property-to-property binding: TextField.textProperty() trả về StringProperty; method bind nhận một ObservableValue; khi ObservableValue đổi, property đã bind tự cập nhật.",
-    "Slider.valueProperty() là DoubleProperty; asString(\"%.0f\") trả về StringBinding (ObservableValue) biểu diễn giá trị dưới dạng chuỗi, vì text property chỉ bind được với String.",
-    "Property listener: đăng ký ChangeListener để thực hiện việc tuỳ ý khi giá trị property đổi; listener lưu int của newValue vào biến instance rồi gọi colorRectangle.setFill(Color.rgb(...))."
+    "Giao diện: `GridPane` (4 hàng, 4 cột) chứa:\n- `Label`, `Slider` (red, green, blue, alpha), `TextField`, `Circle` và `Rectangle`\n- `Slider` red/green/blue có Max = 255, alpha Max = 1.0 (RGBA)",
+    "Bố trí hình:\n- `Circle` thêm trước `Rectangle` để nằm phía sau (node add sau được vẽ đè lên)\n- Cả hai Row Span = Remainder để trải qua 4 hàng\n- Các Pref Width/Height đặt `USE_COMPUTED_SIZE`",
+    "Chỉ định tên lớp controller (`ColorChooserController`) trong FXML:\n- Dùng View > Show Sample Controller Skeleton của Scene Builder để sinh khung controller",
+    "Property-to-property binding:\n- `TextField.textProperty()` trả về `StringProperty`\n- Method `bind` nhận một `ObservableValue`\n- Khi `ObservableValue` đổi, property đã bind tự cập nhật",
+    "Bind slider với text:\n- `Slider.valueProperty()` là `DoubleProperty`\n- `asString(\"%.0f\")` trả về `StringBinding` (`ObservableValue`) biểu diễn giá trị dưới dạng chuỗi\n- Cần vậy vì text property chỉ bind được với String",
+    "Property listener: đăng ký `ChangeListener` để thực hiện việc tuỳ ý khi giá trị property đổi:\n- Listener lưu `int` của `newValue` vào biến instance\n- Rồi gọi `colorRectangle.setFill(Color.rgb(...))`",
+    "Đặc điểm `ChangeListener`:\n- Chỉ được gọi khi giá trị THỰC SỰ đổi (set lại cùng giá trị thì không gọi)\n- Nhận 3 tham số `(observable, oldValue, newValue)`\n- Lambda tương đương: `redSlider.valueProperty().addListener((ov, oldV, newV) -> { ... });`"
    ],
    "code": "redTextField.textProperty().bind(\n    redSlider.valueProperty().asString(\"%.0f\"));\n\n// Listener (minh hoạ theo mô tả slide)\nredSlider.valueProperty().addListener(\n    new ChangeListener<Number>() {\n        @Override\n        public void changed(ObservableValue<? extends Number> ov,\n                            Number oldValue, Number newValue) {\n            red = newValue.intValue();\n            colorRectangle.setFill(Color.rgb(red, green, blue, alpha));\n        }\n    });",
-   "note": "Binding: tự đồng bộ giá trị giữa property (Slider -> TextField). Listener: chạy code tuỳ ý khi có thay đổi (cập nhật màu)."
+   "diagrams": [
+    {
+     "title": "Luồng dữ liệu khi kéo slider Red",
+     "src": "flowchart LR\n  U((User kéo)) --> S[\"redSlider.valueProperty()<br/>DoubleProperty\"]\n  S -->|\"asString('%.0f')\"| SB[\"StringBinding\"]\n  SB -->|\"bind\"| TF[\"redTextField.textProperty()\"]\n  S -->|\"ChangeListener.changed(ov, old, new)\"| L[\"red = newValue.intValue()\"]\n  L --> R[\"colorRectangle.setFill(Color.rgb(red, green, blue, alpha))\"]",
+     "caption": "- Một property có thể vừa là source của binding (cập nhật text) vừa có listener (cập nhật màu).\n- Binding chỉ sao chép giá trị; việc tính màu từ 4 slider cần listener."
+    }
+   ],
+   "pitfalls": [
+    "Quên `asString(...)`:\n- `textProperty().bind(slider.valueProperty())` không biên dịch (String vs Number)",
+    "Dùng `newValue` như `int` trực tiếp:\n- `newValue` có kiểu `Number`\n- Phải gọi `newValue.intValue()` / `doubleValue()`"
+   ],
+   "note": "- Binding: tự đồng bộ giá trị giữa property (Slider → TextField).\n- Listener: chạy code tuỳ ý khi có thay đổi (cập nhật màu)."
   },
   {
-   "heading": "9. Data-Driven UIs: ObservableList, ListView (Cover Viewer)",
+   "heading": "10. Data-Driven UIs: ObservableList, ListView (Cover Viewer)",
    "points": [
     "JavaFX có mô hình toàn diện cho phép GUI tương tác với dữ liệu (hiển thị, chỉnh sửa).",
-    "FXCollections: tạo và thao tác các observable collection; observableArrayList() trả về ObservableList rỗng (giống ArrayList).",
-    "ObservableList có thể được quan sát bởi UI component (vd ListView); khi list đổi, observer tự động được thông báo và cập nhật.",
-    "ListView.setItems(books) gắn (bind) ListView với ObservableList; mặc định ListView hiển thị toString() của từng phần tử (Book.toString() trả về title).",
-    "Cover Viewer: BorderPane có ListView ở vùng left và ImageView ở center; chọn một Book trong ListView thì ảnh bìa lớn hiển thị.",
-    "Selection do SelectionModel quản lý: getSelectionModel() trả về MultipleSelectionModel; mặc định ListView chọn một phần tử, có thể bật chọn nhiều.",
-    "Đăng ký ChangeListener trên selectedItemProperty() (ReadOnlyObjectProperty<Book>); oldValue / newValue là Book chọn trước / sau; tạo new Image(newValue.getLargeImage()) rồi coverImageView.setImage(...)."
+    "`FXCollections`: tạo và thao tác các observable collection:\n- `observableArrayList()` trả về `ObservableList` rỗng (giống `ArrayList`)",
+    "`ObservableList` có thể được quan sát bởi UI component (vd `ListView`):\n- Khi list đổi (add, remove, set), observer tự động được thông báo và cập nhật\n- Đây là Observer pattern",
+    "`ListView.setItems(books)` gắn (bind) `ListView` với `ObservableList`:\n- Mặc định `ListView` hiển thị `toString()` của từng phần tử (`Book.toString()` trả về title)\n- Muốn hiển thị khác (ảnh + chữ) thì dùng `setCellFactory`",
+    "Cover Viewer:\n- `BorderPane` có `ListView` ở vùng left và `ImageView` ở center\n- Chọn một `Book` trong `ListView` thì ảnh bìa lớn hiển thị",
+    "Selection do `SelectionModel` quản lý:\n- `getSelectionModel()` trả về `MultipleSelectionModel`\n- Mặc định `ListView` chọn một phần tử\n- Có thể bật chọn nhiều: `setSelectionMode(SelectionMode.MULTIPLE)`",
+    "Đăng ký `ChangeListener` trên `selectedItemProperty()` (`ReadOnlyObjectProperty<Book>`):\n- `oldValue` / `newValue` là `Book` chọn trước / sau\n- Tạo `new Image(newValue.getLargeImage())` rồi `coverImageView.setImage(...)`",
+    "Lưu ý: sửa field bên trong một `Book` (vd đổi title) KHÔNG làm list phát thông báo:\n- List chỉ theo dõi việc thêm/xoá/thay phần tử\n- Muốn vậy phải `set` lại phần tử hoặc dùng property trong `Book`"
    ],
    "code": "// Controller (theo mô tả slide)\n@FXML private ListView<Book> booksListView;\n@FXML private ImageView coverImageView;\nprivate final ObservableList<Book> books =\n    FXCollections.observableArrayList();\n\npublic void initialize() {\n    books.add(new Book(\"Java How to Program\", \"small1.jpg\", \"large1.jpg\"));\n    // ... thêm các Book khác\n    booksListView.setItems(books);\n    booksListView.getSelectionModel().selectedItemProperty().addListener(\n        new ChangeListener<Book>() {\n            @Override\n            public void changed(ObservableValue<? extends Book> ov,\n                                Book oldValue, Book newValue) {\n                coverImageView.setImage(new Image(newValue.getLargeImage()));\n            }\n        });\n}",
-   "note": "Ví dụ trên minh hoạ ý của slide (tên biến/ảnh là ví dụ). Điểm chính: setItems(ObservableList) + listener trên selectedItemProperty."
+   "diagrams": [
+    {
+     "title": "ObservableList và ListView (Observer pattern)",
+     "src": "sequenceDiagram\n  participant C as Controller\n  participant OL as ObservableList books\n  participant LV as ListView\n  participant IV as ImageView\n  C->>LV: setItems(books)\n  LV->>OL: đăng ký ListChangeListener\n  C->>OL: books.add(new Book(...))\n  OL-->>LV: onChanged: có phần tử mới\n  LV->>LV: vẽ thêm 1 dòng (toString())\n  Note over LV: người dùng chọn 1 dòng\n  LV-->>C: selectedItem changed(old, new)\n  C->>IV: setImage(new Image(new.getLargeImage()))",
+     "caption": "- Controller không bao giờ gọi “vẽ lại ListView”: chỉ cần sửa list.\n- ListView tự cập nhật nhờ đã đăng ký làm observer."
+    }
+   ],
+   "pitfalls": [
+    "Dùng `ArrayList` thường rồi `setItems(FXCollections.observableArrayList(list))`, sau đó `list.add(...)`:\n- ListView không đổi, vì list mới là bản sao\n- Phải add vào chính `ObservableList`",
+    "Trong listener selection, `newValue` có thể `null` (khi bỏ chọn hoặc xoá phần tử đang chọn):\n- Nên kiểm tra `if (newValue != null)`"
+   ],
+   "note": "- Ví dụ trên minh hoạ ý của slide (tên biến/ảnh là ví dụ).\n- Điểm chính: `setItems(ObservableList)` + listener trên `selectedItemProperty`."
+  },
+  {
+   "heading": "11. So sánh Swing và JavaFX (mở rộng)",
+   "points": [
+    "Hai thư viện cùng giải quyết một bài toán với cấu trúc gần như tương ứng 1–1; nắm bảng dưới để chuyển kiến thức từ bài 10 sang bài 11.",
+    "Khác biệt lớn nhất:\n- JavaFX tách View ra FXML/CSS\n- Có property & binding sẵn\n- Dùng chung một interface `EventHandler` cho mọi loại sự kiện"
+   ],
+   "table": {
+    "title": "Swing vs JavaFX",
+    "head": [
+     "Khía cạnh",
+     "Swing",
+     "JavaFX"
+    ],
+    "rows": [
+     [
+      "Cửa sổ",
+      "`JFrame`",
+      "`Stage`"
+     ],
+     [
+      "Nơi chứa nội dung",
+      "Content pane (`getContentPane()`)",
+      "`Scene` với root `Parent`"
+     ],
+     [
+      "Phần tử cơ bản",
+      "`JComponent`",
+      "`Node`"
+     ],
+     [
+      "Bố cục",
+      "Layout manager gắn vào container: `setLayout(new BorderLayout())`",
+      "Bản thân pane là layout: `BorderPane`, `HBox`, `GridPane`..."
+     ],
+     [
+      "Thêm con",
+      "`container.add(c)`",
+      "`pane.getChildren().add(n)`"
+     ],
+     [
+      "Hiển thị",
+      "`frame.setVisible(true)`",
+      "`stage.setScene(scene); stage.show();`"
+     ],
+     [
+      "Điểm khởi động",
+      "`main` + `SwingUtilities.invokeLater`",
+      "`extends Application`, `start(Stage)`, `launch(args)`"
+     ],
+     [
+      "Xử lý sự kiện",
+      "Nhiều interface: `ActionListener`, `MouseListener`...; `addXxxListener`",
+      "Một interface `EventHandler<T>`; `setOnXxx` hoặc `addEventHandler`"
+     ],
+     [
+      "Nhiều handler",
+      "`addXxxListener` cộng dồn",
+      "`setOnXxx` thay thế; `addEventHandler` cộng dồn"
+     ],
+     [
+      "Thread giao diện",
+      "Event Dispatch Thread, `SwingUtilities.invokeLater`",
+      "JavaFX Application Thread, `Platform.runLater`"
+     ],
+     [
+      "Mô tả giao diện bằng file",
+      "Không chuẩn (code Java hoặc GUI builder của IDE)",
+      "FXML + Scene Builder"
+     ],
+     [
+      "Style",
+      "Look-and-feel",
+      "CSS (`-fx-...`)"
+     ],
+     [
+      "Đồng bộ dữ liệu – UI",
+      "Tự viết listener, model (`TableModel`...)",
+      "Property, binding, `ObservableList`"
+     ],
+     [
+      "Đa phương tiện",
+      "Hạn chế",
+      "Media, WebView, chart, 3D, animation"
+     ],
+     [
+      "Trong JDK",
+      "Có",
+      "JDK 8 (Oracle) có; từ JDK 11 là thư viện OpenJFX riêng"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Cấu trúc tương ứng",
+     "src": "flowchart LR\n  subgraph SW [\"Swing\"]\n    direction TB\n    JF[\"JFrame\"] --> CP[\"content pane<br/>+ LayoutManager\"]\n    CP --> JP[\"JPanel + LayoutManager\"]\n    JP --> JB[\"JButton<br/>addActionListener\"]\n  end\n  subgraph FX [\"JavaFX\"]\n    direction TB\n    ST[\"Stage\"] --> SC[\"Scene\"]\n    SC --> BP[\"BorderPane (root)\"]\n    BP --> HB[\"HBox\"]\n    HB --> BT[\"Button<br/>setOnAction\"]\n  end\n  JF -.->|\"tương ứng\"| ST\n  JP -.->|\"tương ứng\"| HB\n  JB -.->|\"tương ứng\"| BT",
+     "caption": "Swing tách “container” và “layout manager” thành 2 object; JavaFX gộp làm một (pane = container + cách sắp xếp)."
+    }
+   ]
   }
  ],
  "terms": [
   {
    "term": "JavaFX",
-   "def": "Nền tảng tạo ứng dụng desktop và RIA; thay thế Swing làm thư viện GUI chuẩn của Java SE."
+   "def": "- Nền tảng tạo ứng dụng desktop và RIA\n- Thay thế Swing làm thư viện GUI chuẩn của Java SE\n- Từ JDK 11 phát hành riêng là OpenJFX"
   },
   {
    "term": "FXML",
-   "def": "Từ vựng XML để mô tả và sắp xếp control GUI JavaFX mà không cần code Java; đóng vai trò View."
+   "def": "- Từ vựng XML để mô tả và sắp xếp control GUI JavaFX mà không cần code Java\n- Đóng vai trò View"
   },
   {
    "term": "Scene Builder",
    "def": "Công cụ GUI builder kéo-thả để tạo FXML."
   },
   {
+   "term": "Application",
+   "def": "Lớp abstract mà ứng dụng JavaFX kế thừa:\n- Vòng đời: constructor → `init()` → `start(Stage)` → `stop()`\n- Khởi động bằng `launch(args)`"
+  },
+  {
    "term": "Stage",
-   "def": "Container cấp cao nhất của JavaFX (cửa sổ)."
+   "def": "Container cấp cao nhất của JavaFX (cửa sổ); hiển thị bằng `show()`."
   },
   {
    "term": "Scene",
-   "def": "Container chứa toàn bộ nội dung (scene graph) và được đặt trong Stage."
+   "def": "Container chứa toàn bộ nội dung (scene graph):\n- Root là một `Parent`\n- Đặt trong Stage bằng `setScene`"
   },
   {
    "term": "Scene graph",
-   "def": "Cây các node (giống HTML document) tạo nên giao diện JavaFX."
+   "def": "- Cây các node (giống HTML document) tạo nên giao diện JavaFX\n- Mỗi node có tối đa một parent"
+  },
+  {
+   "term": "Node / Parent",
+   "def": "- `Node`: lớp cơ sở của mọi phần tử trong scene graph\n- `Parent`: node có con (Pane, Control, Group)"
+  },
+  {
+   "term": "Layout pane",
+   "def": "Node chứa và tự sắp xếp con: `HBox`, `VBox`, `BorderPane`, `GridPane`, `FlowPane`, `StackPane`, `AnchorPane`..."
   },
   {
    "term": "FXMLLoader.load()",
-   "def": "Nạp FXML, dựng scene graph, trả về Parent root; khởi tạo biến controller và đăng ký event handler."
+   "def": "- Nạp FXML, dựng scene graph, trả về `Parent` root\n- Khởi tạo controller, inject biến `@FXML`\n- Đăng ký event handler, gọi `initialize()`"
   },
   {
    "term": "fx:id / @FXML",
-   "def": "fx:id đặt tên control trong FXML; biến @FXML trong controller phải trùng tên để tham chiếu control đó."
+   "def": "- `fx:id` đặt tên control trong FXML\n- Biến `@FXML` trong controller phải trùng tên để tham chiếu control đó"
   },
   {
    "term": "fx:controller",
    "def": "Thuộc tính của panel chính trong FXML chỉ định tên lớp controller."
   },
   {
+   "term": "EventHandler<T>",
+   "def": "Functional interface duy nhất xử lý sự kiện JavaFX:\n- Method `handle(T event)`\n- Đăng ký bằng `setOnXxx` hoặc `addEventHandler`"
+  },
+  {
+   "term": "Platform.runLater",
+   "def": "Đưa một `Runnable` vào chạy trên JavaFX Application Thread (tương đương `SwingUtilities.invokeLater`)."
+  },
+  {
+   "term": "Property",
+   "def": "Object bọc một giá trị quan sát được (`StringProperty`, `DoubleProperty`...), truy cập qua `xxxProperty()`."
+  },
+  {
    "term": "Binding property",
-   "def": "Cơ chế ràng buộc target với source; source đổi thì target tự đổi (bind / bindBidirectional)."
+   "def": "- Cơ chế ràng buộc target với source: source đổi thì target tự đổi\n- `bind` (một chiều) / `bindBidirectional` (hai chiều)"
   },
   {
    "term": "ChangeListener",
-   "def": "Listener đăng ký trên property để chạy code khi giá trị đổi (nhận oldValue, newValue)."
+   "def": "Listener đăng ký trên property để chạy code khi giá trị đổi (nhận `observable`, `oldValue`, `newValue`)."
   },
   {
    "term": "ObservableList",
-   "def": "Danh sách quan sát được (tạo bằng FXCollections.observableArrayList()); UI như ListView tự cập nhật khi list đổi."
+   "def": "- Danh sách quan sát được, tạo bằng `FXCollections.observableArrayList()`\n- UI như `ListView` tự cập nhật khi list đổi"
   }
  ],
  "examTips": [
-  "Phân biệt Stage (cửa sổ, top-level) - Scene (chứa nội dung) - scene graph (cây node trong Scene).",
-  "FXML + Scene Builder = View; lớp Java với @FXML + event handler = Controller; lớp mô tả dữ liệu = Model. Tên fx:id phải trùng tên biến @FXML; fx:controller là tên lớp controller.",
-  "FXMLLoader.load() trả về Parent root và khởi tạo controller + đăng ký handler (onAction=\"#method\").",
-  "Binding: target.bind(source) là một chiều (source -> target); bindBidirectional là hai chiều. Binding khác listener (listener chạy code tuỳ ý).",
-  "ListView gắn với ObservableList qua setItems; đổi list thì UI tự cập nhật; theo dõi chọn phần tử bằng selectedItemProperty() của SelectionModel."
+  "Phân biệt:\n- `Stage`: cửa sổ, top-level\n- `Scene`: chứa nội dung\n- Scene graph: cây node trong Scene, root phải là `Parent`",
+  "Khung chuẩn:\n- `extends Application`, override `start(Stage)`\n- Tạo root → `new Scene(root, w, h)` → `stage.setScene(scene)` → `stage.show()`\n- `main` gọi `launch(args)`\n- Vòng đời: constructor → `init` → `start` → `stop`",
+  "MVC trong JavaFX:\n- View: FXML + Scene Builder\n- Controller: lớp Java với `@FXML` + event handler\n- Model: lớp mô tả dữ liệu\n- Tên `fx:id` phải trùng tên biến `@FXML`; `fx:controller` là tên lớp controller",
+  "`FXMLLoader.load()`:\n- Trả về `Parent` root\n- Khởi tạo controller + đăng ký handler (`onAction=\"#method\"`)\n- Field `@FXML` chỉ dùng được từ `initialize()` trở đi",
+  "Layout:\n- `GridPane.add(node, col, row)` — cột trước hàng sau\n- `BorderPane` dùng `setTop/Left/Center...`\n- `StackPane` chồng node lên nhau",
+  "Event handler:\n- `setOnAction` chỉ giữ 1 handler (gọi lại sẽ thay thế)\n- `addEventHandler` cộng dồn\n- Handler là `EventHandler<ActionEvent>` → viết lambda `e -> ...`",
+  "Binding:\n- `target.bind(source)`: một chiều (source → target); target bị bind không `set` được\n- `bindBidirectional`: hai chiều\n- Binding khác listener (listener chạy code tuỳ ý)",
+  "`ListView`:\n- Gắn với `ObservableList` qua `setItems`; đổi list thì UI tự cập nhật\n- Theo dõi chọn phần tử bằng `selectedItemProperty()` của `SelectionModel`"
  ],
  "quiz": [
   {
@@ -212,54 +758,54 @@
     "Cả Model và Controller"
    ],
    "answer": 2,
-   "explain": "FXML định nghĩa và sắp xếp các control GUI -> đóng vai trò View. Controller là lớp Java, Model mô tả dữ liệu."
+   "explain": "FXML định nghĩa và sắp xếp các control GUI → đóng vai trò View.\n- Controller là lớp Java\n- Model mô tả dữ liệu"
   },
   {
-   "q": "Trong controller có khai báo '@FXML private Button myButton;'. Điều kiện để biến này tham chiếu đúng nút trong FXML là gì?",
+   "q": "Trong controller có khai báo `@FXML private Button myButton;`. Điều kiện để biến này tham chiếu đúng nút trong FXML là gì?",
    "options": [
-    "Tên biến phải trùng thuộc tính text của nút",
-    "Tên biến phải trùng thuộc tính onAction của nút",
+    "Tên biến phải trùng thuộc tính `text` của nút",
+    "Tên biến phải trùng thuộc tính `onAction` của nút",
     "Tên biến phải trùng tên file FXML",
-    "Tên biến phải trùng với thuộc tính fx:id của nút đó trong FXML"
+    "Tên biến phải trùng với thuộc tính `fx:id` của nút đó trong FXML"
    ],
    "answer": 3,
-   "explain": "Slide: phải khai báo UI control với tên giống thuộc tính fx:id của control đó trong FXML."
+   "explain": "Slide: phải khai báo UI control với tên giống thuộc tính `fx:id` của control đó trong FXML.\n- Nếu không trùng, FXMLLoader không inject và biến vẫn `null`"
   },
   {
-   "q": "Sau khi gọi FXMLLoader.load() thì kết quả nào đúng?",
+   "q": "Sau khi gọi `FXMLLoader.load()` thì kết quả nào đúng?",
    "options": [
-    "Trả về Parent là root của scene graph, khởi tạo controller và đăng ký event handler khai báo trong FXML",
-    "Trả về Stage đã hiển thị sẵn cửa sổ",
+    "Trả về `Parent` là root của scene graph, khởi tạo controller và đăng ký event handler khai báo trong FXML",
+    "Trả về `Stage` đã hiển thị sẵn cửa sổ",
     "Chỉ trả về chuỗi XML của file FXML, chưa tạo control nào",
     "Chỉ tạo controller, không tạo scene graph"
    ],
    "answer": 0,
-   "explain": "load() dùng FXML để tạo scene graph, trả về Parent (root node), khởi tạo biến instance của controller và đăng ký event handler."
+   "explain": "`load()` dùng FXML để tạo scene graph:\n- Trả về `Parent` (root node)\n- Khởi tạo biến instance của controller và đăng ký event handler\n- Việc tạo `Scene`, `setScene` và `show()` vẫn do lập trình viên làm"
   },
   {
-   "q": "Với onAction=\"#showDateTime\" trong FXML, yêu cầu đối với controller là gì?",
+   "q": "Với `onAction=\"#showDateTime\"` trong FXML, yêu cầu đối với controller là gì?",
    "options": [
-    "Controller phải có biến @FXML tên showDateTime",
-    "Controller phải có method showDateTime xử lý sự kiện tương ứng",
-    "Controller phải kế thừa Application",
+    "Controller phải có biến `@FXML` tên `showDateTime`",
+    "Controller phải có method `showDateTime` xử lý sự kiện tương ứng",
+    "Controller phải kế thừa `Application`",
     "Không cần gì, JavaFX tự sinh method"
    ],
    "answer": 1,
-   "explain": "Phải cung cấp các event handling method tương ứng với khai báo trong FXML (vd #showDateTime)."
+   "explain": "Phải cung cấp các event handling method tương ứng với khai báo trong FXML (vd `#showDateTime`).\n- Thiếu method thì `FXMLLoader.load()` ném `LoadException`"
   },
   {
-   "q": "Đoạn code sau in ra gì?\nTextField t1 = new TextField();\nTextField t2 = new TextField();\nt1.textProperty().bindBidirectional(t2.textProperty());\nt1.setText(\"A\");\nt2.setText(\"B\");\nSystem.out.println(t1.getText() + t2.getText());",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nTextField t1 = new TextField();\nTextField t2 = new TextField();\nt1.textProperty().bindBidirectional(t2.textProperty());\nt1.setText(\"A\");\nt2.setText(\"B\");\nSystem.out.println(t1.getText() + t2.getText());\n```",
    "options": [
-    "AB",
-    "AA",
-    "BB",
-    "BA"
+    "`AB`",
+    "`AA`",
+    "`BB`",
+    "`BA`"
    ],
    "answer": 2,
-   "explain": "Bidirectional: t1.setText(\"A\") làm t2 = \"A\"; sau đó t2.setText(\"B\") làm t1 = \"B\". Cả hai đều là \"B\" -> in BB."
+   "explain": "Bidirectional nên cả hai luôn bằng nhau → in `BB`.\n- `t1.setText(\"A\")` làm `t2` = `\"A\"`\n- `t2.setText(\"B\")` làm `t1` = `\"B\"`\n- Cả hai đều là `\"B\"`"
   },
   {
-   "q": "Pane rộng 200 có circle.centerXProperty().bind(pane.widthProperty().divide(2)). Người dùng kéo rộng pane thành 300. centerX của circle là bao nhiêu?",
+   "q": "Pane rộng 200 có `circle.centerXProperty().bind(pane.widthProperty().divide(2))`.\n\nNgười dùng kéo rộng pane thành 300. `centerX` của circle là bao nhiêu?",
    "options": [
     "150",
     "100",
@@ -267,29 +813,249 @@
     "50"
    ],
    "answer": 0,
-   "explain": "centerX được bind với width/2 nên tự cập nhật: 300 / 2 = 150 (ban đầu là 100)."
+   "explain": "`centerX` được bind với `width / 2` nên tự cập nhật:\n- Ban đầu: $200 / 2 = 100$\n- Sau khi kéo: $300 / 2 = 150$"
   },
   {
-   "q": "Với label1.textProperty().bind(text1.textProperty()) (unidirectional binding), khẳng định nào đúng?",
+   "q": "Với `label1.textProperty().bind(text1.textProperty())` (unidirectional binding), khẳng định nào đúng?",
    "options": [
-    "label1 đổi thì text1 đổi theo; text1 đổi thì label1 không đổi",
-    "text1 đổi thì label1 đổi theo; chiều ngược lại không lan truyền",
+    "`label1` đổi thì `text1` đổi theo; `text1` đổi thì `label1` không đổi",
+    "`text1` đổi thì `label1` đổi theo; chiều ngược lại không lan truyền",
     "Hai bên luôn đổi theo nhau",
-    "Chỉ đổi theo nhau khi gọi thêm addListener"
+    "Chỉ đổi theo nhau khi gọi thêm `addListener`"
    ],
    "answer": 1,
-   "explain": "target.bind(source): giá trị đi từ source (text1) sang target (label1). Muốn hai chiều phải dùng bindBidirectional."
+   "explain": "`target.bind(source)`: giá trị đi từ source (`text1`) sang target (`label1`).\n- Muốn hai chiều phải dùng `bindBidirectional`\n- Thực tế `label1.setText(...)` khi đang bind còn ném `RuntimeException`"
   },
   {
-   "q": "Điều gì xảy ra khi phần tử mới được thêm vào ObservableList đã được gắn vào ListView bằng setItems?",
+   "q": "Điều gì xảy ra khi phần tử mới được thêm vào `ObservableList` đã được gắn vào `ListView` bằng `setItems`?",
    "options": [
-    "ListView tự động được thông báo và cập nhật hiển thị",
-    "Phải gọi lại setItems thì ListView mới đổi",
+    "`ListView` tự động được thông báo và cập nhật hiển thị",
+    "Phải gọi lại `setItems` thì `ListView` mới đổi",
     "Phải tạo lại Scene",
-    "ListView ném exception vì list bị thay đổi"
+    "`ListView` ném exception vì list bị thay đổi"
    ],
    "answer": 0,
-   "explain": "Nếu thay đổi ObservableList thì observer của nó (ListView) tự động được thông báo về thay đổi."
+   "explain": "Nếu thay đổi `ObservableList` thì observer của nó (`ListView`) tự động được thông báo về thay đổi và vẽ lại."
+  },
+  {
+   "q": "Lớp sau được chạy, người dùng thấy cửa sổ rồi đóng nó. Thứ tự in ra là gì?\n\n```java\npublic class MyApp extends Application {\n  public MyApp() { System.out.print(\"C \"); }\n  @Override public void init() { System.out.print(\"I \"); }\n  @Override public void start(Stage s) {\n    System.out.print(\"S \");\n    s.setScene(new Scene(new Pane(), 200, 100));\n    s.show();\n  }\n  @Override public void stop() { System.out.print(\"P \"); }\n  public static void main(String[] args) { launch(args); }\n}\n```",
+   "options": [
+    "`I C S P`",
+    "`C S I P`",
+    "`S I C P`",
+    "`C I S P`"
+   ],
+   "answer": 3,
+   "explain": "Thứ tự in: `C I S P`.\n- `launch()` tạo instance → constructor in `C`\n- Gọi `init()` → `I`\n- Gọi `start(stage)` → `S`\n- Cửa sổ cuối cùng đóng → runtime gọi `stop()` → `P`\n- `init` luôn chạy sau constructor và trước `start`"
+  },
+  {
+   "q": "Lớp con của `Application` BẮT BUỘC phải override method nào để biên dịch được?",
+   "options": [
+    "`start(Stage primaryStage)`",
+    "`init()`",
+    "`stop()`",
+    "`main(String[] args)`"
+   ],
+   "answer": 0,
+   "explain": "`start` là method abstract duy nhất của `Application`.\n- `init()` và `stop()` đã có thân rỗng\n- `main` không phải method của `Application` (chỉ là nơi gọi `launch`)"
+  },
+  {
+   "q": "Chạy ứng dụng sau, người dùng thấy gì?\n\n```java\n@Override\npublic void start(Stage stage) {\n  Button b = new Button(\"OK\");\n  Scene scene = new Scene(new StackPane(b), 300, 200);\n  stage.setTitle(\"Demo\");\n  stage.setScene(scene);\n}\n```",
+   "options": [
+    "Cửa sổ “Demo” 300×200 với nút OK ở giữa",
+    "Không có cửa sổ nào hiện ra vì thiếu `stage.show()`",
+    "Lỗi biên dịch vì `StackPane` không nhận node qua constructor",
+    "Cửa sổ hiện ra nhưng trống vì chưa gọi `getChildren().add(b)`"
+   ],
+   "answer": 1,
+   "explain": "`Stage` chỉ hiển thị khi gọi `show()` (tương tự `setVisible(true)` của Swing).\n- `new StackPane(b)` hợp lệ: constructor nhận `Node...` children và tự add"
+  },
+  {
+   "q": "Dòng nào gây lỗi BIÊN DỊCH?",
+   "options": [
+    "`Scene s = new Scene(new Group(new Circle(50)), 200, 200);`",
+    "`Scene s = new Scene(new Pane(new Circle(50)), 200, 200);`",
+    "`Scene s = new Scene(new Circle(50), 200, 200);`",
+    "`Scene s = new Scene(new StackPane(), 200, 200);`"
+   ],
+   "answer": 2,
+   "explain": "Mọi constructor của `Scene` nhận root kiểu `Parent`.\n- `Circle` kế thừa `Shape` → `Node`, không phải `Parent` → lỗi biên dịch\n- `Group`, `Pane`, `StackPane` đều là `Parent`"
+  },
+  {
+   "q": "Sau đoạn code sau, nút `btn` nằm ở đâu trong lưới?\n\n```java\nGridPane grid = new GridPane();\ngrid.add(btn, 2, 0);\n```",
+   "options": [
+    "Hàng thứ 3, cột thứ 1 (row 2, column 0)",
+    "Hàng 2, cột 0 tính từ 1",
+    "Ô thứ 2 tính theo thứ tự add, giống `GridLayout`",
+    "Cột thứ 3, hàng thứ 1 (column 2, row 0)"
+   ],
+   "answer": 3,
+   "explain": "`GridPane.add(Node child, int columnIndex, int rowIndex)`: tham số thứ hai là CỘT, thứ ba là HÀNG, đánh số từ 0.\n- column 2 = cột thứ 3\n- row 0 = hàng đầu tiên\n- Bẫy hay gặp vì ngược với `GridLayout(rows, cols)`"
+  },
+  {
+   "q": "Trong `start()`, đoạn code sau in gì?\n\n```java\nButton b = new Button(\"X\");\nHBox h = new HBox(b);\nVBox v = new VBox(b);\nSystem.out.println(h.getChildren().size() + \" \" + v.getChildren().size());\n```",
+   "options": [
+    "`0 1`",
+    "`1 1`",
+    "`1 0`",
+    "Ném `IllegalArgumentException`"
+   ],
+   "answer": 0,
+   "explain": "Mỗi node chỉ có một parent.\n- Khi `b` (đang là con của `h`) được add vào `v`, JavaFX tự động gỡ nó khỏi `h`\n- → `h` còn 0 con, `v` có 1\n- Exception chỉ xảy ra khi add trùng node vào CÙNG một parent"
+  },
+  {
+   "q": "Trong `start()`, dòng `HBox h = new HBox(b, b);` (cùng một `Button b` hai lần) gây ra gì?",
+   "options": [
+    "Hiển thị hai nút giống nhau",
+    "Ném `IllegalArgumentException` (duplicate children) lúc chạy",
+    "Hiển thị một nút, lần add thứ hai bị bỏ qua",
+    "Lỗi biên dịch"
+   ],
+   "answer": 1,
+   "explain": "Danh sách children của `Parent` không cho phép một node xuất hiện hai lần → JavaFX ném `IllegalArgumentException` (“Children: duplicate children added”).\n- Biên dịch vẫn được vì kiểu tham số `Node...` hợp lệ\n- Muốn hai nút phải tạo hai object"
+  },
+  {
+   "q": "Đoạn code sau in gì?\n\n```java\nButton b = new Button(\"OK\");\nb.setOnAction(e -> System.out.println(\"A\"));\nb.setOnAction(e -> System.out.println(\"B\"));\nb.fire();\n```",
+   "options": [
+    "`A`",
+    "`A` rồi `B`",
+    "`B`",
+    "`B` rồi `A`"
+   ],
+   "answer": 2,
+   "explain": "`onAction` là một property chỉ giữ một `EventHandler` → chỉ in `B`.\n- Lần `setOnAction` thứ hai thay thế lần đầu\n- `fire()` kích hoạt `ActionEvent`\n- Muốn nhiều handler dùng `addEventHandler(ActionEvent.ACTION, ...)`"
+  },
+  {
+   "q": "Đoạn code sau (trong `start()`) có kết quả gì?\n\n```java\nTextField tf = new TextField(\"hi\");\nLabel lb = new Label();\nlb.textProperty().bind(tf.textProperty());\nlb.setText(\"bye\");\n```",
+   "options": [
+    "`lb` hiển thị “bye”, `tf` vẫn là “hi”",
+    "`lb` và `tf` cùng thành “bye”",
+    "`lb` vẫn hiển thị “hi”, lệnh `setText` bị bỏ qua im lặng",
+    "Ném `RuntimeException` vì không được set giá trị cho property đang bị bind"
+   ],
+   "answer": 3,
+   "explain": "Property bị bind một chiều chỉ nhận giá trị từ source; gọi `set`/`setText` trên nó ném `RuntimeException` (“A bound value cannot be set.”).\n- Phải `lb.textProperty().unbind()` trước\n- Đồng bộ hai chiều cần `bindBidirectional`"
+  },
+  {
+   "q": "Đoạn code sau in gì?\n\n```java\nStringProperty a = new SimpleStringProperty(\"x\");\nStringProperty b = new SimpleStringProperty(\"y\");\nb.bind(a);\na.set(\"z\");\nSystem.out.println(a.get() + b.get());\n```",
+   "options": [
+    "`zz`",
+    "`zy`",
+    "`xz`",
+    "`yz`"
+   ],
+   "answer": 0,
+   "explain": "`b.bind(a)`: `b` là target, `a` là source → in `zz`.\n- Ngay khi bind, `b` lấy giá trị của `a` (`\"x\"`)\n- Sau `a.set(\"z\")` thì `b` cũng là `\"z\"`\n- In `\"z\" + \"z\"` = `zz`"
+  },
+  {
+   "q": "Đoạn code sau in ra những dòng nào?\n\n```java\nIntegerProperty p = new SimpleIntegerProperty(0);\np.addListener((obs, oldV, newV) -> System.out.println(oldV + \"->\" + newV));\np.set(5);\np.set(5);\np.set(7);\n```",
+   "options": [
+    "Ba dòng: `0->5`, `5->5`, `5->7`",
+    "Hai dòng: `0->5` và `5->7`",
+    "Một dòng: `0->7`",
+    "Không in gì vì chưa có giao diện"
+   ],
+   "answer": 1,
+   "explain": "`ChangeListener` (lambda 3 tham số) chỉ được gọi khi giá trị thực sự thay đổi:\n- `0→5`: in\n- `5→5`: không đổi nên không in\n- `5→7`: in\n- Property thuộc `javafx.beans`, hoạt động cả khi không có giao diện"
+  },
+  {
+   "q": "Đoạn code sau in gì?\n\n```java\nIntegerProperty a = new SimpleIntegerProperty(2);\nIntegerProperty b = new SimpleIntegerProperty(3);\nNumberBinding sum = a.add(b);\na.set(10);\nSystem.out.println(sum.intValue());\n```",
+   "options": [
+    "`5`",
+    "`10`",
+    "`13`",
+    "`23`"
+   ],
+   "answer": 2,
+   "explain": "`a.add(b)` tạo binding biểu diễn biểu thức $a + b$, tự tính lại khi `a` hoặc `b` đổi.\n- Sau `a.set(10)`: $10 + 3 = 13$\n- Đáp án `5` là bẫy nghĩ rằng binding chỉ tính một lần"
+  },
+  {
+   "q": "Một controller có đoạn sau. Chuyện gì xảy ra khi `FXMLLoader.load()` tạo controller này?\n\n```java\npublic class MyController {\n  @FXML private TextField myTextField;\n  public MyController() {\n    myTextField.setText(\"Hello\");\n  }\n}\n```",
+   "options": [
+    "TextField hiển thị “Hello”",
+    "Lỗi biên dịch vì controller không được có constructor",
+    "“Hello” chỉ hiện sau khi người dùng click",
+    "Ném `NullPointerException` vì field `@FXML` chưa được inject khi constructor chạy"
+   ],
+   "answer": 3,
+   "explain": "FXMLLoader gọi constructor trước, rồi mới gán các field `@FXML`, cuối cùng mới gọi `initialize()`.\n- Trong constructor `myTextField` còn `null`\n- Sửa: chuyển `setText` vào `initialize()`"
+  },
+  {
+   "q": "Layout pane nào CHỒNG các node lên nhau và mặc định căn giữa chúng (vd đặt chữ lên trên một hình chữ nhật)?",
+   "options": [
+    "`FlowPane`",
+    "`HBox`",
+    "`GridPane`",
+    "`StackPane`"
+   ],
+   "answer": 3,
+   "explain": "`StackPane` xếp các con chồng lên nhau theo thứ tự add (node sau nằm trên), căn giữa mặc định.\n- `FlowPane`/`HBox` xếp nối tiếp\n- `GridPane` xếp theo lưới"
+  },
+  {
+   "q": "Trong Cover Viewer, muốn đặt `ListView` ở cạnh trái và `ImageView` chiếm phần còn lại của một `BorderPane bp`, code nào đúng?",
+   "options": [
+    "`bp.getChildren().addAll(listView, imageView);`",
+    "`bp.setLeft(listView); bp.setCenter(imageView);`",
+    "`bp.add(listView, BorderPane.LEFT); bp.add(imageView);`",
+    "`bp.setLeft(imageView); bp.setRight(listView);`"
+   ],
+   "answer": 1,
+   "explain": "`BorderPane` đặt node qua `setTop/setBottom/setLeft/setRight/setCenter`.\n- Kiểu `add(c, BorderLayout.WEST)` là của Swing, `BorderPane` không có method đó\n- Center tự chiếm phần còn lại"
+  },
+  {
+   "q": "Đoạn code sau tạo bố cục như thế nào?\n\n```java\nVBox box = new VBox(10, new Button(\"1\"), new Button(\"2\"), new Button(\"3\"));\n```",
+   "options": [
+    "3 nút xếp ngang, cách nhau 10 pixel",
+    "Lưới 10 hàng chứa 3 nút",
+    "3 nút xếp thành một cột dọc, cách nhau 10 pixel",
+    "3 nút chồng lên nhau, nút 3 ở trên"
+   ],
+   "answer": 2,
+   "explain": "Constructor `VBox(double spacing, Node... children)`:\n- Tham số đầu là khoảng cách giữa các con\n- `VBox` xếp dọc (V = vertical)\n- Xếp ngang là `HBox`, chồng lên nhau là `StackPane`"
+  },
+  {
+   "q": "Một `Rectangle` nằm trong `VBox`:\n- `VBox` đăng ký `addEventFilter(MouseEvent.MOUSE_CLICKED, e -> System.out.print(\"F\"))`\n- `Rectangle` có `setOnMouseClicked(e -> System.out.print(\"H\"))`\n\nClick vào hình chữ nhật in ra gì?",
+   "options": [
+    "`HF`",
+    "`H`",
+    "`FH`",
+    "`F`"
+   ],
+   "answer": 2,
+   "explain": "In `FH`: filter chạy trước handler.\n- Capturing phase từ trên xuống: filter của `VBox` chạy, in `F`\n- Tới đích rồi bubbling: handler của `Rectangle` chạy, in `H`\n- Không ai gọi `consume()` nên cả hai đều chạy"
+  },
+  {
+   "q": "Từ một thread nền (không phải giao diện), cách đúng để cập nhật `label` của JavaFX là gì?",
+   "options": [
+    "`SwingUtilities.invokeLater(() -> label.setText(\"Xong\"));`",
+    "`label.setText(\"Xong\");` trực tiếp vì JavaFX thread-safe",
+    "`new Thread(() -> label.setText(\"Xong\")).start();`",
+    "`Platform.runLater(() -> label.setText(\"Xong\"));`"
+   ],
+   "answer": 3,
+   "explain": "Control JavaFX chỉ được sửa trên JavaFX Application Thread; `Platform.runLater` đưa công việc vào thread đó.\n- `SwingUtilities.invokeLater` chạy trên EDT của Swing — thread khác hẳn\n- Tạo thread mới để `setText` vẫn là sai thread"
+  },
+  {
+   "q": "Trong FXML có `onAction=\"#saveFile\"` nhưng controller không có method `saveFile`. Lỗi xuất hiện khi nào?",
+   "options": [
+    "Lúc biên dịch controller",
+    "Lúc chạy, khi `FXMLLoader.load()` nạp file FXML (ném `LoadException`)",
+    "Chỉ khi người dùng bấm nút",
+    "Không bao giờ, nút chỉ đơn giản không làm gì"
+   ],
+   "answer": 1,
+   "explain": "Lỗi xuất hiện lúc load, không phải lúc biên dịch.\n- FXML là file XML không được compiler Java kiểm tra → không có lỗi biên dịch\n- Khi load, FXMLLoader phải gắn handler cho `#saveFile`\n- Không tìm thấy method → ném `LoadException` ngay, giao diện không được dựng"
+  },
+  {
+   "q": "Phát biểu nào về JavaFX là ĐÚNG?",
+   "options": [
+    "Mỗi loại sự kiện có interface riêng như Swing (`ActionListener`, `MouseListener`...)",
+    "`Scene` là một `Node` nên có thể add vào `Pane`",
+    "Kiểu tham số của `setOnAction` là `EventHandler<ActionEvent>`, một functional interface có method `handle`",
+    "`Stage` được tạo bằng `new Stage()` trong `main` rồi truyền cho `launch`"
+   ],
+   "answer": 2,
+   "explain": "JavaFX dùng chung `EventHandler<T extends Event>` với một method `handle(T)`, nên lambda dùng được cho mọi loại sự kiện.\n- `Scene` không phải `Node`\n- Primary stage do runtime tạo và truyền vào `start(Stage)`"
   }
  ]
 }

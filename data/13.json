@@ -2,96 +2,588 @@
  "id": "13",
  "title": "Class diagram",
  "tagline": "Class diagram mô tả cấu trúc tĩnh của hệ thống: class, attribute, operation và các quan hệ association, aggregation, composition, generalization, realization.",
- "summary": "Class diagram là static view của hệ thống. Mỗi class vẽ bằng hình chữ nhật 3 ngăn (tên, attributes, operations), với ký hiệu visibility +, #, - và scope (classifier scope gạch chân). Các class được nhóm vào package. Bài liệt kê các quan hệ giữa class: association (có role name và multiplicity), aggregation (whole-part, kim cương rỗng), composition (aggregation mạnh, kim cương đặc, cùng vòng đời), generalization (is a kind of, tam giác rỗng, có abstract/concrete class) và realization (class hiện thực interface, nét đứt). Slide cũng có code Java minh họa association, aggregation, composition.",
+ "summary": "Class diagram là static view của hệ thống. Bài gồm các phần:\n- Ký hiệu class: hình chữ nhật 3 ngăn (tên, attributes, operations)\n  - Visibility: +, #, -\n  - Scope: classifier scope gạch chân\n- Package: nhóm các class\n- Các quan hệ giữa class:\n  - Association: có role name và multiplicity\n  - Aggregation: whole-part, kim cương rỗng\n  - Composition: aggregation mạnh, kim cương đặc, cùng vòng đời\n  - Generalization: is a kind of, tam giác rỗng, có abstract/concrete class\n  - Realization: class hiện thực interface, nét đứt\n- Code Java minh họa association, aggregation, composition (có trên slide)\n- Phần mở rộng:\n  - Bảng visibility UML ↔ Java (thêm `~`), static/abstract\n  - Navigability, dependency\n  - Bảng 7 quan hệ với code Java tương ứng\n  - Quy trình code → diagram và diagram → code\n  - Case study quản lý đơn hàng gộp mọi loại quan hệ",
  "sections": [
   {
    "heading": "1. Class trong UML: attribute, operation, visibility, scope",
    "points": [
     "Class vẽ bằng hình chữ nhật 3 ngăn: tên class, cấu trúc (attributes), hành vi (operations).",
-    "Class là định nghĩa trừu tượng của object: xác định cấu trúc và hành vi của mỗi object, là template để tạo object. Classes are not collections of objects.",
-    "Attribute là thuộc tính có tên của class, mô tả miền giá trị mà các instance có thể giữ; class có thể có bất kỳ số attribute nào hoặc không có.",
-    "Operation là dịch vụ có thể yêu cầu từ một object để thực hiện hành vi; operation có signature (có thể hạn chế tham số thực tế). Class có thể có bất kỳ số operation nào hoặc không có.",
-    "Visibility dùng để thực thi encapsulation: + public, # protected, - private (áp dụng cho cả attribute và operation).",
-    "Scope xác định số instance của attribute/operation: Instance scope = mỗi instance của class có một bản; Classifier scope = một bản dùng chung cho mọi instance. Classifier scope được thể hiện bằng cách GẠCH CHÂN tên attribute/operation.",
-    "Object trong UML ghi dạng :Student hoặc sv1:Student, kèm giá trị thuộc tính cụ thể."
+    "Class là định nghĩa trừu tượng của object:\n- Xác định cấu trúc và hành vi của mỗi object\n- Là template để tạo object\n- Classes are not collections of objects",
+    "Attribute là thuộc tính có tên của class:\n- Mô tả miền giá trị mà các instance có thể giữ\n- Class có thể có bất kỳ số attribute nào hoặc không có",
+    "Operation là dịch vụ có thể yêu cầu từ một object để thực hiện hành vi:\n- Operation có signature (có thể hạn chế tham số thực tế)\n- Class có thể có bất kỳ số operation nào hoặc không có",
+    "Visibility dùng để thực thi encapsulation (áp dụng cho cả attribute và operation):\n- + public\n- # protected\n- - private",
+    "Scope xác định số instance của attribute/operation:\n- Instance scope: mỗi instance của class có một bản\n- Classifier scope: một bản dùng chung cho mọi instance\n  - Thể hiện bằng cách GẠCH CHÂN tên attribute/operation",
+    "Object trong UML ghi dạng :Student hoặc sv1:Student, kèm giá trị thuộc tính cụ thể.",
+    "Cú pháp đầy đủ:\n- Attribute: `visibility name : Type [multiplicity] = default`\n  - Vd `- balance : double = 0`\n- Operation: `visibility name(param : Type, ...) : ReturnType`\n  - Vd `+ deposit(amount : double) : void`",
+    "Static và abstract:\n- Classifier scope (gạch chân) ứng với `static` trong Java\n- Abstract class và abstract operation viết in nghiêng (hoặc ghi `{abstract}` / `<<abstract>>`)",
+    "Không bắt buộc vẽ đủ 3 ngăn:\n- Ở mức phân tích có thể chỉ vẽ tên class\n- Ngăn rỗng có thể bỏ"
    ],
-   "mermaid": "classDiagram\n  class Professor {\n    -String name\n    -String employeeID\n    -int maxLoad\n    +submitFinalGrade()\n    +acceptCourseOffering()\n    +setMaxLoad()\n    +takeSabbatical()\n    +teachClass()\n  }",
-   "note": "Ký hiệu visibility trên slide: + public, # protected, - private. Ngoài slide: ~ là package. Classifier scope = gạch chân (tương đương static trong Java)."
+   "note": "Ký hiệu visibility:\n- Trên slide: + public, # protected, - private\n- Ngoài slide: ~ là package\n- Classifier scope = gạch chân (tương đương `static` trong Java)",
+   "table": {
+    "title": "Visibility UML ↔ Java",
+    "head": [
+     "Ký hiệu UML",
+     "Tên",
+     "Java",
+     "Truy cập được từ"
+    ],
+    "rows": [
+     [
+      "`+`",
+      "public",
+      "`public`",
+      "Mọi nơi"
+     ],
+     [
+      "`-`",
+      "private",
+      "`private`",
+      "Chỉ bên trong class đó"
+     ],
+     [
+      "`#`",
+      "protected",
+      "`protected`",
+      "Subclass; trong Java còn thêm mọi class cùng package"
+     ],
+     [
+      "`~`",
+      "package",
+      "không ghi modifier (default)",
+      "Các class cùng package"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Class Professor trên slide",
+     "src": "classDiagram\n  class Professor {\n    -name : String\n    -employeeID : String\n    -maxLoad : int\n    +submitFinalGrade() void\n    +acceptCourseOffering() void\n    +setMaxLoad(maxLoad : int) void\n    +takeSabbatical() void\n    +teachClass() void\n  }",
+     "caption": "- Ba ngăn: tên, attributes (private), operations (public)\n- Kiểu dữ liệu và tham số ở đây được thêm cho đầy đủ; slide chỉ ghi tên"
+    },
+    {
+     "title": "Đủ ký hiệu: visibility, static, abstract, kiểu dữ liệu",
+     "src": "classDiagram\n  class Shape {\n    <<abstract>>\n    #name : String\n    -count : int$\n    +Shape(name : String)\n    +area() double*\n    +getCount()$ int\n    ~describe() String\n  }\n  class Circle {\n    -radius : double\n    +Circle(radius : double)\n    +area() double\n  }\n  Shape <|-- Circle",
+     "caption": "- Mermaid hiển thị static bằng gạch chân (ký hiệu `$` trong mã nguồn)\n- Abstract hiển thị bằng in nghiêng (ký hiệu `*`)\n- Mermaid in kiểu trả về sau dấu ngoặc; UML chuẩn viết `+area() : double`\n- `Circle` cài đặt `area()` nên không in nghiêng"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Java tương ứng với class Shape/Circle",
+     "code": "public abstract class Shape {\n    protected String name;            // #name : String\n    private static int count = 0;     // -count : int  (gạch chân)\n\n    public Shape(String name) {       // +Shape(name : String)\n        this.name = name;\n        count++;\n    }\n    public abstract double area();    // +area() : double  (in nghiêng)\n    public static int getCount() {    // +getCount() : int  (gạch chân)\n        return count;\n    }\n    String describe() {               // ~describe() : String\n        return name + \": \" + area();\n    }\n}\n\npublic class Circle extends Shape {\n    private double radius;\n    public Circle(double radius) {\n        super(\"circle\");\n        this.radius = radius;\n    }\n    @Override\n    public double area() { return Math.PI * radius * radius; }\n}",
+     "lang": "java",
+     "explain": "Mỗi dòng trong diagram ánh xạ 1-1 sang khai báo Java:\n- Visibility → modifier\n- Gạch chân → `static`\n- In nghiêng → `abstract`\n- Tam giác rỗng → `extends`"
+    }
+   ],
+   "pitfalls": [
+    "Viết kiểu theo kiểu Java `String name` trong diagram viết tay:\n- UML chuẩn là `name : String` (tên trước, kiểu sau)",
+    "Quên ký hiệu đặc biệt:\n- Quên đánh dấu static (gạch chân) cho hằng/biến đếm dùng chung\n- Hoặc quên in nghiêng tên abstract class",
+    "Nghĩ `#` trong UML giống hệt `protected` Java:\n- Java `protected` còn cho cả package truy cập\n- UML `#` chỉ nói về subclass"
+   ]
   },
   {
    "heading": "2. Class diagram và package",
    "points": [
     "Class diagram biểu diễn static view của hệ thống.",
-    "Static aspects: các thành phần phần mềm và quan hệ với nhau. Dynamic aspects: cách các thành phần tương tác hoặc thay đổi trạng thái theo thời gian.",
-    "Package là cơ chế đa dụng để tổ chức các phần tử thành nhóm; là model element có thể chứa các model element khác.",
-    "Package dùng để: tổ chức model đang phát triển, và làm đơn vị quản lý cấu hình (configuration management).",
-    "Ví dụ: package Registration chứa CloseRegistrationForm, CloseRegistrationController, RegisterForCoursesForm, RegistrationController; package University Artifacts chứa 1 package (Student Artifacts) và 5 class (Professor, Course, Schedule, Student, CourseOffering).",
+    "Hai khía cạnh của hệ thống:\n- Static aspects: các thành phần phần mềm và quan hệ với nhau\n- Dynamic aspects: cách các thành phần tương tác hoặc thay đổi trạng thái theo thời gian",
+    "Package là cơ chế đa dụng để tổ chức các phần tử thành nhóm:\n- Là model element có thể chứa các model element khác",
+    "Package dùng để:\n- Tổ chức model đang phát triển\n- Làm đơn vị quản lý cấu hình (configuration management)",
+    "Ví dụ:\n- Package Registration chứa CloseRegistrationForm, CloseRegistrationController, RegisterForCoursesForm, RegistrationController\n- Package University Artifacts chứa:\n  - 1 package (Student Artifacts)\n  - 5 class (Professor, Course, Schedule, Student, CourseOffering)",
     "Slide đặt câu hỏi: có cách nào tổ chức class diagram tốt hơn không? (-> dùng package)."
+   ],
+   "diagrams": [
+    {
+     "title": "Package Registration (xấp xỉ bằng namespace)",
+     "src": "classDiagram\n  namespace Registration {\n    class CloseRegistrationForm\n    class CloseRegistrationController\n    class RegisterForCoursesForm\n    class RegistrationController\n  }\n  namespace UniversityArtifacts {\n    class Professor\n    class Course\n    class Schedule\n    class Student\n    class CourseOffering\n  }\n  RegisterForCoursesForm --> RegistrationController\n  CloseRegistrationForm --> CloseRegistrationController\n  RegistrationController ..> Schedule",
+     "caption": "- Mermaid dùng `namespace` để mô phỏng package (UML vẽ package như cái thư mục có tab)\n- Tên package không có dấu cách vì giới hạn của Mermaid"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Package UML ↔ package Java",
+     "code": "// file Registration/RegistrationController.java\npackage registration;\n\nimport universityartifacts.Schedule;   // phụ thuộc sang package khác\n\npublic class RegistrationController {\n    public void submit(Schedule s) { /* ... */ }\n}",
+     "lang": "java",
+     "explain": "- Package UML thường ánh xạ trực tiếp sang `package` của Java\n- Việc `import` class từ package khác chính là dependency giữa hai package"
+    }
    ]
   },
   {
    "heading": "3. Association, role, multiplicity",
    "points": [
-    "Association: quan hệ ngữ nghĩa giữa hai hay nhiều classifier, xác định các kết nối giữa instance của chúng. Là quan hệ cấu trúc: object của thứ này kết nối với object của thứ kia. Ví dụ: Student - Schedule - Course.",
-    "Role name: chuỗi đặt gần đầu mối quan hệ, cạnh class mà nó áp dụng; cho biết vai trò mà class đóng trong association. Role là tùy chọn, là một phần của association chứ không phải của class.",
-    "Multiplicity: số instance của một class liên hệ với MỘT instance của class khác. Mỗi association có hai quyết định multiplicity, một cho mỗi đầu.",
-    "Ví dụ: một Professor có thể dạy nhiều CourseOffering; mỗi CourseOffering có 1 hoặc 0 Professor làm instructor.",
-    "Các ký hiệu multiplicity: 1 = đúng một; 0..* hoặc * = không hoặc nhiều; 1..* = một hoặc nhiều; 0..1 = không hoặc một (optional); 2..4 = khoảng xác định; 2, 4..6 = nhiều khoảng rời nhau; không ghi = unspecified.",
-    "Slide có ví dụ many-to-many association: Student 0..* - 0..* CourseOffering (qua Schedule); Schedule 0..4 CourseOffering."
+    "Association: quan hệ ngữ nghĩa giữa hai hay nhiều classifier, xác định các kết nối giữa instance của chúng.\n- Là quan hệ cấu trúc: object của thứ này kết nối với object của thứ kia\n- Ví dụ: Student - Schedule - Course",
+    "Role name: chuỗi đặt gần đầu mối quan hệ, cạnh class mà nó áp dụng.\n- Cho biết vai trò mà class đóng trong association\n- Role là tùy chọn\n- Là một phần của association chứ không phải của class",
+    "Multiplicity: số instance của một class liên hệ với MỘT instance của class khác.\n- Mỗi association có hai quyết định multiplicity, một cho mỗi đầu",
+    "Ví dụ:\n- Một Professor có thể dạy nhiều CourseOffering\n- Mỗi CourseOffering có 1 hoặc 0 Professor làm instructor",
+    "Các ký hiệu multiplicity:\n- 1 = đúng một\n- 0..* hoặc * = không hoặc nhiều\n- 1..* = một hoặc nhiều\n- 0..1 = không hoặc một (optional)\n- 2..4 = khoảng xác định\n- 2, 4..6 = nhiều khoảng rời nhau\n- Không ghi = unspecified",
+    "Slide có ví dụ many-to-many association:\n- Student 0..* - 0..* CourseOffering (qua Schedule)\n- Schedule 0..4 CourseOffering",
+    "Navigability (mở rộng): mũi tên hở ở một đầu association cho biết chiều “biết”.\n- `Customer --> Order`: `Customer` giữ tham chiếu tới `Order`, còn `Order` không cần biết `Customer`\n- Không mũi tên = hai chiều hoặc chưa xác định",
+    "Multiplicity đặt ở đầu XA:\n- Số ghi cạnh class B cho biết một object A liên hệ với bao nhiêu object B"
    ],
    "code": "// InsuranceCompany.java\npublic class InsuranceCompany {\n  // Multiplicity 'nhiều' có thể cài bằng Collection\n  private List<InsuranceContract> contracts;\n  /* Methods */\n}\n// InsuranceContract.java\npublic class InsuranceContract {\n  private InsuranceCompany refers_to;\n  /* Methods */\n}",
-   "mermaid": "classDiagram\n  class Professor\n  class CourseOffering\n  Professor \"0..1\" -- \"0..*\" CourseOffering : instructor",
-   "note": "Multiplicity đọc theo kiểu 'một instance ở đầu này liên hệ với bao nhiêu instance ở đầu kia'. Đầu nhiều trong Java thường cài bằng List/Collection."
+   "note": "- Multiplicity đọc theo kiểu 'một instance ở đầu này liên hệ với bao nhiêu instance ở đầu kia'\n- Đầu nhiều trong Java thường cài bằng List/Collection",
+   "table": {
+    "title": "Multiplicity và cách cài đặt Java thường gặp",
+    "head": [
+     "Multiplicity (phía B)",
+     "Đọc là",
+     "Field trong class A"
+    ],
+    "rows": [
+     [
+      "`1`",
+      "Đúng một B",
+      "`private B b;` khởi tạo trong constructor, không được `null`"
+     ],
+     [
+      "`0..1`",
+      "Không hoặc một B",
+      "`private B b;` được phép `null` (hoặc `Optional<B>` khi trả về)"
+     ],
+     [
+      "`*` hay `0..*`",
+      "Không hoặc nhiều B",
+      "`private List<B> bs = new ArrayList<>();`"
+     ],
+     [
+      "`1..*`",
+      "Ít nhất một B",
+      "`List<B>` + kiểm tra không rỗng (constructor nhận ít nhất một phần tử)"
+     ],
+     [
+      "`2..4`",
+      "Từ 2 đến 4 B",
+      "`List<B>` + kiểm tra kích thước, hoặc mảng cố định"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Professor dạy CourseOffering",
+     "src": "classDiagram\n  class Professor\n  class CourseOffering\n  Professor \"0..1\" -- \"0..*\" CourseOffering : instructor",
+     "caption": "Đọc từng đầu:\n- Một CourseOffering có `0..1` Professor (instructor)\n- Một Professor dạy `0..*` CourseOffering\n- Role `instructor` thuộc đầu phía Professor"
+    },
+    {
+     "title": "Student, Schedule, CourseOffering (ví dụ RUP)",
+     "src": "classDiagram\n  class Student\n  class Schedule\n  class CourseOffering\n  Student \"1\" -- \"0..*\" Schedule\n  Schedule \"0..*\" -- \"0..4\" CourseOffering : primaryCourses",
+     "caption": "- Một Student có nhiều Schedule (mỗi học kỳ một)\n- Một Schedule chọn tối đa 4 CourseOffering\n- Một CourseOffering có thể nằm trong nhiều Schedule\n- Gộp lại thành quan hệ nhiều-nhiều Student–CourseOffering"
+    },
+    {
+     "title": "Navigability: một chiều và hai chiều",
+     "src": "classDiagram\n  class Customer {\n    -orders : List~Order~\n  }\n  class Order\n  Customer \"1\" --> \"0..*\" Order : places\n  class Person {\n    -cars : List~Car~\n  }\n  class Car {\n    -owner : Person\n  }\n  Person \"1\" -- \"0..*\" Car : owns",
+     "caption": "- Trên: chỉ Customer giữ danh sách Order (mũi tên hở)\n- Dưới: Person và Car tham chiếu lẫn nhau (association hai chiều, không mũi tên)\n- Thực tế thường không vẽ field của association trong ngăn attribute; ở đây vẽ thêm để đối chiếu với code"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Association hai chiều Person–Car",
+     "code": "class Person {\n    private final List<Car> cars = new ArrayList<>();   // 0..*\n    void buy(Car c) {\n        cars.add(c);\n        c.setOwner(this);          // giữ hai đầu nhất quán\n    }\n}\nclass Car {\n    private Person owner;          // 1 (sau khi được mua)\n    void setOwner(Person p) { this.owner = p; }\n}",
+     "lang": "java",
+     "explain": "Association hai chiều = mỗi bên có field trỏ tới bên kia.\n- Cần cập nhật cả hai đầu cùng lúc, nếu không dữ liệu lệch nhau\n- Car không sống phụ thuộc Person nên đây là association, không phải composition"
+    }
+   ],
+   "pitfalls": [
+    "Đặt multiplicity nhầm đầu:\n- “Một Professor dạy nhiều CourseOffering” thì `0..*` ghi cạnh CourseOffering, không phải cạnh Professor",
+    "Vẽ field `orders : List<Order>` trong ngăn attribute VÀ vẽ thêm association Customer–Order:\n- Thông tin bị lặp\n- Chọn một cách (thường là association)",
+    "Hiểu mũi tên association là “gọi method”:\n- Mũi tên association là navigability (giữ tham chiếu lâu dài)"
+   ]
   },
   {
    "heading": "4. Aggregation và Composition",
    "points": [
-    "Aggregation: dạng đặc biệt của association mô hình quan hệ whole-part giữa aggregate (toàn thể) và các part. Là quan hệ 'is a part-of'; multiplicity biểu diễn như association thường. Ký hiệu: kim cương RỖNG ở đầu whole.",
-    "Shared aggregation: các part có thể là part của nhiều whole (ví dụ Team - Person, Navy - Warship).",
-    "Composition: dạng đặc biệt của aggregation với quyền sở hữu mạnh (strong ownership) và vòng đời trùng nhau giữa part và aggregate (còn gọi composition aggregate). Ký hiệu: kim cương ĐẶC.",
-    "Whole 'sở hữu' part và chịu trách nhiệm tạo và hủy part; part bị xóa khi whole bị xóa; part có thể bị whole xóa trước khi whole bị xóa.",
-    "Tóm tắt các loại association trên slide: Association = use-a (object của lớp này liên kết với object lớp kia, ví dụ Car - Driver); Aggregation = has-a / is-a-part (liên kết mạnh, ví dụ Car - Door); Composition = aggregation mạnh, part không chia sẻ cho object khác và chết cùng whole, chung lifetime (ví dụ Car - Body).",
-    "Composition example: một compound aggregate được thể hiện như các attribute trong class (MessageBox Window có ok, cancel : Button [0..1] và information : Icon [0..1])."
+    "Aggregation: dạng đặc biệt của association mô hình quan hệ whole-part giữa aggregate (toàn thể) và các part.\n- Là quan hệ 'is a part-of'\n- Multiplicity biểu diễn như association thường\n- Ký hiệu: kim cương RỖNG ở đầu whole",
+    "Shared aggregation: các part có thể là part của nhiều whole.\n- Ví dụ Team - Person, Navy - Warship",
+    "Composition: dạng đặc biệt của aggregation (còn gọi composition aggregate).\n- Quyền sở hữu mạnh (strong ownership)\n- Vòng đời trùng nhau giữa part và aggregate\n- Ký hiệu: kim cương ĐẶC",
+    "Whole 'sở hữu' part:\n- Chịu trách nhiệm tạo và hủy part\n- Part bị xóa khi whole bị xóa\n- Part có thể bị whole xóa trước khi whole bị xóa",
+    "Tóm tắt các loại association trên slide:\n- Association = use-a: object của lớp này liên kết với object lớp kia\n  - Ví dụ Car - Driver\n- Aggregation = has-a / is-a-part: liên kết mạnh\n  - Ví dụ Car - Door\n- Composition = aggregation mạnh: part không chia sẻ cho object khác và chết cùng whole, chung lifetime\n  - Ví dụ Car - Body",
+    "Composition example: một compound aggregate được thể hiện như các attribute trong class.\n- MessageBox Window có ok, cancel : Button [0..1] và information : Icon [0..1]"
    ],
    "code": "// Aggregation: Car chứa List<Door>, danh sách được truyền từ bên ngoài\nclass Car {\n  private List<Door> doors;\n  Car(String name, List<Door> doors) {\n    this.doors = doors;\n  }\n  public List<Door> getDoors() { return doors; }\n}\n\n// Composition: Engine là final field, thiếu Engine thì Car không chạy được\nfinal class Car {\n  private final Engine engine;   // Composition\n  //private Engine engine;       // Aggregation\n  Car(Engine engine) { this.engine = engine; }\n  public void move() {\n    engine.work();\n    System.out.println(\"Car is moving \");\n  }\n}\nclass Engine {\n  public void work() {\n    System.out.println(\"Engine of car has been started \");\n  }\n}",
-   "mermaid": "classDiagram\n  Car --> Driver : association\n  Car o-- Door : aggregation\n  Car *-- Body : composition",
-   "note": "Kim cương rỗng = aggregation, kim cương đặc = composition; kim cương nằm ở đầu WHOLE. Khác biệt chính: composition có cùng vòng đời và part không chia sẻ."
+   "note": "Ký hiệu:\n- Kim cương rỗng = aggregation, kim cương đặc = composition\n- Kim cương nằm ở đầu WHOLE\n\nLưu ý về code slide:\n- Chỉ khai báo `private final Engine engine` mà nhận `Engine` từ ngoài qua constructor thì CHƯA đảm bảo composition\n  - Bên gọi vẫn giữ và có thể dùng chung Engine đó\n- Composition rõ ràng hơn khi `Car` tự `new Engine()` bên trong và không trả Engine ra ngoài\n- `final` chỉ đảm bảo không đổi sang Engine khác",
+   "table": {
+    "title": "Association vs Aggregation vs Composition",
+    "head": [
+     "Tiêu chí",
+     "Association",
+     "Aggregation",
+     "Composition"
+    ],
+    "rows": [
+     [
+      "Quan hệ",
+      "use-a / biết nhau",
+      "has-a, whole-part lỏng",
+      "whole-part mạnh, sở hữu"
+     ],
+     [
+      "Ký hiệu",
+      "Đường liền (có thể có mũi tên hở)",
+      "Kim cương RỖNG ở đầu whole",
+      "Kim cương ĐẶC ở đầu whole"
+     ],
+     [
+      "Part chia sẻ được?",
+      "Không áp dụng",
+      "Có (Person ở nhiều Team)",
+      "Không, part thuộc tối đa 1 whole tại một thời điểm"
+     ],
+     [
+      "Vòng đời",
+      "Độc lập",
+      "Độc lập: xóa whole, part vẫn còn",
+      "Phụ thuộc: xóa whole thì part bị xóa"
+     ],
+     [
+      "Multiplicity phía whole",
+      "Tùy ý",
+      "Tùy ý",
+      "Chỉ `1` hoặc `0..1`"
+     ],
+     [
+      "Java điển hình",
+      "Field tham chiếu",
+      "Field nhận object tạo ở NGOÀI (qua constructor/setter)",
+      "Whole tự `new` part bên trong, không cho part lọt ra ngoài"
+     ],
+     [
+      "Ví dụ",
+      "Car – Driver",
+      "Team – Person, Car – Door (slide)",
+      "House – Room, Order – OrderLine, Car – Body (slide)"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Ba mức gắn kết trên slide",
+     "src": "classDiagram\n  Car \"0..*\" --> \"0..1\" Driver : association\n  Car \"1\" o-- \"2..5\" Door : aggregation\n  Car \"1\" *-- \"1\" Body : composition",
+     "caption": "Kim cương nằm ở đầu WHOLE (Car).\n- Driver độc lập với Car\n- Door có thể tháo ra lắp xe khác\n- Body sinh ra và mất đi cùng Car\n- Multiplicity ở đây là ví dụ thêm vào"
+    },
+    {
+     "title": "Shared aggregation vs composition",
+     "src": "classDiagram\n  Team \"0..*\" o-- \"1..*\" Person : members\n  House \"1\" *-- \"1..*\" Room : rooms\n  Window \"1\" *-- \"0..1\" Button : ok\n  Window \"1\" *-- \"0..1\" Icon : information",
+     "caption": "- Một Person có thể thuộc nhiều Team (phía whole `0..*`, chỉ aggregation mới cho phép)\n- Room chỉ thuộc một House; phía whole của composition luôn là `1` hoặc `0..1`\n- Window/Button/Icon là ví dụ MessageBox trên slide"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Aggregation: part tạo ở ngoài, có thể dùng chung",
+     "code": "class Team {\n    private final List<Person> members = new ArrayList<>();\n    void addMember(Person p) {   // Person tạo ở nơi khác\n        members.add(p);\n    }\n}\n// Person p = new Person(\"An\");\n// teamA.addMember(p); teamB.addMember(p);  // một Person, hai Team\n// teamA = null;  -> p vẫn sống, vẫn ở teamB",
+     "lang": "java",
+     "explain": "- Whole chỉ giữ tham chiếu tới part do bên ngoài đưa vào\n- Part có thể thuộc nhiều whole và sống tiếp khi whole biến mất"
+    },
+    {
+     "title": "Composition: whole tự tạo và giữ kín part",
+     "code": "class House {\n    private final List<Room> rooms = new ArrayList<>();\n    House(int n) {\n        for (int i = 0; i < n; i++) {\n            rooms.add(new Room(i));   // House tạo Room\n        }\n    }\n    int roomCount() { return rooms.size(); }  // không trả Room ra ngoài\n}\nclass Room {\n    private final int number;\n    Room(int number) { this.number = number; }\n}",
+     "lang": "java",
+     "explain": "Cùng vòng đời:\n- House tạo Room và không để tham chiếu Room lọt ra ngoài\n- Nên khi House không còn được tham chiếu, các Room cũng thành rác cùng lúc"
+    }
+   ],
+   "pitfalls": [
+    "Đặt kim cương ở đầu PART (vd cạnh Door):\n- Kim cương luôn ở phía whole",
+    "Dùng composition khi part có thể dùng chung (Person trong Team, Student trong Class):\n- Đó là aggregation hoặc association",
+    "Ghi multiplicity `0..*` ở phía whole của composition:\n- Vô lý, part của composition thuộc tối đa một whole",
+    "Nghĩ cứ có `List<X>` là aggregation. Phải xét:\n- Ai tạo X\n- X có dùng chung không\n- X có sống độc lập không"
+   ]
   },
   {
    "heading": "5. Generalization (kế thừa)",
    "points": [
-    "Generalization: quan hệ giữa các class trong đó một class chia sẻ cấu trúc và/hoặc hành vi của một hay nhiều class khác; là quan hệ 'is a kind of'.",
-    "Định nghĩa một hệ thống phân cấp abstraction, trong đó subclass kế thừa từ một hoặc nhiều superclass: single inheritance và multiple inheritance.",
-    "Ví dụ single inheritance: superclass (parent) Account với balance, name, number, withdraw(), createStatement(); subclasses (children) Savings và Checking. Ký hiệu: tam giác RỖNG chỉ về superclass.",
-    "Ví dụ multiple inheritance: Bird kế thừa cả FlyingThing và Animal. Slide khuyến cáo: dùng multiple inheritance chỉ khi cần và luôn thận trọng.",
-    "Inheritance tree ví dụ: Vehicle -> Car (Sports car, Passenger car, Truck) và Boat (Sailing boat, Motorboat, Cargo ship).",
-    "Abstract class: không thể có object trực tiếp (tên in nghiêng, có abstract operation, ví dụ Animal.communicate()). Concrete class: có thể có object (Lion, Tiger cài đặt communicate()).",
-    "Generalization vs Aggregation: WindowWithScrollbar 'is a' Window (generalization) và 'contains a' Scrollbar (aggregation). Không được biểu diễn WindowWithScrollbar là con của cả Window và Scrollbar."
+    "Generalization: quan hệ giữa các class trong đó một class chia sẻ cấu trúc và/hoặc hành vi của một hay nhiều class khác.\n- Là quan hệ 'is a kind of'",
+    "Định nghĩa một hệ thống phân cấp abstraction, trong đó subclass kế thừa từ một hoặc nhiều superclass:\n- Single inheritance\n- Multiple inheritance",
+    "Ví dụ single inheritance:\n- Superclass (parent) Account với balance, name, number, withdraw(), createStatement()\n- Subclasses (children) Savings và Checking\n- Ký hiệu: tam giác RỖNG chỉ về superclass",
+    "Ví dụ multiple inheritance: Bird kế thừa cả FlyingThing và Animal.\n- Slide khuyến cáo: dùng multiple inheritance chỉ khi cần và luôn thận trọng",
+    "Inheritance tree ví dụ: Vehicle\n- Car: Sports car, Passenger car, Truck\n- Boat: Sailing boat, Motorboat, Cargo ship",
+    "Abstract vs concrete:\n- Abstract class: không thể có object trực tiếp\n  - Tên in nghiêng, có abstract operation, ví dụ Animal.communicate()\n- Concrete class: có thể có object\n  - Lion, Tiger cài đặt communicate()",
+    "Generalization vs Aggregation:\n- WindowWithScrollbar 'is a' Window (generalization)\n- WindowWithScrollbar 'contains a' Scrollbar (aggregation)\n- Không được biểu diễn WindowWithScrollbar là con của cả Window và Scrollbar",
+    "Java chỉ cho đơn kế thừa class (`extends` một class).\n- “Multiple inheritance” trong Java làm bằng cách `implements` nhiều interface",
+    "Ký hiệu subclass không vẽ lại attribute/operation thừa kế:\n- Chỉ vẽ phần thêm mới hoặc operation được override"
    ],
-   "mermaid": "classDiagram\n  class Account {\n    -balance\n    -name\n    -number\n    +withdraw()\n    +createStatement()\n  }\n  Account <|-- Savings\n  Account <|-- Checking\n  class Animal {\n    <<abstract>>\n    +communicate()\n  }\n  Animal <|-- Lion\n  Animal <|-- Tiger\n  Window <|-- WindowWithScrollbar\n  WindowWithScrollbar o-- Scrollbar",
-   "note": "Generalization = 'is a kind of' (tam giác rỗng); aggregation = 'has a / is a part of' (kim cương). Abstract class không có instance trực tiếp."
+   "note": "- Generalization = 'is a kind of' (tam giác rỗng)\n- Aggregation = 'has a / is a part of' (kim cương)\n- Abstract class không có instance trực tiếp",
+   "diagrams": [
+    {
+     "title": "Single inheritance: Account",
+     "src": "classDiagram\n  class Account {\n    -balance : double\n    -name : String\n    -number : String\n    +withdraw(amount : double) void\n    +createStatement() void\n  }\n  class Savings {\n    -interestRate : double\n    +addInterest() void\n  }\n  class Checking {\n    -overdraftLimit : double\n  }\n  Account <|-- Savings\n  Account <|-- Checking",
+     "caption": "- Tam giác rỗng chỉ về superclass Account\n- Savings/Checking không vẽ lại balance, withdraw() vì đã thừa kế\n- Các field riêng của subclass là ví dụ thêm"
+    },
+    {
+     "title": "Abstract class và generalization vs aggregation",
+     "src": "classDiagram\n  class Animal {\n    <<abstract>>\n    +communicate() void*\n  }\n  class Lion {\n    +communicate() void\n  }\n  class Tiger {\n    +communicate() void\n  }\n  Animal <|-- Lion\n  Animal <|-- Tiger\n  Window <|-- WindowWithScrollbar\n  WindowWithScrollbar \"1\" o-- \"1\" Scrollbar",
+     "caption": "- Animal abstract (UML: tên in nghiêng), `communicate()` in nghiêng là abstract operation\n- WindowWithScrollbar “is a” Window (tam giác) và “contains a” Scrollbar (kim cương)"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Generalization ↔ extends, abstract",
+     "code": "public abstract class Animal {\n    public abstract void communicate();   // in nghiêng trong UML\n}\npublic class Lion extends Animal {\n    @Override\n    public void communicate() { System.out.println(\"Roar\"); }\n}\n// Animal a = new Animal();   // LỖI biên dịch: Animal is abstract\nAnimal a = new Lion();         // OK: mọi object Animal thực chất là Lion/Tiger",
+     "lang": "java",
+     "explain": "- Abstract class không có instance trực tiếp, đúng như slide\n- Generalization trong code = `extends`"
+    }
+   ],
+   "pitfalls": [
+    "Vẽ tam giác chỉ về subclass:\n- Tam giác luôn ở đầu superclass (cha)",
+    "Dùng kế thừa cho quan hệ has-a (cho `Car extends Engine`):\n- Kiểm tra bằng câu “X is a kind of Y?”",
+    "Vẽ Bird kế thừa FlyingThing và Animal rồi code thẳng bằng hai `extends`:\n- Java không cho\n- Phải chuyển một trong hai thành interface"
+   ]
   },
   {
    "heading": "6. Interface và quan hệ Realization",
    "points": [
     "Interface (ví dụ <<interface>> Serializable) được class hiện thực qua quan hệ Realizes.",
-    "Ký hiệu normal presentation: class Schedule nối tới <<interface>> Serializable bằng nét đứt có tam giác rỗng ở đầu interface.",
-    "Ký hiệu icon presentation: interface vẽ như hình tròn (lollipop) gắn bằng đường thẳng vào class Schedule.",
-    "Slide kết thúc bằng bài tập vẽ class diagram: Personal Planner Profile, Personal Planner Controller, Customer Profile, Buyer Record với các ràng buộc multiplicity (0..1, 1)."
+    "Ký hiệu normal presentation:\n- Class Schedule nối tới <<interface>> Serializable bằng nét đứt\n- Tam giác rỗng ở đầu interface",
+    "Ký hiệu icon presentation:\n- Interface vẽ như hình tròn (lollipop)\n- Gắn bằng đường thẳng vào class Schedule",
+    "Slide kết thúc bằng bài tập vẽ class diagram:\n- Các class: Personal Planner Profile, Personal Planner Controller, Customer Profile, Buyer Record\n- Với các ràng buộc multiplicity (0..1, 1)",
+    "Trong Java:\n- `class Schedule implements Serializable` → realization\n- `interface B extends A` (interface kế thừa interface) → generalization (nét LIỀN), không phải realization",
+    "Operation trong interface là abstract:\n- Class thực hiện interface phải cài đặt chúng (trừ khi class đó là abstract)"
    ],
-   "mermaid": "classDiagram\n  class Serializable {\n    <<interface>>\n  }\n  Serializable <|.. Schedule",
-   "note": "Realization = nét đứt + tam giác rỗng (class hiện thực interface). Generalization = nét liền + tam giác rỗng."
+   "note": "- Realization = nét đứt + tam giác rỗng (class hiện thực interface)\n- Generalization = nét liền + tam giác rỗng",
+   "diagrams": [
+    {
+     "title": "Normal presentation",
+     "src": "classDiagram\n  class Serializable {\n    <<interface>>\n  }\n  class Comparable~T~ {\n    <<interface>>\n    +compareTo(o : T) int\n  }\n  class Schedule {\n    -semester : String\n    +compareTo(o : Schedule) int\n  }\n  Serializable <|.. Schedule\n  Comparable <|.. Schedule",
+     "caption": "- Nét đứt + tam giác rỗng chỉ về interface\n- Một class có thể realize nhiều interface\n- `Comparable` thêm vào để minh họa interface có operation"
+    },
+    {
+     "title": "Icon presentation (lollipop)",
+     "src": "classDiagram\n  class Schedule\n  Serializable ()-- Schedule",
+     "caption": "- Interface vẽ thành hình tròn nhỏ gắn vào class bằng đường liền\n- Cách viết gọn khi không cần liệt kê operation của interface"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Realization trong Java",
+     "code": "public class Schedule implements Serializable, Comparable<Schedule> {\n    private String semester;\n    @Override\n    public int compareTo(Schedule o) {\n        return semester.compareTo(o.semester);\n    }\n}\n\ninterface Shape { double area(); }\ninterface Solid extends Shape { double volume(); }  // generalization giữa 2 interface",
+     "lang": "java",
+     "explain": "- `implements` → realization (nét đứt)\n- `extends` giữa hai interface → generalization (nét liền)"
+    }
+   ],
+   "pitfalls": [
+    "Vẽ realization bằng nét liền:\n- Nét liền + tam giác rỗng là generalization",
+    "Vẽ `interface Solid extends Shape` thành realization:\n- Hai interface với nhau là generalization"
+   ]
   },
   {
    "heading": "7. Tổng hợp các loại quan hệ",
    "points": [
-    "Slide liệt kê 5 quan hệ: Association, Aggregation, Composition, Generalization, Realization.",
-    "Association: đường liền (có thể có multiplicity và role name). Aggregation: kim cương rỗng. Composition: kim cương đặc.",
-    "Generalization: nét liền, tam giác rỗng về superclass. Realization: nét đứt, tam giác rỗng về interface.",
-    "Ngoài slide: Dependency là quan hệ yếu nhất (một class tạm thời dùng class khác), vẽ nét đứt mũi tên hở."
+    "Slide liệt kê 5 quan hệ: Association, Aggregation, Composition, Generalization, Realization.\n- Bảng dưới bổ sung directed association và dependency (ngoài slide) cho đủ 7 ký hiệu hay gặp",
+    "Xếp theo độ gắn kết từ yếu tới mạnh: dependency < association < aggregation < composition.\n- Generalization/realization là quan hệ kiểu (type), không phải quan hệ giữa object",
+    "Mẹo đọc ký hiệu:\n- Kim cương = whole-part\n  - Rỗng: lỏng; đặc: chặt\n- Tam giác rỗng = kế thừa kiểu\n  - Liền: class/interface cha; đứt: interface được hiện thực\n- Mũi tên hở = “biết/dùng”\n  - Liền: giữ tham chiếu; đứt: dùng tạm"
    ],
-   "mermaid": "classDiagram\n  A --> B : association\n  C o-- D : aggregation\n  E *-- F : composition\n  G <|-- H : generalization\n  I <|.. J : realization\n  K ..> L : dependency",
-   "note": "Slide 13 không có dependency; mục này chỉ để so sánh. Nhớ cặp: kim cương rỗng/đặc theo độ mạnh; tam giác rỗng nét liền/đứt theo generalization/realization."
+   "note": "Slide 13 không có dependency và directed association; thêm vào để đủ bộ ký hiệu.",
+   "table": {
+    "title": "7 quan hệ trong class diagram",
+    "head": [
+     "Quan hệ",
+     "Ký hiệu UML",
+     "Mermaid",
+     "Java điển hình",
+     "Ví dụ"
+    ],
+    "rows": [
+     [
+      "Association",
+      "Đường liền",
+      "`A -- B`",
+      "Hai class có field trỏ nhau",
+      "Person – Car"
+     ],
+     [
+      "Directed association",
+      "Đường liền, mũi tên hở về phía được biết",
+      "`A --> B`",
+      "`class A { private B b; }`",
+      "Customer → Order"
+     ],
+     [
+      "Aggregation",
+      "Đường liền, kim cương rỗng ở whole",
+      "`A o-- B`",
+      "Field giữ B tạo ở ngoài, B có thể dùng chung",
+      "Team ◇– Person"
+     ],
+     [
+      "Composition",
+      "Đường liền, kim cương đặc ở whole",
+      "`A *-- B`",
+      "A tự `new B()`, không để B lọt ra",
+      "Order ◆– OrderLine"
+     ],
+     [
+      "Generalization",
+      "Đường liền, tam giác rỗng ở cha",
+      "`A <|-- B`",
+      "`class B extends A`",
+      "Account ◁– Savings"
+     ],
+     [
+      "Realization",
+      "Nét đứt, tam giác rỗng ở interface",
+      "`A <|.. B`",
+      "`class B implements A`",
+      "Serializable ◁·· Schedule"
+     ],
+     [
+      "Dependency",
+      "Nét đứt, mũi tên hở về phía được dùng",
+      "`A ..> B`",
+      "B là tham số, biến cục bộ, kiểu trả về; không lưu thành field",
+      "ReportPrinter ··> Report"
+     ]
+    ]
+   },
+   "diagrams": [
+    {
+     "title": "Bảng ký hiệu trực quan",
+     "src": "classDiagram\n  A --> B : directed association\n  C o-- D : aggregation\n  E *-- F : composition\n  G <|-- H : generalization\n  I <|.. J : realization\n  K ..> L : dependency\n  M -- N : association",
+     "caption": "- Bên có kim cương/tam giác là whole/cha/interface\n- Bên có mũi tên hở là bên được biết hoặc được dùng"
+    }
+   ]
+  },
+  {
+   "heading": "8. Dependency (mở rộng)",
+   "points": [
+    "Dependency: A “dùng” B tạm thời.\n- Thay đổi của B có thể ảnh hưởng A\n- Là quan hệ yếu nhất",
+    "Dấu hiệu trong Java (A KHÔNG giữ B trong field):\n- B là kiểu tham số, kiểu trả về, hoặc biến cục bộ\n- Hoặc A gọi method static của B",
+    "Nếu B được lưu thành field (giữ lâu dài):\n- Đó là association, không còn là dependency",
+    "Stereotype hay gặp trên dependency: `«use»`, `«create»`, `«call»`."
+   ],
+   "diagrams": [
+    {
+     "title": "Dependency vs association",
+     "src": "classDiagram\n  class OrderService {\n    -repo : OrderRepository\n    +checkout(cart : Cart) Receipt\n  }\n  OrderService --> OrderRepository : field\n  OrderService ..> Cart : tham số\n  OrderService ..> Receipt : kiểu trả về\n  OrderService ..> Math : gọi static",
+     "caption": "- OrderRepository được giữ trong field → association (nét liền)\n- Cart, Receipt, Math chỉ xuất hiện trong method → dependency (nét đứt)"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Bốn dạng dependency",
+     "code": "class OrderService {\n    private OrderRepository repo;          // association, KHÔNG phải dependency\n\n    Receipt checkout(Cart cart) {          // Cart: tham số, Receipt: kiểu trả về\n        double total = Math.round(cart.total());  // gọi static của Math\n        Logger log = new Logger();          // biến cục bộ\n        log.info(\"total = \" + total);\n        return new Receipt(total);\n    }\n}",
+     "lang": "java",
+     "explain": "- Cart, Receipt, Math, Logger đều là dependency của OrderService\n- Chỉ OrderRepository là association vì được lưu thành field"
+    }
+   ],
+   "pitfalls": [
+    "Vẽ association cho mọi class xuất hiện trong code:\n- Tham số/biến cục bộ chỉ là dependency",
+    "Vẽ dependency nét liền:\n- Dependency luôn nét đứt"
+   ]
+  },
+  {
+   "heading": "9. Từ code Java ra class diagram (mở rộng)",
+   "points": [
+    "Bước 1: mỗi class/interface/enum → một hộp.\n- `abstract class` → in nghiêng/`<<abstract>>`\n- `interface` → `<<interface>>`\n- `enum` → `<<enumeration>>`",
+    "Bước 2: quan hệ kế thừa\n- `extends` giữa class → generalization\n- `implements` → realization",
+    "Bước 3: field có kiểu là class khác → association (mũi tên hở nếu chỉ một bên biết).\n- Field kiểu `List<X>` → multiplicity `*`\n- Field có thể `null` → `0..1`\n- Khởi tạo bắt buộc → `1`",
+    "Bước 4: xét vòng đời để nâng association thành:\n- Aggregation: part từ ngoài, dùng chung được\n- Composition: whole tự tạo, giữ kín",
+    "Bước 5: class chỉ xuất hiện trong tham số, biến cục bộ, kiểu trả về → dependency.",
+    "Bước 6: field kiểu primitive/`String` → attribute trong ngăn giữa.\n- Không vẽ thành quan hệ"
+   ],
+   "table": {
+    "title": "Dấu hiệu trong code → quan hệ UML",
+    "head": [
+     "Dấu hiệu trong code",
+     "Quan hệ"
+    ],
+    "rows": [
+     [
+      "`class B extends A`",
+      "Generalization B → A"
+     ],
+     [
+      "`class B implements I`",
+      "Realization B ··▷ I"
+     ],
+     [
+      "`interface J extends I`",
+      "Generalization J → I (nét liền)"
+     ],
+     [
+      "`private B b;` gán từ tham số constructor/setter, B dùng chung được",
+      "Association hoặc aggregation (nếu là whole-part)"
+     ],
+     [
+      "`private final List<B> bs = new ArrayList<>();` và chỉ A gọi `new B(...)`",
+      "Composition A ◆– B, multiplicity `*`"
+     ],
+     [
+      "`void m(B b)`, `B m()`, `B x = ...` trong thân method",
+      "Dependency A ··> B"
+     ],
+     [
+      "`private static int count;`",
+      "Attribute gạch chân"
+     ]
+    ]
+   },
+   "examples": [
+    {
+     "title": "Đoạn code cần dựng diagram",
+     "code": "public interface Payable { double amount(); }\n\npublic abstract class Employee implements Payable {\n    private String name;\n    private Department dept;                 // có thể null\n    protected Employee(String name) { this.name = name; }\n}\n\npublic class Manager extends Employee {\n    private final List<Employee> reports = new ArrayList<>();\n    public Manager(String name) { super(name); }\n    public void addReport(Employee e) { reports.add(e); }\n    public double amount() { return 3000; }\n}\n\npublic class Department {\n    private final String code;\n    public Department(String code) { this.code = code; }\n}\n\npublic class PayrollPrinter {\n    public void print(Payable p) { System.out.println(p.amount()); }\n}",
+     "lang": "java",
+     "explain": "Các quan hệ:\n- Employee realize Payable (nhờ đó Manager cũng là Payable)\n- Manager generalization về Employee\n- Employee → Department `0..1` (association, có thể null)\n- Manager o– Employee `*` (aggregation: Employee tạo ở ngoài, sống độc lập với Manager)\n- PayrollPrinter ··> Payable (dependency qua tham số)"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "Class diagram dựng từ đoạn code trên",
+     "src": "classDiagram\n  class Payable {\n    <<interface>>\n    +amount() double\n  }\n  class Employee {\n    <<abstract>>\n    -name : String\n    #Employee(name : String)\n  }\n  class Manager {\n    +Manager(name : String)\n    +addReport(e : Employee) void\n    +amount() double\n  }\n  class Department {\n    -code : String\n    +Department(code : String)\n  }\n  class PayrollPrinter {\n    +print(p : Payable) void\n  }\n  Payable <|.. Employee\n  Employee <|-- Manager\n  Employee \"0..*\" --> \"0..1\" Department : dept\n  Manager \"0..1\" o-- \"0..*\" Employee : reports\n  PayrollPrinter ..> Payable",
+     "caption": "- Field `dept` và `reports` không vẽ lại trong ngăn attribute\n  - Vì đã thể hiện bằng association (role name `dept`, `reports`)\n- `Employee` không cài `amount()` nên vẫn abstract; `Manager` cài đặt nó"
+    }
+   ]
+  },
+  {
+   "heading": "10. Từ class diagram ra code Java (mở rộng)",
+   "points": [
+    "Mỗi attribute → field:\n- Modifier theo visibility\n- Gạch chân → `static`\n- `{readOnly}` → `final`",
+    "Mỗi operation → method:\n- In nghiêng → `abstract` (class chứa nó cũng phải `abstract`)",
+    "Association:\n- Có mũi tên A → B: chỉ A có field kiểu B\n- Không mũi tên: cả hai có field",
+    "Multiplicity phía B:\n- `1`/`0..1` → field đơn\n- `*`/`1..*` → `List<B>`",
+    "Cách tạo part:\n- Composition: whole khởi tạo part bên trong\n- Aggregation: nhận part từ ngoài"
+   ],
+   "diagrams": [
+    {
+     "title": "Diagram cần chuyển thành code",
+     "src": "classDiagram\n  class Library {\n    -name : String\n    +addBook(title : String) void\n    +register(m : Member) void\n  }\n  class Book {\n    -title : String\n    -nextId : int$\n    -id : int\n  }\n  class Member {\n    -name : String\n  }\n  class Notifier {\n    <<interface>>\n    +send(to : Member, msg : String) void\n  }\n  class EmailNotifier {\n    +send(to : Member, msg : String) void\n  }\n  Library \"1\" *-- \"0..*\" Book : books\n  Library \"0..*\" o-- \"0..*\" Member : members\n  Notifier <|.. EmailNotifier\n  Library ..> Notifier",
+     "caption": "- Composition Library–Book: sách là của thư viện, thư viện tạo Book\n- Aggregation Library–Member: một người có thể là thành viên nhiều thư viện\n- Notifier chỉ được dùng qua tham số"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Code Java tương ứng",
+     "code": "public class Library {\n    private String name;\n    private final List<Book> books = new ArrayList<>();      // composition *\n    private final List<Member> members = new ArrayList<>();  // aggregation *\n\n    public void addBook(String title) {\n        books.add(new Book(title));     // Library tự tạo Book\n    }\n    public void register(Member m) {    // Member tạo ở ngoài\n        members.add(m);\n    }\n    public void announce(Notifier n, String msg) {   // dependency\n        for (Member m : members) n.send(m, msg);\n    }\n}\n\nclass Book {\n    private static int nextId = 1;      // gạch chân -> static\n    private final int id;\n    private String title;\n    Book(String title) { this.id = nextId++; this.title = title; }\n}\n\nclass Member { private String name; }\n\ninterface Notifier { void send(Member to, String msg); }\n\nclass EmailNotifier implements Notifier {\n    public void send(Member to, String msg) { /* gửi email */ }\n}",
+     "lang": "java",
+     "explain": "`announce` không có trong diagram nhưng thêm vào để thể hiện dependency Library ··> Notifier:\n- Notifier chỉ là tham số, không lưu thành field"
+    }
+   ]
+  },
+  {
+   "heading": "11. Case study: quản lý đơn hàng (mở rộng)",
+   "points": [
+    "Yêu cầu:\n- Khách hàng có nhiều địa chỉ và đặt nhiều đơn\n- Mỗi đơn gồm ít nhất một dòng hàng\n  - Mỗi dòng trỏ tới đúng một sản phẩm với số lượng\n- Đơn có trạng thái và tối đa một khoản thanh toán\n  - Thanh toán có thể bằng thẻ hoặc tiền mặt\n- Sản phẩm vận chuyển được thì có khối lượng\n- Bộ in hóa đơn nhận đơn hàng để in",
+    "Customer ◆– Address (composition):\n- Địa chỉ thuộc riêng khách, xóa khách thì xóa địa chỉ",
+    "Customer → Order `1` – `0..*` (association):\n- Khách giữ danh sách đơn\n- Đơn tồn tại như chứng từ độc lập",
+    "Order ◆– OrderLine `1` – `1..*` (composition):\n- Dòng hàng không có nghĩa ngoài đơn",
+    "OrderLine → Product `0..*` – `1` (association, không phải composition):\n- Nhiều dòng hàng (của nhiều đơn) có thể trỏ tới cùng sản phẩm",
+    "Order → Payment `0..1`:\n- Đơn mới tạo chưa có thanh toán\n- Payment là abstract, CardPayment/CashPayment là generalization",
+    "Quan hệ còn lại:\n- Product ··▷ Shippable: realization\n- InvoicePrinter ··> Order: dependency qua tham số"
+   ],
+   "diagrams": [
+    {
+     "title": "Class diagram quản lý đơn hàng",
+     "src": "classDiagram\n  class Customer {\n    -id : String\n    -name : String\n    +placeOrder() Order\n  }\n  class Address {\n    -street : String\n    -city : String\n  }\n  class Order {\n    -id : String\n    -createdAt : LocalDateTime\n    -status : OrderStatus\n    +addLine(p : Product, qty : int) void\n    +total() double\n    +pay(p : Payment) void\n  }\n  class OrderLine {\n    -quantity : int\n    +subtotal() double\n  }\n  class Product {\n    -sku : String\n    -name : String\n    -price : double\n    -weight : double\n    +shippingWeight() double\n  }\n  class OrderStatus {\n    <<enumeration>>\n    NEW\n    PAID\n    SHIPPED\n    CANCELLED\n  }\n  class Payment {\n    <<abstract>>\n    #amount : double\n    +process() boolean*\n  }\n  class CardPayment {\n    -cardToken : String\n    +process() boolean\n  }\n  class CashPayment {\n    +process() boolean\n  }\n  class Shippable {\n    <<interface>>\n    +shippingWeight() double\n  }\n  class InvoicePrinter {\n    +print(o : Order) void\n  }\n  Customer \"1\" *-- \"0..*\" Address : addresses\n  Customer \"1\" --> \"0..*\" Order : orders\n  Order \"1\" *-- \"1..*\" OrderLine : lines\n  OrderLine \"0..*\" --> \"1\" Product : product\n  Order \"1\" --> \"0..1\" Payment : payment\n  Order ..> OrderStatus\n  Payment <|-- CardPayment\n  Payment <|-- CashPayment\n  Shippable <|.. Product\n  InvoicePrinter ..> Order",
+     "caption": "Một diagram dùng đủ 6 loại quan hệ:\n- Composition (Address, OrderLine)\n- Directed association (Order, Product, Payment)\n- Generalization (Payment)\n- Realization (Shippable)\n- Dependency (InvoicePrinter)\n\n`status` là attribute kiểu enum nên chỉ vẽ dependency tới OrderStatus cho gọn."
+    }
+   ],
+   "examples": [
+    {
+     "title": "Khung code Java của case study",
+     "code": "public class Order {\n    private final String id;\n    private final LocalDateTime createdAt = LocalDateTime.now();\n    private OrderStatus status = OrderStatus.NEW;\n    private final List<OrderLine> lines = new ArrayList<>();   // composition 1..*\n    private Payment payment;                                    // 0..1: null khi chưa trả\n\n    public Order(String id, Product first, int qty) {\n        this.id = id;\n        addLine(first, qty);            // đảm bảo 1..*: luôn có ít nhất một dòng\n    }\n    public void addLine(Product p, int qty) {\n        lines.add(new OrderLine(p, qty));   // Order tự tạo OrderLine\n    }\n    public double total() {\n        double sum = 0;\n        for (OrderLine l : lines) sum += l.subtotal();\n        return sum;\n    }\n    public void pay(Payment p) {\n        if (p.process()) { this.payment = p; this.status = OrderStatus.PAID; }\n    }\n}\n\nclass OrderLine {\n    private final Product product;      // association tới 1 Product\n    private final int quantity;\n    OrderLine(Product product, int quantity) { this.product = product; this.quantity = quantity; }\n    double subtotal() { return product.getPrice() * quantity; }\n}\n\npublic abstract class Payment {\n    protected double amount;\n    public abstract boolean process();\n}\npublic class CardPayment extends Payment {\n    private String cardToken;\n    public boolean process() { /* gọi cổng thanh toán */ return true; }\n}\n\npublic class Product implements Shippable {\n    private String sku, name;\n    private double price, weight;\n    public double getPrice() { return price; }\n    public double shippingWeight() { return weight; }\n}",
+     "lang": "java",
+     "explain": "- Constructor của Order nhận dòng hàng đầu tiên để thỏa multiplicity `1..*`\n- Product được truyền vào OrderLine từ ngoài và dùng chung giữa nhiều đơn\n  - Nên OrderLine → Product là association chứ không phải composition"
+    }
+   ],
+   "pitfalls": [
+    "Vẽ Order ◆– Product:\n- Sản phẩm không chết theo đơn hàng và được nhiều đơn dùng chung\n- Composition đúng là Order ◆– OrderLine",
+    "Cho `CardPayment` kế thừa `Order` hoặc ngược lại chỉ vì “đơn có thanh toán”:\n- Đó là has-a, không phải is-a",
+    "Bỏ qua multiplicity:\n- Không có `1..*` thì không biết đơn rỗng có hợp lệ không"
+   ]
   }
  ],
  "terms": [
@@ -142,14 +634,43 @@
   {
    "term": "Realization",
    "def": "Quan hệ class hiện thực interface; nét đứt với tam giác rỗng."
+  },
+  {
+   "term": "Directed association (navigability)",
+   "def": "Association có mũi tên hở: chỉ class ở đầu kia được class nguồn biết (giữ tham chiếu)."
+  },
+  {
+   "term": "Dependency",
+   "def": "Quan hệ “dùng tạm” yếu nhất, nét đứt mũi tên hở.\n- Trong Java là tham số, biến cục bộ, kiểu trả về"
+  },
+  {
+   "term": "Package visibility (~)",
+   "def": "Truy cập trong cùng package; trong Java là không ghi modifier."
+  },
+  {
+   "term": "Abstract operation",
+   "def": "Operation không có cài đặt, in nghiêng; trong Java là `abstract` method."
+  },
+  {
+   "term": "<<interface>>, <<enumeration>>",
+   "def": "Stereotype đánh dấu một hộp là interface hoặc enum."
+  },
+  {
+   "term": "Lollipop",
+   "def": "Ký hiệu rút gọn của interface (hình tròn gắn vào class hiện thực nó)."
   }
  ],
  "examTips": [
-  "Phân biệt aggregation (kim cương rỗng, part có thể chia sẻ) và composition (kim cương đặc, cùng vòng đời, part không chia sẻ).",
-  "Kim cương luôn nằm ở đầu WHOLE; tam giác rỗng chỉ về superclass hoặc interface.",
-  "Generalization = 'is a kind of'; aggregation = 'is a part of / contains a'. Ví dụ WindowWithScrollbar is a Window nhưng contains a Scrollbar.",
-  "Đọc multiplicity: 0..1 = không hoặc một, 1..* = một hoặc nhiều, * = 0..*. Đầu nhiều trong Java cài bằng List/Collection.",
-  "Classifier scope = gạch chân; abstract class không có instance trực tiếp; multiple inheritance chỉ dùng khi cần và thận trọng."
+  "Phân biệt aggregation và composition:\n- Aggregation: kim cương rỗng, part có thể chia sẻ\n- Composition: kim cương đặc, cùng vòng đời, part không chia sẻ",
+  "Hướng ký hiệu:\n- Kim cương luôn nằm ở đầu WHOLE\n- Tam giác rỗng chỉ về superclass hoặc interface",
+  "Generalization vs aggregation:\n- Generalization = 'is a kind of'\n- Aggregation = 'is a part of / contains a'\n- Ví dụ WindowWithScrollbar is a Window nhưng contains a Scrollbar",
+  "Đọc multiplicity:\n- 0..1 = không hoặc một\n- 1..* = một hoặc nhiều\n- * = 0..*\n- Đầu nhiều trong Java cài bằng List/Collection",
+  "- Classifier scope = gạch chân\n- Abstract class không có instance trực tiếp\n- Multiple inheritance chỉ dùng khi cần và thận trọng",
+  "Code → quan hệ:\n- `extends` = generalization\n- `implements` = realization\n- Field = association/aggregation/composition\n- Tham số/biến cục bộ = dependency",
+  "Composition vs aggregation trong code:\n- Composition: whole tự `new` part và không để lộ ra ngoài; phía whole chỉ `1` hoặc `0..1`\n- Aggregation: part truyền từ ngoài, có thể dùng chung",
+  "UML → Java:\n- Gạch chân = `static`\n- In nghiêng = `abstract`\n- `~` = package (không modifier)",
+  "Interface extends interface → generalization (nét liền), không phải realization.",
+  "Multiplicity đặt ở đầu xa: “một A có bao nhiêu B” → số ghi cạnh B."
  ],
  "quiz": [
   {
@@ -161,7 +682,7 @@
     "Tên class, attributes, operations"
    ],
    "answer": 3,
-   "explain": "Ba ngăn gồm class name, structure (attributes) và behavior (operations)."
+   "explain": "Ba ngăn gồm:\n- Class name\n- Structure (attributes)\n- Behavior (operations)"
   },
   {
    "q": "Trong UML, classifier scope của attribute/operation được thể hiện bằng cách nào?",
@@ -183,7 +704,7 @@
     "Mỗi CourseOffering có 0 hoặc 1 Professor làm instructor; một Professor có thể dạy nhiều CourseOffering"
    ],
    "answer": 3,
-   "explain": "Với mỗi CourseOffering có thể có 0 hoặc 1 Professor, và một Professor có thể dạy nhiều CourseOffering."
+   "explain": "Đọc từng đầu:\n- Với mỗi CourseOffering có thể có 0 hoặc 1 Professor\n- Một Professor có thể dạy nhiều CourseOffering"
   },
   {
    "q": "Điểm khác biệt chính giữa composition và aggregation là gì?",
@@ -194,7 +715,7 @@
     "Aggregation là quan hệ 'is a kind of'"
    ],
    "answer": 0,
-   "explain": "Composition là aggregation mạnh: whole sở hữu part, cùng lifetime; kim cương đặc, part không chia sẻ."
+   "explain": "Composition là aggregation mạnh:\n- Whole sở hữu part, cùng lifetime\n- Kim cương đặc, part không chia sẻ"
   },
   {
    "q": "Quan hệ nào là quan hệ 'is a kind of'?",
@@ -205,7 +726,7 @@
     "Aggregation"
    ],
    "answer": 1,
-   "explain": "Generalization là quan hệ 'is a kind of' (kế thừa); aggregation là 'is a part-of'."
+   "explain": "Generalization là quan hệ 'is a kind of' (kế thừa).\n- Aggregation là 'is a part-of'"
   },
   {
    "q": "Theo slide, phát biểu nào về abstract class là đúng?",
@@ -216,7 +737,7 @@
     "Tên abstract class phải gạch chân"
    ],
    "answer": 2,
-   "explain": "Ví dụ Animal: 'There are no direct instances of Animal', mọi object là Lion hoặc Tiger."
+   "explain": "Ví dụ Animal: 'There are no direct instances of Animal'.\n- Mọi object là Lion hoặc Tiger"
   },
   {
    "q": "WindowWithScrollbar 'is a' Window và 'contains a' Scrollbar. Biểu diễn đúng trong class diagram là gì?",
@@ -227,7 +748,7 @@
     "Chỉ dùng association tới cả hai"
    ],
    "answer": 0,
-   "explain": "'is a' -> generalization; 'contains a' -> aggregation. Không để WindowWithScrollbar kế thừa cả hai."
+   "explain": "Hai quan hệ khác nhau:\n- 'is a' -> generalization\n- 'contains a' -> aggregation\n- Không để WindowWithScrollbar kế thừa cả hai"
   },
   {
    "q": "Quan hệ Realization giữa class Schedule và interface Serializable được vẽ thế nào?",
@@ -238,18 +759,18 @@
     "Nét đứt có mũi tên hở ở đầu Schedule"
    ],
    "answer": 1,
-   "explain": "Realization: nét đứt có tam giác rỗng trỏ về interface (hoặc ký hiệu lollipop trong icon presentation)."
+   "explain": "Realization: nét đứt có tam giác rỗng trỏ về interface.\n- Hoặc ký hiệu lollipop trong icon presentation"
   },
   {
    "q": "Khi cài đặt association một-nhiều giữa InsuranceCompany và InsuranceContract bằng Java, cách nào phù hợp theo slide?",
    "options": [
-    "private InsuranceContract contract; trong InsuranceCompany",
-    "private final InsuranceCompany company; trong InsuranceCompany",
-    "private List<InsuranceContract> contracts; trong InsuranceCompany",
-    "Dùng kế thừa: InsuranceCompany extends InsuranceContract"
+    "`private InsuranceContract contract;` trong `InsuranceCompany`",
+    "`private final InsuranceCompany company;` trong `InsuranceCompany`",
+    "`private List<InsuranceContract> contracts;` trong `InsuranceCompany`",
+    "Dùng kế thừa: `InsuranceCompany extends InsuranceContract`"
    ],
    "answer": 2,
-   "explain": "Slide: many multiplicity có thể cài bằng Collection, ví dụ List<InsuranceContract> contracts."
+   "explain": "Slide: many multiplicity có thể cài bằng Collection, ví dụ `List<InsuranceContract> contracts`.\n- Một field đơn chỉ biểu diễn `0..1`/`1`\n- Kế thừa là quan hệ is-a, sai ngữ nghĩa"
   },
   {
    "q": "Role name trong association có đặc điểm nào sau đây?",
@@ -260,7 +781,249 @@
     "Chỉ dùng trong composition"
    ],
    "answer": 0,
-   "explain": "Role là tùy chọn, mô tả vai trò class đóng trong association, và thuộc về association."
+   "explain": "Role name:\n- Là tùy chọn\n- Mô tả vai trò class đóng trong association\n- Thuộc về association"
+  },
+  {
+   "q": "Quan hệ giữa `Order` và `OrderLine` trong đoạn code sau là gì?\n\n```java\nclass Order {\n    private final List<OrderLine> lines = new ArrayList<>();\n    void addLine(Product p, int qty) {\n        lines.add(new OrderLine(p, qty));\n    }\n    double total() {\n        double s = 0;\n        for (OrderLine l : lines) s += l.subtotal();\n        return s;\n    }\n}\n```",
+   "options": [
+    "Dependency",
+    "Aggregation",
+    "Composition",
+    "Generalization"
+   ],
+   "answer": 2,
+   "explain": "Composition (kim cương đặc ở Order).\n- `Order` tự tạo `OrderLine` bên trong và không trả nó ra ngoài\n- `OrderLine` sống và chết theo `Order`\n- Aggregation sai: cần part tạo ở ngoài/dùng chung\n- Dependency sai: dependency không lưu field\n- Không có `extends` nên không phải kế thừa"
+  },
+  {
+   "q": "Quan hệ giữa `Department` và `Professor` trong đoạn code sau là gì?\n\n```java\nclass Department {\n    private List<Professor> members;\n    Department(List<Professor> members) {\n        this.members = members;\n    }\n}\n```",
+   "options": [
+    "Aggregation: Department ◇– Professor",
+    "Composition: Department ◆– Professor",
+    "Generalization: Professor kế thừa Department",
+    "Realization"
+   ],
+   "answer": 0,
+   "explain": "Aggregation.\n- Danh sách Professor được tạo ở ngoài và truyền vào\n- Professor có thể tồn tại độc lập, thậm chí thuộc nhiều đơn vị\n- Composition sai: đòi hỏi whole tạo và sở hữu độc quyền part"
+  },
+  {
+   "q": "Quan hệ từ `ReportPrinter` tới `Report` trong code sau là gì?\n\n```java\nclass ReportPrinter {\n    void print(Report r) {\n        System.out.println(r.getTitle());\n    }\n}\n```",
+   "options": [
+    "Association",
+    "Composition",
+    "Realization",
+    "Dependency: nét đứt, mũi tên hở về `Report`"
+   ],
+   "answer": 3,
+   "explain": "Dependency.\n- `Report` chỉ là tham số method, không được lưu thành field\n- Association sai: cần field giữ tham chiếu lâu dài"
+  },
+  {
+   "q": "`class Circle extends Shape` được vẽ thế nào trong class diagram?",
+   "options": [
+    "Nét đứt, tam giác rỗng chỉ về `Shape`",
+    "Nét liền, tam giác rỗng chỉ về `Shape`",
+    "Nét liền, tam giác rỗng chỉ về `Circle`",
+    "Kim cương đặc ở `Shape`"
+   ],
+   "answer": 1,
+   "explain": "`extends` giữa class → generalization: nét liền, tam giác rỗng ở đầu superclass.\n- Nét đứt là realization\n- Tam giác ở `Circle` là ngược hướng"
+  },
+  {
+   "q": "Đoạn code nào tương ứng với quan hệ realization?",
+   "options": [
+    "`class Schedule implements Serializable { }`",
+    "`class Savings extends Account { }`",
+    "`interface Solid extends Shape { }`",
+    "`class Car { private Engine e = new Engine(); }`"
+   ],
+   "answer": 0,
+   "explain": "`implements` → realization.\n- `extends` giữa class hoặc giữa interface → generalization\n- Field tự tạo → composition"
+  },
+  {
+   "q": "Cho ký hiệu Mermaid `Car *-- Engine`. Phát biểu nào đúng?",
+   "options": [
+    "Engine là whole, Car là part",
+    "Car kế thừa Engine",
+    "Car là whole sở hữu Engine; Engine có cùng vòng đời với Car",
+    "Car chỉ dùng tạm Engine trong một method"
+   ],
+   "answer": 2,
+   "explain": "`*--` là composition, kim cương đặc nằm ở phía Car (whole).\n- Kế thừa dùng `<|--`\n- Dùng tạm là dependency `..>`"
+  },
+  {
+   "q": "Multiplicity `1..*` ở một đầu association nghĩa là gì?",
+   "options": [
+    "Không hoặc một",
+    "Đúng một",
+    "Không hoặc nhiều",
+    "Ít nhất một, không giới hạn trên"
+   ],
+   "answer": 3,
+   "explain": "`1..*` = một hoặc nhiều.\n- `0..1` là không hoặc một\n- `1` là đúng một\n- `*` = `0..*` là không hoặc nhiều"
+  },
+  {
+   "q": "“Mỗi `Order` có ít nhất một `OrderLine`; mỗi `OrderLine` thuộc đúng một `Order`.” Multiplicity ghi thế nào?",
+   "options": [
+    "Cạnh `Order` ghi `1`, cạnh `OrderLine` ghi `1..*`",
+    "Cạnh `Order` ghi `1..*`, cạnh `OrderLine` ghi `1`",
+    "Cạnh `Order` ghi `0..*`, cạnh `OrderLine` ghi `0..*`",
+    "Cạnh `Order` ghi `1..*`, cạnh `OrderLine` ghi `1..*`"
+   ],
+   "answer": 0,
+   "explain": "Multiplicity ghi ở đầu xa:\n- “Một Order có bao nhiêu OrderLine” → ghi `1..*` cạnh OrderLine\n- “Một OrderLine thuộc bao nhiêu Order” → ghi `1` cạnh Order\n- Option B là lỗi đặt ngược đầu"
+  },
+  {
+   "q": "Association `Employee --> Department` có multiplicity `0..1` ở phía `Department`. Cài đặt Java phù hợp nhất?",
+   "options": [
+    "`private List<Department> depts;` trong `Employee`",
+    "`private Department dept;` trong `Employee`, được phép `null`",
+    "`private Employee e;` trong `Department`",
+    "`class Employee extends Department`"
+   ],
+   "answer": 1,
+   "explain": "`0..1` → một field đơn có thể chưa có giá trị (`null`).\n- List dùng cho `*`\n- Mũi tên chỉ Employee biết Department nên field nằm ở Employee"
+  },
+  {
+   "q": "Trong class diagram, attribute `-count : int` được GẠCH CHÂN. Khai báo Java tương ứng?",
+   "options": [
+    "`private int count;`",
+    "`private final int count;`",
+    "`private static int count;`",
+    "`protected static int count;`"
+   ],
+   "answer": 2,
+   "explain": "`private static int count`.\n- `-` = `private`\n- Gạch chân = classifier scope = `static`\n- `final` tương ứng `{readOnly}`; `#` mới là `protected`"
+  },
+  {
+   "q": "Class `Shape` có operation `+area() : double` viết IN NGHIÊNG. Java tương ứng?",
+   "options": [
+    "`public static double area()`",
+    "`public final double area()`",
+    "`private double area()`",
+    "`public abstract double area();`"
+   ],
+   "answer": 3,
+   "explain": "In nghiêng = abstract operation:\n- → `abstract` method không có thân\n- `Shape` cũng phải là abstract class\n- Gạch chân mới là static"
+  },
+  {
+   "q": "Ký hiệu visibility `~` trong UML ứng với gì trong Java?",
+   "options": [
+    "Không ghi modifier (package-private)",
+    "`protected`",
+    "`private`",
+    "`public`"
+   ],
+   "answer": 0,
+   "explain": "`~` = package visibility.\n- Chỉ các class cùng package truy cập được\n- Trong Java là không ghi modifier"
+  },
+  {
+   "q": "Trong 4 quan hệ dependency, association, aggregation, composition, quan hệ nào YẾU nhất?",
+   "options": [
+    "Association",
+    "Dependency",
+    "Aggregation",
+    "Composition"
+   ],
+   "answer": 1,
+   "explain": "Dependency yếu nhất: chỉ là dùng tạm (tham số, biến cục bộ), không giữ tham chiếu.\n- Thứ tự tăng dần: dependency < association < aggregation < composition"
+  },
+  {
+   "q": "Class diagram có `Customer \"1\" --> \"0..*\" Order`. Phát biểu nào đúng về code?",
+   "options": [
+    "`Order` có field `Customer` còn `Customer` không biết `Order`",
+    "Cả hai không có field nào",
+    "`Customer` kế thừa `Order`",
+    "`Customer` có field kiểu `List<Order>`; `Order` không bắt buộc có field trỏ về `Customer`"
+   ],
+   "answer": 3,
+   "explain": "Mũi tên hở (navigability) chỉ về Order: Customer biết Order.\n- Đầu Order là `0..*` nên dùng collection\n- Option A ngược hướng"
+  },
+  {
+   "q": "Đoạn code sau tương ứng với association nào?\n\n```java\nclass Person {\n    private List<Car> cars = new ArrayList<>();\n}\nclass Car {\n    private Person owner;   // không bao giờ null\n}\n```",
+   "options": [
+    "`Person \"0..*\" -- \"1\" Car`",
+    "`Person \"1\" -- \"0..*\" Car` (hai chiều)",
+    "`Person \"1\" --> \"1\" Car`",
+    "`Person \"1\" *-- \"0..*\" Car`"
+   ],
+   "answer": 1,
+   "explain": "Hai bên đều có field → association hai chiều (không mũi tên).\n- Một Person có nhiều Car → `0..*` cạnh Car\n- Mỗi Car có đúng một owner → `1` cạnh Person\n- Composition sai vì Car không tạo bởi Person và tồn tại độc lập"
+  },
+  {
+   "q": "Class diagram: `Animal` abstract có `+speak()` in nghiêng; `Dog` nối tới `Animal` bằng nét liền tam giác rỗng ở `Animal`, và `Dog` có `+speak()` thường. Code nào đúng?",
+   "options": [
+    "`abstract class Animal { public abstract void speak(); }` và `class Dog extends Animal { public void speak() { } }`",
+    "`interface Animal { void speak(); }` và `class Dog implements Animal { public void speak() { } }`",
+    "`class Animal { }` và `class Dog { private Animal a; }`",
+    "`abstract class Dog extends Animal { }`"
+   ],
+   "answer": 0,
+   "explain": "Nét liền + tam giác = generalization (`extends`).\n- Animal in nghiêng là abstract class có abstract method\n- Dog cài đặt `speak()`\n- Interface sẽ vẽ `<<interface>>` với nét đứt"
+  },
+  {
+   "q": "Theo UML, trong composition, multiplicity ở phía WHOLE có thể là gì?",
+   "options": [
+    "Bất kỳ, kể cả `0..*`",
+    "Chỉ `1..*`",
+    "Chỉ `1` hoặc `0..1`",
+    "Không được ghi"
+   ],
+   "answer": 2,
+   "explain": "Phía whole chỉ có thể là `1` hoặc `0..1`.\n- Part của composition thuộc tối đa một whole tại một thời điểm\n- Nếu part thuộc nhiều whole thì đó là aggregation (shared)"
+  },
+  {
+   "q": "Đoạn code sau: quan hệ giữa `Solid` và `Shape` vẽ thế nào?\n\n```java\ninterface Shape { double area(); }\ninterface Solid extends Shape { double volume(); }\n```",
+   "options": [
+    "Realization: nét đứt, tam giác rỗng ở `Shape`",
+    "Dependency",
+    "Generalization ngược: tam giác ở `Solid`",
+    "Generalization: nét liền, tam giác rỗng ở `Shape`"
+   ],
+   "answer": 3,
+   "explain": "Bẫy hay gặp: hai interface `extends` nhau là generalization (nét liền).\n- Vì Solid là một kiểu đặc biệt của Shape\n- Realization chỉ dùng khi class hiện thực interface (`implements`)"
+  },
+  {
+   "q": "Quan hệ từ `Game` tới `Random` trong code sau là gì?\n\n```java\nclass Game {\n    int roll() {\n        Random r = new Random();\n        return r.nextInt(6) + 1;\n    }\n}\n```",
+   "options": [
+    "Dependency",
+    "Composition, vì `Game` gọi `new Random()`",
+    "Association",
+    "Aggregation"
+   ],
+   "answer": 0,
+   "explain": "Dependency.\n- `Random` chỉ là biến cục bộ, hết method là mất, không lưu thành field\n- Việc gọi `new` thôi chưa đủ thành composition\n  - Composition cần whole giữ part như một field suốt vòng đời"
+  },
+  {
+   "q": "Một kỹ sư vẽ `Order *-- Product` (kim cương đặc ở `Order`). Nhận xét đúng?",
+   "options": [
+    "Đúng, vì đơn hàng chứa sản phẩm",
+    "Sai vì kim cương phải ở `Product`",
+    "Sai: Product dùng chung cho nhiều đơn và không bị xóa khi xóa đơn, nên không phải composition",
+    "Đúng nếu đổi thành kim cương rỗng ở `Product`"
+   ],
+   "answer": 2,
+   "explain": "Vẽ composition ở đây là sai.\n- Composition đòi hỏi part thuộc một whole và cùng vòng đời\n- Product sống độc lập và được nhiều đơn tham chiếu → association (thường qua OrderLine)\n- Part đúng của composition là OrderLine"
+  },
+  {
+   "q": "Trong Mermaid classDiagram, member `+getInstance()$ Singleton` được hiển thị và có nghĩa gì?",
+   "options": [
+    "In nghiêng: abstract method",
+    "Gạch chân: static method trả về `Singleton`",
+    "Method private",
+    "Method của interface"
+   ],
+   "answer": 1,
+   "explain": "Hậu tố `$` trong Mermaid làm member hiển thị gạch chân = classifier scope = `static`.\n- Hậu tố `*` mới là abstract (in nghiêng)\n- `+` là public"
+  },
+  {
+   "q": "Visibility `#` trên một attribute của class `Account`. Trong Java, attribute đó truy cập được từ đâu?",
+   "options": [
+    "Chỉ bên trong `Account`",
+    "Mọi nơi",
+    "Chỉ các class cùng package, subclass ở package khác thì không",
+    "Bên trong `Account`, các subclass, và mọi class cùng package"
+   ],
+   "answer": 3,
+   "explain": "`#` = `protected`.\n- Java `protected` cho phép subclass (kể cả khác package) và mọi class cùng package\n- Option C mô tả package-private (`~`)"
   }
  ]
 }

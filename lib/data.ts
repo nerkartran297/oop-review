@@ -15,7 +15,21 @@ import l12 from '../data/12.json';
 import l13 from '../data/13.json';
 import l14 from '../data/14.json';
 
-export type Section = { heading: string; points?: string[]; code?: string; mermaid?: string; note?: string };
+export type DiagramSpec = { title?: string; src: string; caption?: string };
+export type TableSpec = { title?: string; head: string[]; rows: string[][] };
+export type Example = { title?: string; code: string; lang?: string; explain?: string };
+export type Section = {
+  heading: string;
+  points?: string[];
+  table?: TableSpec;
+  tables?: TableSpec[];
+  code?: string;
+  mermaid?: string;
+  diagrams?: DiagramSpec[];
+  examples?: Example[];
+  pitfalls?: string[];
+  note?: string;
+};
 export type Term = { term: string; def: string };
 export type QuizQ = { q: string; options: string[]; answer: number; explain?: string };
 export type Lecture = {

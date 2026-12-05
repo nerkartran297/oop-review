@@ -2,100 +2,644 @@
  "id": "09",
  "title": "Polymorphism",
  "tagline": "Upcasting/downcasting, dynamic binding, đa hình và lập trình tổng quát (generics, collections) trong Java.",
- "summary": "Bài học bắt đầu với upcasting (tự động, đi lên cây kế thừa) và downcasting (phải cast tường minh, có thể gây ClassCastException, kiểm tra bằng instanceof). Tiếp theo so sánh static binding (lúc biên dịch) và dynamic binding (lúc chạy, mặc định của Java). Đa hình gồm overloading và object polymorphism (upcasting + overriding + dynamic binding), giúp ẩn nhiều cài đặt sau một interface. Phần cuối là generic programming: void*, template C++, Object trong Java và generics (Java 1.5) cùng Collection, List, Set, Map, Iterator và wildcard.",
+ "summary": "Bài này gồm các phần:\n- Upcasting: tự động, đi lên cây kế thừa\n- Downcasting: phải cast tường minh\n  - Có thể gây `ClassCastException`\n  - Kiểm tra trước bằng `instanceof`\n- Quy tắc vàng: **compile-time kiểm tra theo kiểu khai báo, runtime chọn method override theo kiểu thật của object**\n- Static binding (lúc biên dịch) và dynamic binding (lúc chạy, mặc định của Java)\n- Những thứ KHÔNG đa hình: field, method `static`/`private`/`final`, và overload\n- Đa hình: overloading và object polymorphism (upcasting + overriding + dynamic binding)\n  - Giúp ẩn nhiều cài đặt sau một interface\n- Generic programming: `void*`, template C++, `Object` trong Java và generics (Java 1.5)\n  - `Collection`, `List`, `Set`, `Map`, `Iterator` và wildcard",
  "sections": [
   {
    "heading": "1. Upcasting",
    "points": [
-    "Dữ liệu nguyên thủy: upcasting = chuyển từ miền giá trị nhỏ sang lớn (byte => short => int => double), tự động (implicit).",
-    "Đối tượng: upcasting là khả năng xem một object của class dẫn xuất như object của class cơ sở (đi lên cây kế thừa), cũng tự động.",
-    "Sau upcasting chỉ gọi được các method/thuộc tính khai báo trong kiểu tham chiếu (class cha); gọi member riêng của class con là lỗi biên dịch.",
-    "Upcasting xuất hiện khi gán, và cả khi truyền tham số: teamInfo(Person, Person) nhận được cả Employee lẫn Manager."
+    "Dữ liệu nguyên thủy: upcasting = chuyển từ miền giá trị nhỏ sang lớn\n- `byte` → `short` → `int` → `long` → `float` → `double`\n- Tự động (implicit, widening)",
+    "Đối tượng: upcasting là xem một object của class dẫn xuất như object của class cơ sở (đi lên cây kế thừa)\n- Cũng tự động vì quan hệ IS-A luôn đúng: mọi `Employee` đều là `Person`",
+    "Upcasting KHÔNG tạo object mới, KHÔNG đổi object\n- Chỉ có thêm một tham chiếu kiểu cha trỏ tới cùng object trên heap",
+    "Sau upcasting chỉ gọi được các method/thuộc tính khai báo trong kiểu tham chiếu (class cha)\n- Gọi member riêng của class con là lỗi biên dịch (`cannot find symbol`)",
+    "Nhưng nếu method đó bị class con override thì phiên bản của class con sẽ chạy (dynamic binding, mục 3).",
+    "Upcasting xuất hiện khi:\n- Gán\n- Truyền tham số: `teamInfo(Person, Person)` nhận được cả `Employee` lẫn `Manager`\n- Return\n- Đưa vào mảng/collection kiểu cha"
    ],
-   "code": "byte b = 2;\nshort s = b;          // upcasting primitive, tu dong\n\npublic class Test1 {\n  public static void main(String arg[]) {\n    Person p;\n    Employee e = new Employee();\n    p = e;                       // upcasting\n    p.setName(\"Hoa\");\n    p.setSalary(350000);         // compile error: Person khong co setSalary\n    Employee e1 = (Employee) p;  // downcasting\n    e1.setSalary(350000);        // ok\n  }\n}\n\nclass Manager extends Employee {\n  Employee assistant;\n  public void setAssistant(Employee e) { assistant = e; }\n}\n// senior.setAssistant(junior);  // junior la Manager -> upcast thanh Employee\n\npublic class Test3 {\n  static String teamInfo(Person p1, Person p2) {\n    return \"Leader: \" + p1.getName() + \", member: \" + p2.getName();\n  }\n  public static void main(String arg[]) {\n    Employee e1, e2; Manager m1, m2;\n    System.out.println(teamInfo(e1, e2));\n    System.out.println(teamInfo(m1, m2));\n    System.out.println(teamInfo(m1, e2));\n  }\n}",
-   "mermaid": "classDiagram\n  class Person\n  class Employee\n  class Manager\n  class Student\n  Person <|-- Employee\n  Person <|-- Student\n  Employee <|-- Manager"
+   "tables": [
+    {
+     "title": "Quy tắc vàng: hai giai đoạn kiểm tra",
+     "head": [
+      "Giai đoạn",
+      "Dựa vào",
+      "Quyết định điều gì",
+      "Ví dụ với `Person p = new Employee();`"
+     ],
+     "rows": [
+      [
+       "Compile-time (javac)",
+       "Kiểu KHAI BÁO của biến (`Person`)",
+       "Được phép gọi method/field nào; chọn overload nào; cast có hợp lệ về cú pháp không",
+       "`p.setSalary(1)` lỗi biên dịch vì `Person` không có `setSalary`"
+      ],
+      [
+       "Runtime (JVM)",
+       "Kiểu THẬT của object (`Employee`)",
+       "Phiên bản method override nào chạy; cast có thành công không (`ClassCastException`)",
+       "`p.getDetail()` chạy `Employee.getDetail()` nếu `Employee` override"
+      ]
+     ]
+    }
+   ],
+   "code": "byte b = 2;\nshort s = b;          // upcasting primitive, tu dong\n\npublic class Test1 {\n  public static void main(String arg[]) {\n    Person p;\n    Employee e = new Employee();\n    p = e;                       // upcasting\n    p.setName(\"Hoa\");\n    p.setSalary(350000);         // compile error: Person khong co setSalary\n    Employee e1 = (Employee) p;  // downcasting\n    e1.setSalary(350000);        // ok\n  }\n}\n\nclass Manager extends Employee {\n  Employee assistant;\n  public void setAssistant(Employee e) { assistant = e; }\n}\n// senior.setAssistant(junior);  // junior la Manager -> upcast thanh Employee\n\npublic class Test3 {\n  static String teamInfo(Person p1, Person p2) {\n    return \"Leader: \" + p1.getName() + \", member: \" + p2.getName();\n  }\n  public static void main(String arg[]) {\n    Employee e1 = new Employee(), e2 = new Employee();\n    Manager m1 = new Manager(), m2 = new Manager();\n    System.out.println(teamInfo(e1, e2));\n    System.out.println(teamInfo(m1, m2));\n    System.out.println(teamInfo(m1, e2));\n  }\n}",
+   "mermaid": "classDiagram\n  class Person {\n    -String name\n    +setName(String n)\n    +getName() String\n    +getDetail() String\n  }\n  class Employee {\n    -double salary\n    +setSalary(double s)\n    +getDetail() String\n  }\n  class Manager {\n    -Employee assistant\n    +setAssistant(Employee e)\n    +getDetail() String\n  }\n  class Student\n  Person <|-- Employee\n  Person <|-- Student\n  Employee <|-- Manager",
+   "diagrams": [
+    {
+     "title": "Upcasting trên bộ nhớ: hai tham chiếu, một object",
+     "src": "flowchart LR\n  subgraph Stack\n    p[\"p : Person\"]\n    e[\"e : Employee\"]\n  end\n  subgraph Heap\n    obj[\"Object Employee<br/>name = Hoa<br/>salary = 0.0\"]\n  end\n  p -->|chỉ thấy phần Person| obj\n  e -->|thấy đủ Employee| obj",
+     "caption": "Sau `p = e;` cả `p` và `e` trỏ cùng MỘT object `Employee`.\n- Kiểu biến quyết định \"cửa sổ\" nhìn vào object\n- Qua `p`: chỉ gọi được `setName`, `getName`, `getDetail`\n- Qua `e`: gọi thêm được `setSalary`"
+    },
+    {
+     "title": "Từ lời gọi tới phiên bản method được chạy",
+     "src": "flowchart TD\n  A[\"p.getDetail()<br/>Person p = new Manager()\"] --> B{\"Compile-time: kiểu khai báo Person<br/>có getDetail()?\"}\n  B -->|Không| X[\"Lỗi biên dịch: cannot find symbol\"]\n  B -->|Có| C[\"javac ghi chữ ký getDetail() vào bytecode\"]\n  C --> D[\"Runtime: lấy class thật của object = Manager\"]\n  D --> F{\"Manager override getDetail()?\"}\n  F -->|Có| G[\"Chạy Manager.getDetail()\"]\n  F -->|Không| H[\"Tìm tiếp ở lớp cha Employee, rồi Person\"]",
+     "caption": "Hai câu hỏi khác nhau ở hai thời điểm khác nhau:\n- \"Có được gọi không\": xét kiểu khai báo\n- \"Chạy bản nào\": xét kiểu thật"
+    }
+   ],
+   "pitfalls": [
+    "Nghĩ rằng `Person p = new Employee();` biến object thành `Person`: sai\n- Object vẫn là `Employee`, `p.getClass()` vẫn là `Employee`",
+    "Gọi `p.setSalary(...)` qua biến kiểu cha: lỗi biên dịch dù object thật có method đó\n- Phải downcast: `((Employee) p).setSalary(...)`",
+    "Dùng biến local chưa khởi tạo như slide gốc (`Employee e1, e2;` rồi truyền vào `teamInfo`)\n- Lỗi biên dịch `variable e1 might not have been initialized`\n- Code ở trên đã gán `new ...`"
+   ],
+   "note": "Slide gốc khai báo `Employee e1, e2; Manager m1, m2;` rồi dùng luôn:\n- Java không cho dùng biến local chưa gán\n- Code ở đây đã sửa thành `new Employee()`/`new Manager()`"
   },
   {
    "heading": "2. Downcasting và instanceof",
    "points": [
-    "Primitive: downcasting = từ miền lớn sang nhỏ (vd int => short), phải ép kiểu tường minh (short).",
-    "Object: downcasting là xem object của class cơ sở như object của class dẫn xuất (đi xuống cây kế thừa); KHÔNG tự động chuyển kiểu => phải cast tường minh.",
-    "Downcast sai kiểu thực của object sẽ biên dịch được nhưng lỗi lúc chạy (ClassCastException).",
-    "Toán tử instanceof kiểm tra object có thuộc kiểu nào trước khi downcast."
+    "Primitive: downcasting = từ miền lớn sang nhỏ (vd `int` → `short`)\n- Phải ép kiểu tường minh `(short) i`\n- Có thể mất dữ liệu",
+    "Object: downcasting là xem object qua tham chiếu kiểu con (đi xuống cây kế thừa)\n- KHÔNG tự động → phải cast tường minh `(Employee) p`",
+    "Cast không đổi object, nó chỉ:\n- Yêu cầu JVM kiểm tra \"object này có thật là `Employee` (hoặc con của nó) không\"\n- Cho bạn tham chiếu kiểu `Employee`",
+    "Ba kết cục của một phép cast:\n- Biên dịch lỗi: hai kiểu không thể liên quan, vd `(Integer) \"abc\"`\n- Biên dịch được nhưng `ClassCastException` lúc chạy: object thật không phải kiểu đích\n- Thành công",
+    "Cast `null` sang bất kỳ kiểu tham chiếu nào luôn thành công (kết quả vẫn là `null`).",
+    "Toán tử `instanceof`: kiểm tra object có thuộc kiểu (hoặc lớp con của kiểu) đó không trước khi downcast\n- `null instanceof X` luôn là `false`",
+    "(mở rộng, Java 16+) Pattern matching: `if (p instanceof Employee e) { e.setSalary(1); }`\n- Vừa kiểm tra vừa khai báo biến `e` đã cast sẵn"
+   ],
+   "tables": [
+    {
+     "title": "Bảng tra kết quả cast (Employee extends Person, Manager extends Employee, Student extends Person)",
+     "head": [
+      "Code",
+      "Biên dịch",
+      "Chạy"
+     ],
+     "rows": [
+      [
+       "`Person p = new Employee(); Employee e = (Employee) p;`",
+       "OK",
+       "OK (object thật là `Employee`)"
+      ],
+      [
+       "`Person p = new Employee(); Manager m = (Manager) p;`",
+       "OK",
+       "`ClassCastException`"
+      ],
+      [
+       "`Person p = new Manager(); Employee e = (Employee) p;`",
+       "OK",
+       "OK (`Manager` là một `Employee`)"
+      ],
+      [
+       "`Employee e = new Employee(); Student s = (Student) e;`",
+       "Lỗi: `incompatible types` (hai nhánh anh em, không thể có object vừa là Employee vừa là Student)",
+       "-"
+      ],
+      [
+       "`String s = \"hi\"; Integer i = (Integer) s;`",
+       "Lỗi: `incompatible types`",
+       "-"
+      ],
+      [
+       "`Object o = \"hi\"; Integer i = (Integer) o;`",
+       "OK (`Object` có thể chứa `Integer`)",
+       "`ClassCastException`"
+      ],
+      [
+       "`Person p = null; Employee e = (Employee) p;`",
+       "OK",
+       "OK, `e == null`"
+      ]
+     ]
+    }
    ],
    "code": "public class Test2 {\n  public static void main(String arg[]) {\n    Employee e = new Employee();\n    Person p = e;                    // up casting\n    Employee ee = (Employee) p;      // down casting\n    Manager m = (Manager) ee;        // run-time error (ClassCastException)\n\n    Person p2 = new Manager();\n    Employee e2 = (Employee) p2;     // ok: object thuc te la Manager\n  }\n}\n\npublic class Employee extends Person {}\npublic class Student extends Person {}\npublic class Test {\n  public void doSomething(Person e) {\n    if (e instanceof Employee) { /* ... */ }\n    else if (e instanceof Student) { /* ... */ }\n    else { /* ... */ }\n  }\n}",
-   "note": "Biên dịch dựa vào kiểu tham chiếu (khai báo), còn ClassCastException dựa vào kiểu object thực tế lúc chạy. Dùng instanceof trước khi downcast để an toàn."
+   "diagrams": [
+    {
+     "title": "Downcasting được kiểm tra hai lần",
+     "src": "flowchart TD\n  S[\"(Manager) ref<br/>ref có kiểu khai báo T\"] --> C1{\"Compile-time: T và Manager<br/>có thể liên quan? (cha/con)\"}\n  C1 -->|Không| CE[\"Lỗi biên dịch: incompatible types\"]\n  C1 -->|Có| R0{\"Runtime: ref là null?\"}\n  R0 -->|Có| N[\"Thành công, kết quả null\"]\n  R0 -->|Không| R1{\"Object thật instanceof Manager?\"}\n  R1 -->|Có| OK[\"Thành công\"]\n  R1 -->|Không| CCE[\"ClassCastException\"]",
+     "caption": "- javac chỉ biết kiểu khai báo → chỉ chặn được cast vô lý (hai class không cùng nhánh)\n- Object thật là gì thì chỉ JVM biết lúc chạy"
+    },
+    {
+     "title": "Vì sao (Manager) ee ném ClassCastException",
+     "src": "flowchart LR\n  subgraph Stack\n    e[\"e : Employee\"]\n    p[\"p : Person\"]\n    ee[\"ee : Employee\"]\n    m[\"m : Manager\"]\n  end\n  subgraph Heap\n    o[\"Object Employee<br/>(không có phần Manager)\"]\n  end\n  e --> o\n  p --> o\n  ee --> o\n  m -.->|ClassCastException, không gán| o",
+     "caption": "Object được tạo bằng `new Employee()` mãi mãi là `Employee`.\n- Không thể \"biến\" nó thành `Manager` bằng cast"
+    }
+   ],
+   "examples": [
+    {
+     "title": "instanceof truyền thống và pattern matching (Java 16+)",
+     "code": "void raise(Person p) {\n  // Truoc Java 16\n  if (p instanceof Employee) {\n    Employee e = (Employee) p;\n    e.setSalary(e.getSalary() * 1.1);\n  }\n  // Java 16+: kiem tra + cast + khai bao bien trong mot buoc\n  if (p instanceof Employee e && e.getSalary() < 1000) {\n    e.setSalary(1000);\n  }\n}",
+     "explain": "Biến `e` trong pattern chỉ có phạm vi ở nơi điều kiện chắc chắn đúng:\n- Sau `&&` và trong khối `if`\n- Viết `||` thay `&&` thì dùng `e` là lỗi biên dịch"
+    },
+    {
+     "title": "Thứ tự kiểm tra instanceof: lớp con trước",
+     "code": "static String kind(Person p) {\n  if (p instanceof Manager) return \"Manager\";\n  else if (p instanceof Employee) return \"Employee\";\n  else if (p instanceof Student) return \"Student\";\n  return \"Person\";\n}\n// kind(new Manager())  -> \"Manager\"\n// Neu dao thu tu: kiem tra Employee truoc thi Manager cung tra ve \"Employee\"",
+     "explain": "`instanceof` đúng với cả kiểu cha, nên kiểm tra kiểu cha trước sẽ \"nuốt\" mất các lớp con."
+    }
+   ],
+   "pitfalls": [
+    "Tưởng biên dịch được là chạy được:\n- Downcast sai kiểu thật vẫn qua javac\n- Chỉ nổ `ClassCastException` lúc chạy",
+    "Dùng chuỗi `if-instanceof` dài để chọn hành vi theo kiểu là dấu hiệu thiết kế kém\n- Nên đưa hành vi vào method override và để dynamic binding lo",
+    "Quên rằng `instanceof` trả `false` với `null`\n- Không cần kiểm tra `p != null` riêng trước `p instanceof X`"
+   ],
+   "note": "- Biên dịch dựa vào kiểu tham chiếu (khai báo)\n- `ClassCastException` dựa vào kiểu object thực tế lúc chạy\n- Dùng `instanceof` trước khi downcast để an toàn"
   },
   {
    "heading": "3. Static binding và Dynamic binding",
    "points": [
-    "Function call binding: xác định đoạn code cụ thể sẽ chạy khi gọi hàm (C: mỗi hàm có tên duy nhất).",
-    "Static binding (early/compile-time binding): gắn kết lúc biên dịch, chỉ có một bản của hàm; mọi lỗi là lỗi biên dịch; ưu điểm tốc độ. C/C++ function call, và method C++ (mặc định) cơ bản là static binding.",
-    "Dynamic binding (late/run-time binding): lời gọi method được xác định lúc chạy, phiên bản method phù hợp với đối tượng được gọi. Java dùng dynamic binding mặc định.",
-    "Với các lớp độc lập (không nằm trong cây kế thừa), quá trình gần giống function call binding: so sánh tên hàm và danh sách tham số."
+    "Function call binding: xác định đoạn code cụ thể sẽ chạy khi gọi hàm\n- C: mỗi hàm có tên duy nhất",
+    "Static binding (early/compile-time binding): gắn kết lúc biên dịch\n- Chỉ có một bản của hàm\n- Mọi lỗi là lỗi biên dịch\n- Ưu điểm: tốc độ\n- Ví dụ: function call trong C, method C++ (mặc định, không `virtual`)",
+    "Dynamic binding (late/run-time binding): lời gọi method được xác định lúc chạy\n- Chọn phiên bản method phù hợp với đối tượng được gọi\n- Java dùng mặc định cho mọi method instance không `private`/`static`/`final`\n- Khác C++: phải khai báo `virtual`",
+    "Với các lớp độc lập (không nằm trong cây kế thừa): gần giống function call binding\n- So sánh tên hàm và danh sách tham số",
+    "Cách JVM chọn method lúc chạy:\n- Bắt đầu từ class THẬT của object, tìm method có đúng chữ ký đã chọn lúc compile\n- Không có thì đi lên lớp cha, cứ thế tới `Object`\n- Thực tế JVM dùng bảng method ảo (vtable) dựng sẵn nên tra rất nhanh",
+    "Trong Java, static binding áp dụng cho:\n- Method `static`, method `private`\n- Constructor\n- Field (biến thành viên)\n- Việc CHỌN overload\n- Method `final`: không thể bị override nên cũng chỉ có một phiên bản"
+   ],
+   "tables": [
+    {
+     "title": "Static binding vs Dynamic binding",
+     "head": [
+      "Tiêu chí",
+      "Static binding",
+      "Dynamic binding"
+     ],
+     "rows": [
+      [
+       "Thời điểm",
+       "Compile-time",
+       "Run-time"
+      ],
+      [
+       "Dựa vào",
+       "Kiểu khai báo của biến/biểu thức",
+       "Kiểu thật của object"
+      ],
+      [
+       "Áp dụng trong Java",
+       "`static`, `private`, constructor, field, chọn overload",
+       "Method instance bị override (không `private`/`static`/`final`)"
+      ],
+      [
+       "Ưu điểm",
+       "Nhanh, lỗi phát hiện sớm",
+       "Linh hoạt, mở rộng được mà không sửa code gọi"
+      ],
+      [
+       "C++ tương ứng",
+       "Method thường (mặc định)",
+       "Method `virtual`"
+      ]
+     ]
+    }
    ],
    "code": "public class Test {\n  public static void main(String arg[]) {\n    Person p = new Person();\n    // ...\n    Employee e = new Employee();\n    Manager m = new Manager();\n    Person pArr[] = {p, e, m};      // upcasting\n    for (int i = 0; i < pArr.length; i++) {\n      System.out.println(pArr[i].getDetail());  // dynamic binding\n    }\n  }\n}",
-   "note": "Vòng for trên gọi getDetail() của Person, Employee, Manager tương ứng với đối tượng thực (không phải kiểu mảng Person[])."
-  },
-  {
-   "heading": "4. Polymorphism (đa hình)",
-   "points": [
-    "Polymorphism: một ký hiệu biểu diễn nhiều kiểu khác nhau; nhiều cách thể hiện/thực hiện.",
-    "Method polymorphism: các method cùng tên, chỉ khác danh sách tham số => method overloading.",
-    "Object polymorphism - nhiều kiểu: một object biểu diễn nhiều kiểu (upcasting và downcasting).",
-    "Object polymorphism - nhiều hành vi: một interface chung cho các đối tượng khác kiểu (upcasting + overriding => dynamic binding).",
-    "Lợi ích: ẩn nhiều cài đặt khác nhau sau một interface duy nhất; vd RemoteControl chỉ làm việc với TVInterface, không cần biết TV hãng A, B hay C.",
-    "Ví dụ khác: EmployeeList.add(Employee) nhận cả Employee và Manager; print() gọi getDetail() đúng phiên bản của từng phần tử."
+   "diagrams": [
+    {
+     "title": "JVM tìm method override: đi từ lớp thật lên trên",
+     "src": "sequenceDiagram\n  participant M as main\n  participant JVM\n  participant Mg as Manager.class\n  participant Em as Employee.class\n  participant Ps as Person.class\n  M->>JVM: pArr[2].getDetail() với object thật Manager\n  JVM->>Mg: có getDetail() đúng chữ ký?\n  alt Manager override getDetail\n    Mg-->>JVM: có, dùng Manager.getDetail\n  else Manager không override\n    JVM->>Em: có getDetail() đúng chữ ký?\n    Em-->>JVM: có, dùng Employee.getDetail\n  end\n  JVM-->>M: trả về chuỗi chi tiết\n  Note over Ps: Person.getDetail chỉ dùng khi không lớp nào bên dưới override",
+     "caption": "- Việc tìm luôn bắt đầu ở class của OBJECT (Manager), không phải ở kiểu biến hay kiểu mảng (Person[])\n- Gặp phiên bản đầu tiên thì dừng"
+    },
+    {
+     "title": "Vòng for đa hình trên mảng Person[]",
+     "src": "flowchart LR\n  subgraph Stack\n    arr[\"pArr : Person[]\"]\n  end\n  subgraph Heap\n    a[\"Person[3]\"]\n    o1[\"Object Person\"]\n    o2[\"Object Employee\"]\n    o3[\"Object Manager\"]\n  end\n  arr --> a\n  a -->|0| o1\n  a -->|1| o2\n  a -->|2| o3\n  o1 -.-> r1[\"Person.getDetail()\"]\n  o2 -.-> r2[\"Employee.getDetail()\"]\n  o3 -.-> r3[\"Manager.getDetail()\"]",
+     "caption": "- Mỗi phần tử mảng chỉ là tham chiếu kiểu `Person`\n- Nhưng mỗi object nhớ class thật của mình → `getDetail()` chạy đúng phiên bản"
+    }
    ],
-   "code": "Person p1 = new Person();\nPerson p2 = new Employee();\nPerson p3 = new Manager();\nSystem.out.println(p1.getDetail());  // Person.getDetail\nSystem.out.println(p2.getDetail());  // Employee.getDetail\nSystem.out.println(p3.getDetail());  // Manager.getDetail\n\ninterface TVInterface {\n  public void turnOn();\n  public void volumnUp(int steps);\n}\nclass TVA implements TVInterface { public void turnOn() { } public void volumnUp(int s) { } }\nclass TVB implements TVInterface { public void turnOn() { } public void volumnUp(int s) { } }\nclass RemoteControl {\n  TVInterface tv;\n  RemoteControl(TVInterface tv) { setTV(tv); }\n  void setTV(TVInterface tv) { this.tv = tv; }\n}\n\nclass EmployeeList {\n  Employee list[];\n  public void add(Employee e) { /* ... */ }\n  public void print() {\n    for (int i = 0; i < list.length; i++)\n      System.out.println(list[i].getDetail());\n  }\n}"
+   "note": "Vòng for trên gọi `getDetail()` của `Person`, `Employee`, `Manager` tương ứng với đối tượng thực.\n- Không phụ thuộc kiểu mảng `Person[]`"
   },
   {
-   "heading": "5. Generic programming",
+   "heading": "4. Những gì KHÔNG đa hình: field, static, private, final (mở rộng)",
    "points": [
-    "Tổng quát hóa chương trình để chạy với nhiều kiểu dữ liệu, kể cả kiểu tương lai; thuật toán đã xác định sẵn.",
-    "C: dùng con trỏ void* (vd memcpy). C++: dùng template (vd hàm sort với ItemType).",
-    "Java: tận dụng upcasting với Object (vd MyStack.push(Object), pop trả về Object phải downcast). Java 1.5: template (generics).",
-    "Có generics: kiểm tra kiểu lúc biên dịch, thêm sai kiểu (Long vào List<Integer>) là compile error và không cần ép kiểu khi lấy ra."
+    "Field không bị override, chỉ bị che (field hiding):\n- Lớp con khai báo field trùng tên → object có HAI field\n- Truy cập qua biến kiểu nào thì lấy field của kiểu đó (static binding)",
+    "Method `static` không bị override, chỉ bị che (method hiding):\n- `obj.staticMethod()` được javac dịch thành `KieuKhaiBao.staticMethod()`\n- Không quan tâm object thật (thậm chí `obj` là `null` cũng không lỗi)",
+    "Method `private` không được kế thừa nên không thể override:\n- Lớp con khai báo method cùng tên là method MỚI hoàn toàn\n- Gọi từ bên trong lớp cha vẫn chạy bản `private` của lớp cha",
+    "Method `final` không cho lớp con override (lỗi biên dịch nếu cố override).",
+    "Constructor không kế thừa, không override.",
+    "Hệ quả: chỉ method instance non-private, non-static, non-final mới có dynamic binding.\n- Muốn \"đa hình\" cho dữ liệu: truy cập qua getter (method) thay vì đọc field trực tiếp"
+   ],
+   "tables": [
+    {
+     "title": "Override hay chỉ che/không liên quan?",
+     "head": [
+      "Thành viên trong lớp cha",
+      "Lớp con khai báo trùng",
+      "Gọi qua `A ref = new B();` chạy bản của",
+      "Binding"
+     ],
+     "rows": [
+      [
+       "Method instance public/protected/default",
+       "Override",
+       "`B` (kiểu thật)",
+       "Dynamic"
+      ],
+      [
+       "Field",
+       "Hiding (che)",
+       "`A` (kiểu khai báo)",
+       "Static"
+      ],
+      [
+       "Method `static`",
+       "Hiding (che)",
+       "`A` (kiểu khai báo)",
+       "Static"
+      ],
+      [
+       "Method `private`",
+       "Method mới, không liên quan",
+       "Gọi từ trong `A`: bản của `A`",
+       "Static"
+      ],
+      [
+       "Method `final`",
+       "Lỗi biên dịch",
+       "-",
+       "-"
+      ]
+     ]
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "Object B có hai field name",
+     "src": "flowchart LR\n  subgraph Stack\n    ra[\"a : A\"]\n    rb[\"b : B\"]\n  end\n  subgraph Heap\n    subgraph obj[\"Object B\"]\n      fa[\"A.name = A\"]\n      fb[\"B.name = B\"]\n    end\n  end\n  ra -->|a.name đọc| fa\n  rb -->|b.name đọc| fb",
+     "caption": "`A a = new B(); B b = (B) a;` cùng một object:\n- Nhưng `a.name` và `b.name` là hai ô nhớ khác nhau\n- Field chọn theo kiểu biến, không theo object"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Field hiding vs method override",
+     "code": "class A {\n  String name = \"A\";\n  String getName() { return name; }\n  static String hello() { return \"hello A\"; }\n}\nclass B extends A {\n  String name = \"B\";\n  String getName() { return name; }\n  static String hello() { return \"hello B\"; }\n}\n\nA a = new B();\nSystem.out.println(a.name);       // A        (field: theo kieu khai bao)\nSystem.out.println(a.getName());  // B        (method override: theo object that)\nSystem.out.println(a.hello());    // hello A  (static: theo kieu khai bao)\nSystem.out.println(((B) a).name); // B",
+     "explain": "Chỉ `getName()` là đa hình.\n- `a.hello()` hợp lệ nhưng IDE cảnh báo: nên gọi `A.hello()` cho rõ"
+    },
+    {
+     "title": "Method private không bị override",
+     "code": "class A {\n  private void f() { System.out.println(\"A.f\"); }\n  public void call() { f(); }\n}\nclass B extends A {\n  public void f() { System.out.println(\"B.f\"); }  // method moi, KHONG override\n}\n\nnew B().call();   // A.f",
+     "explain": "- Khi biên dịch `A.call()`, `f()` gắn cố định vào `A.f` vì nó `private`\n- Nếu bỏ `private` ở `A.f` thì kết quả thành `B.f`"
+    }
+   ],
+   "pitfalls": [
+    "Thêm `@Override` lên method lớp con mà lớp cha có method `private`/`static` cùng tên: lỗi biên dịch\n- `@Override` là cách tốt để phát hiện mình không thật sự override",
+    "Lớp con khai báo lại field trùng tên lớp cha (thường là vô tình):\n- Getter ở lớp cha vẫn đọc field của lớp cha → bug khó tìm"
+   ]
+  },
+  {
+   "heading": "5. Polymorphism (đa hình)",
+   "points": [
+    "Polymorphism: một ký hiệu biểu diễn nhiều kiểu khác nhau\n- Nhiều cách thể hiện/thực hiện",
+    "Method polymorphism: các method cùng tên, chỉ khác danh sách tham số\n- → method overloading (chọn lúc compile)",
+    "Object polymorphism - nhiều kiểu: một object biểu diễn nhiều kiểu\n- Upcasting và downcasting",
+    "Object polymorphism - nhiều hành vi: một interface chung cho các đối tượng khác kiểu\n- Upcasting + overriding → dynamic binding",
+    "Lợi ích: ẩn nhiều cài đặt khác nhau sau một interface duy nhất\n- Vd `RemoteControl` chỉ làm việc với `TVInterface`, không cần biết TV hãng A, B hay C\n- Thêm `TVC` mới không phải sửa `RemoteControl` (Open/Closed)",
+    "Ví dụ khác: `EmployeeList`\n- `add(Employee)` nhận cả `Employee` và `Manager`\n- `print()` gọi `getDetail()` đúng phiên bản của từng phần tử"
+   ],
+   "tables": [
+    {
+     "title": "Overloading vs Overriding",
+     "head": [
+      "Tiêu chí",
+      "Overloading",
+      "Overriding"
+     ],
+     "rows": [
+      [
+       "Ở đâu",
+       "Cùng class (hoặc class con thêm bản mới)",
+       "Class con định nghĩa lại method của class cha"
+      ],
+      [
+       "Chữ ký",
+       "Cùng tên, KHÁC danh sách tham số",
+       "GIỐNG hệt tên + danh sách tham số"
+      ],
+      [
+       "Kiểu trả về",
+       "Tự do",
+       "Giống hoặc là kiểu con (covariant return)"
+      ],
+      [
+       "Chọn phiên bản khi nào",
+       "Compile-time, theo kiểu KHAI BÁO của đối số",
+       "Run-time, theo kiểu THẬT của object nhận lời gọi"
+      ],
+      [
+       "Loại đa hình",
+       "Method polymorphism (static)",
+       "Object polymorphism (dynamic)"
+      ]
+     ]
+    }
+   ],
+   "code": "Person p1 = new Person();\nPerson p2 = new Employee();\nPerson p3 = new Manager();\nSystem.out.println(p1.getDetail());  // Person.getDetail\nSystem.out.println(p2.getDetail());  // Employee.getDetail\nSystem.out.println(p3.getDetail());  // Manager.getDetail\n\ninterface TVInterface {\n  public void turnOn();\n  public void volumnUp(int steps);\n}\nclass TVA implements TVInterface { public void turnOn() { } public void volumnUp(int s) { } }\nclass TVB implements TVInterface { public void turnOn() { } public void volumnUp(int s) { } }\nclass RemoteControl {\n  TVInterface tv;\n  RemoteControl(TVInterface tv) { setTV(tv); }\n  void setTV(TVInterface tv) { this.tv = tv; }\n}\n\nclass EmployeeList {\n  Employee list[];\n  public void add(Employee e) { /* ... */ }\n  public void print() {\n    for (int i = 0; i < list.length; i++)\n      System.out.println(list[i].getDetail());\n  }\n}",
+   "diagrams": [
+    {
+     "title": "Các dạng đa hình trong bài",
+     "src": "flowchart TD\n  P[\"Polymorphism\"] --> M[\"Method polymorphism<br/>overloading - chọn lúc compile\"]\n  P --> O[\"Object polymorphism\"]\n  O --> O1[\"Nhiều kiểu<br/>upcasting / downcasting\"]\n  O --> O2[\"Nhiều hành vi<br/>upcasting + overriding = dynamic binding\"]\n  P --> G[\"Generic programming<br/>Object, generics - mục 8\"]",
+     "caption": "Khi đề thi nói \"đa hình\" mà không nói gì thêm, thường là object polymorphism nhiều hành vi."
+    },
+    {
+     "title": "RemoteControl chỉ phụ thuộc interface",
+     "src": "classDiagram\n  class TVInterface {\n    <<interface>>\n    +turnOn()\n    +volumnUp(int steps)\n  }\n  class TVA {\n    +turnOn()\n    +volumnUp(int steps)\n  }\n  class TVB {\n    +turnOn()\n    +volumnUp(int steps)\n  }\n  class RemoteControl {\n    -TVInterface tv\n    +setTV(TVInterface tv)\n  }\n  TVInterface <|.. TVA\n  TVInterface <|.. TVB\n  RemoteControl --> TVInterface : dùng",
+     "caption": "- `RemoteControl` không có mũi tên nào tới `TVA`/`TVB`\n- Gọi `tv.turnOn()` sẽ chạy bản của TV thật nhờ dynamic binding"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Đa hình qua tham số và kiểu trả về",
+     "code": "static Person pick(int k) {\n  if (k == 0) return new Employee();   // upcast khi return\n  return new Manager();\n}\nstatic void show(Person p) {            // upcast khi truyen tham so\n  System.out.println(p.getDetail());   // dynamic binding\n}\nshow(pick(0));   // Employee.getDetail\nshow(pick(1));   // Manager.getDetail",
+     "explain": "`show` không biết và không cần biết có bao nhiêu lớp con của `Person`."
+    }
+   ]
+  },
+  {
+   "heading": "6. Overload chọn lúc compile, override chọn lúc chạy (mở rộng)",
+   "points": [
+    "Một lời gọi `x.f(y)` được quyết định qua 2 bước:\n- (1) javac chọn CHỮ KÝ dựa trên kiểu khai báo của `x` và của `y`\n- (2) JVM chọn PHIÊN BẢN của chữ ký đó dựa trên object thật của `x`",
+    "Kiểu thật của đối số `y` KHÔNG BAO GIỜ được dùng để chọn overload\n- Java là single dispatch",
+    "Nếu có nhiều overload phù hợp, javac chọn cái cụ thể nhất:\n- `f(null)` với `f(Object)` và `f(String)` → chọn `f(String)`\n- Có thêm `f(Integer)` thì mơ hồ → lỗi biên dịch",
+    "Lớp con khai báo method cùng tên nhưng khác kiểu tham số là OVERLOAD chứ không phải override\n- Gọi qua biến kiểu cha sẽ không thấy bản này",
+    "Bẫy kinh điển: `public boolean equals(MyValue o)` là overload, không override `equals(Object)`\n- Collection (`contains`, `indexOf`, `HashSet`...) luôn gọi `equals(Object)` nên bỏ qua bản này"
+   ],
+   "diagrams": [
+    {
+     "title": "x.f(y) với A x = new B(); A y = new B();",
+     "src": "flowchart LR\n  subgraph CT[\"Bước 1 - Compile-time (javac)\"]\n    a1[\"Kiểu khai báo của x: A\"] --> a2[\"Kiểu khai báo của y: A\"] --> a3[\"Chọn chữ ký f(A) trong class A\"]\n  end\n  subgraph RT[\"Bước 2 - Runtime (JVM)\"]\n    b1[\"Object thật của x: B\"] --> b2{\"B override f(A)?\"}\n    b2 -->|Có| b3[\"Chạy B.f(A)\"]\n    b2 -->|Không| b4[\"Chạy A.f(A)\"]\n  end\n  a3 --> b1",
+     "caption": "- Kiểu thật của y (là B) không ảnh hưởng gì: chữ ký đã chốt là f(A) từ bước 1\n- Chỉ kiểu thật của x được xét ở bước 2"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Overload + override kết hợp",
+     "code": "class A {\n  void f(A a) { System.out.println(\"A.f(A)\"); }\n  void f(B b) { System.out.println(\"A.f(B)\"); }\n}\nclass B extends A {\n  void f(A a) { System.out.println(\"B.f(A)\"); }\n  void f(B b) { System.out.println(\"B.f(B)\"); }\n}\n\nA x = new B();\nA y = new B();\nB z = new B();\nx.f(y);   // B.f(A)\nx.f(z);   // B.f(B)\nx.f((A) z); // B.f(A)",
+     "explain": "- Đối số `y` khai báo kiểu `A` → chữ ký `f(A)`\n- `z` khai báo kiểu `B` → `f(B)` cụ thể hơn\n- Receiver thật luôn là `B` → chạy bản của `B`"
+    },
+    {
+     "title": "Method lớp con chỉ là overload",
+     "code": "class A { void f(Object o) { System.out.println(\"A-Object\"); } }\nclass B extends A { void f(String s) { System.out.println(\"B-String\"); } }\n\nA x = new B();\nx.f(\"hi\");          // A-Object  (kieu A chi co f(Object))\n((B) x).f(\"hi\");    // B-String  (kieu B co ca hai, f(String) cu the hon)",
+     "explain": "`B.f(String)` không override `A.f(Object)` vì khác kiểu tham số."
+    },
+    {
+     "title": "equals: override hay overload?",
+     "code": "class P {\n  int v;\n  P(int v) { this.v = v; }\n  public boolean equals(P o) { return o != null && v == o.v; }  // OVERLOAD!\n}\nP p1 = new P(1), p2 = new P(1);\nObject o2 = p2;\nSystem.out.println(p1.equals(p2));   // true  (chon equals(P))\nSystem.out.println(p1.equals(o2));   // false (chon equals(Object) cua Object: so sanh ==)\nList<P> list = new ArrayList<>();\nlist.add(p1);\nSystem.out.println(list.contains(p2)); // false",
+     "explain": "Sửa đúng:\n- `@Override public boolean equals(Object obj)` như `MyValue` ở mục 8\n- Override luôn `hashCode()`"
+    }
+   ],
+   "pitfalls": [
+    "Nghĩ rằng `print(p)` với `Person p = new Employee()` sẽ chọn `print(Employee)`: sai\n- Overload chọn theo kiểu khai báo `Person`",
+    "Viết `equals(MyType o)` thay vì `equals(Object o)`\n- Luôn thêm `@Override` để javac bắt lỗi này"
+   ]
+  },
+  {
+   "heading": "7. Bẫy: gọi method override trong constructor lớp cha (mở rộng)",
+   "points": [
+    "Dynamic binding hoạt động ngay cả trong constructor:\n- Constructor lớp cha gọi một method bị lớp con override → bản của LỚP CON sẽ chạy",
+    "Nhưng lúc đó constructor lớp con chưa chạy tới phần khởi tạo field:\n- Field của lớp con còn giá trị mặc định (`0`, `false`, `null`)",
+    "Thứ tự khi `new Derived()`:\n- Cấp phát object (mọi field = mặc định)\n- Gọi `Derived()` → `super()` chạy `Base()` toàn bộ\n- Quay lại chạy các initializer field của `Derived`\n- Thân constructor `Derived()`",
+    "Lời khuyên (Effective Java): constructor không nên gọi method có thể bị override\n- Chỉ gọi method `private`, `final` hoặc `static`"
+   ],
+   "diagrams": [
+    {
+     "title": "Trình tự new Derived()",
+     "src": "sequenceDiagram\n  participant N as new Derived()\n  participant D as Derived()\n  participant B as Base()\n  N->>N: cấp phát object, x = 0 (mặc định)\n  N->>D: gọi constructor Derived\n  D->>B: super() ngầm định\n  B->>D: show() - dynamic binding chọn Derived.show\n  Note over D: in Derived 0 vì x chưa được gán 10\n  B-->>D: Base() kết thúc\n  D->>D: chạy initializer x = 10\n  D->>D: thân Derived(): show() in Derived 10\n  D-->>N: object hoàn chỉnh",
+     "caption": "- Field initializer của lớp con chỉ chạy SAU KHI `super()` trả về\n- Mọi thứ lớp cha \"nhìn thấy\" qua method override trước thời điểm đó đều là giá trị mặc định"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Field lớp con chưa khởi tạo",
+     "code": "class Base {\n  Base() { show(); }\n  void show() { System.out.println(\"Base\"); }\n}\nclass Derived extends Base {\n  int x = 10;\n  String s = \"hi\";\n  Derived() { show(); }\n  @Override void show() { System.out.println(\"Derived \" + x + \" \" + s); }\n}\n\nnew Derived();\n// Derived 0 null\n// Derived 10 hi",
+     "explain": "- Dòng đầu do `Base()` gọi `show()` (bản của `Derived`) khi `x`, `s` còn mặc định\n- Nếu `s` dùng trong `s.length()` thì sẽ là `NullPointerException`"
+    }
+   ],
+   "pitfalls": [
+    "Ngoại lệ hiếm: field `final` khởi tạo bằng hằng compile-time (vd `final int x = 10;`)\n- Là constant variable: javac thay trực tiếp giá trị nên vẫn in `10`\n- Không nên dựa vào điều này"
+   ]
+  },
+  {
+   "heading": "8. Generic programming",
+   "points": [
+    "Generic programming: tổng quát hóa chương trình để chạy với nhiều kiểu dữ liệu\n- Kể cả kiểu tương lai\n- Thuật toán đã xác định sẵn",
+    "Cách làm trong từng ngôn ngữ:\n- C: dùng con trỏ `void*` (vd `memcpy`)\n- C++: dùng template (vd hàm `sort` với `ItemType`)",
+    "Java:\n- Tận dụng upcasting với `Object`: `MyStack.push(Object)`, `pop()` trả về `Object` phải downcast\n- Java 1.5: template (generics)",
+    "Có generics: kiểm tra kiểu lúc biên dịch\n- Thêm sai kiểu (`Long` vào `List<Integer>`) là compile error\n- Không cần ép kiểu khi lấy ra",
+    "Không có generics: lỗi kiểu chỉ lộ ra lúc chạy\n- Dưới dạng `ClassCastException` khi downcast phần tử lấy ra",
+    "Generics Java dùng type erasure:\n- Sau khi kiểm tra, javac xoá tham số kiểu (`List<Integer>` → `List`)\n- javac tự chèn cast khi lấy ra\n- Vì vậy `new ArrayList<String>().getClass() == new ArrayList<Integer>().getClass()` là `true`"
+   ],
+   "tables": [
+    {
+     "title": "Các cách lập trình tổng quát",
+     "head": [
+      "Cách",
+      "Ngôn ngữ",
+      "Kiểm tra kiểu",
+      "Nhược điểm"
+     ],
+     "rows": [
+      [
+       "`void*`",
+       "C",
+       "Không",
+       "Dễ sai, phải tự nhớ kiểu"
+      ],
+      [
+       "Template",
+       "C++",
+       "Compile-time, sinh code riêng cho từng kiểu",
+       "Code phình to"
+      ],
+      [
+       "`Object` + upcast/downcast",
+       "Java < 1.5",
+       "Runtime (`ClassCastException`)",
+       "Phải cast, lỗi phát hiện muộn"
+      ],
+      [
+       "Generics",
+       "Java 1.5+",
+       "Compile-time, một class duy nhất (erasure)",
+       "Không dùng được kiểu primitive (`List<int>`), không `new T()`"
+      ]
+     ]
+    }
    ],
    "code": "// Java dung upcasting + Object\nclass MyStack {\n  public void push(Object obj) { /* ... */ }\n  public Object pop() { /* ... */ return null; }\n}\nMyStack s = new MyStack();\nPoint p = new Point();\nCircle c = new Circle();\ns.push(p); s.push(c);              // upcasting\nCircle c1 = (Circle) s.pop();      // downcasting\nPoint p1 = (Point) s.pop();        // downcasting\n\n// Java 1.5 - co generics\nList<Integer> myList = new LinkedList<Integer>();\nmyList.add(new Integer(0));\nInteger x = myList.iterator().next();\n// myList.add(new Long(0));  // Compile error\n\n// Khong co generics\nList myList2 = new LinkedList();\nmyList2.add(new Integer(0));\nInteger x2 = (Integer) myList2.iterator().next();  // phai ep kieu\n\n// Viet lai equals (ke thua tu Object)\nclass MyValue {\n  private int number;\n  public MyValue(int number) { this.number = number; }\n  public boolean equals(Object obj) {\n    if (obj instanceof MyValue) return number == ((MyValue) obj).number;\n    return false;\n  }\n}",
-   "note": "Template của Java không tạo class mới; kiểm tra kiểu lúc biên dịch, còn về bản chất mọi object vẫn là kiểu Object. Khác C++ template (sinh code cho từng kiểu)."
-  },
-  {
-   "heading": "6. Java generic data structures: Collection, Map, Iterator",
-   "points": [
-    "Collection: tập hợp các object, interface cơ bản để thao tác: thêm, xóa, kiểm tra tồn tại, duyệt, chuyển sang mảng.",
-    "List: tuần tự, liên tiếp, cho phép lặp phần tử. Set: không cho phép phần tử lặp. Map: tập các cặp key-value (key duy nhất), như từ điển/danh bạ.",
-    "Map: thêm/xóa cặp, lấy value theo key, kiểm tra tồn tại (key hoặc value); có 3 view: key collection, value collection, mapping collection (cặp key-value).",
-    "Iterator: cơ chế duyệt qua mọi phần tử của collection (giống SQL cursor), ListIterator cho thêm tính tuần tự; collection đã sắp xếp thì duyệt theo thứ tự sắp xếp.",
-    "Khai báo qua interface, cài đặt bởi class cụ thể: Set<String> mySet = new TreeSet<String>(); Map<String,Integer> myMap = new HashMap<String,Integer>();"
+   "diagrams": [
+    {
+     "title": "Type erasure: generics chỉ tồn tại lúc compile",
+     "src": "flowchart LR\n  src[\"Source code<br/>List#lt;Integer#gt; l = new LinkedList#lt;Integer#gt;()<br/>Integer x = l.get(0)\"] -->|javac kiểm tra kiểu rồi xoá tham số kiểu| bc[\"Bytecode<br/>List l = new LinkedList()<br/>Integer x = (Integer) l.get(0)\"]\n  bad[\"l.add(new Long(0))\"] -->|javac từ chối| err[\"Compile error\"]",
+     "caption": "- Lỗi kiểu bị chặn từ lúc biên dịch\n- Cast vẫn có trong bytecode nhưng do javac chèn nên luôn an toàn"
+    }
    ],
-   "code": "Collection c;\n// build the collection ...\nIterator i = c.iterator();\nwhile (i.hasNext()) {\n  Object o = i.next();\n  // process this object\n}\n\nSet<String> mySet = new TreeSet<String>();\nMap<String,Integer> myMap = new HashMap<String,Integer>();"
+   "pitfalls": [
+    "Dùng raw type (`List list = new ArrayList();`):\n- Mất kiểm tra kiểu, lỗi chỉ lộ ra lúc chạy\n- Luôn ghi tham số kiểu",
+    "`List<int>` là lỗi biên dịch:\n- Tham số kiểu phải là kiểu tham chiếu\n- Dùng `List<Integer>` (autoboxing)"
+   ],
+   "note": "Template của Java không tạo class mới:\n- Kiểm tra kiểu lúc biên dịch\n- Về bản chất mọi object vẫn là kiểu `Object`\n- Khác C++ template (sinh code cho từng kiểu)\nConstructor `new Integer(0)`, `new Long(0)` trong slide đã bị deprecated từ Java 9:\n- Nên viết `Integer.valueOf(0)` hoặc `myList.add(0)` (autoboxing)"
   },
   {
-   "heading": "7. Định nghĩa generic class và Wildcard",
+   "heading": "9. Java generic data structures: Collection, Map, Iterator",
    "points": [
-    "Định nghĩa generic: class MyStack<T> { push(T x), T pop() }; sau đó MyStack<Integer>, MyStack<Long> là các kiểu cụ thể; push Long vào MyStack<Integer> là lỗi.",
-    "Interface List<E>, Iterator<E> cũng là generic; LinkedList<E> implements List<E>.",
-    "List<String> KHÔNG phải là List<Object>: List<Object> l1 = lst0; và printList(List<Object>) với List<String> đều lỗi.",
-    "Wildcard: '? extends Type' (các kiểu con của Type, hữu ích nhất), '? super Type' (các kiểu cha của Type), '?' (mọi kiểu).",
-    "printList(List<?>) nhận được List<String> lẫn List<Employee>; draw(List<? extends Shape>) nhận List của mọi lớp con Shape."
+    "`Collection`: tập hợp các object, interface cơ bản để thao tác:\n- Thêm, xóa, kiểm tra tồn tại\n- Duyệt, chuyển sang mảng",
+    "Ba loại chính:\n- `List`: tuần tự, liên tiếp, cho phép lặp phần tử\n- `Set`: không cho phép phần tử lặp\n- `Map`: tập các cặp key-value (key duy nhất), như từ điển/danh bạ",
+    "`Map`:\n- Thêm/xóa cặp, lấy value theo key, kiểm tra tồn tại (key hoặc value)\n- Có 3 view:\n  - Key collection: `keySet()`\n  - Value collection: `values()`\n  - Mapping collection: `entrySet()`",
+    "`Iterator`: cơ chế duyệt qua mọi phần tử của collection (giống SQL cursor)\n- `ListIterator` cho thêm tính tuần tự\n- Collection đã sắp xếp (`TreeSet`, `TreeMap`) thì duyệt theo thứ tự sắp xếp",
+    "Khai báo qua interface, cài đặt bởi class cụ thể:\n- `Set<String> mySet = new TreeSet<String>();`\n- `Map<String,Integer> myMap = new HashMap<String,Integer>();`\n- → Đổi cài đặt chỉ sửa một chỗ: đây chính là đa hình",
+    "`Map` KHÔNG kế thừa `Collection`.",
+    "Trùng lặp:\n- `put` một key đã tồn tại sẽ ghi đè value cũ\n- `add` phần tử trùng vào `Set` trả về `false` và không thêm"
+   ],
+   "tables": [
+    {
+     "title": "Chọn cài đặt nào?",
+     "head": [
+      "Interface",
+      "Cài đặt",
+      "Trùng lặp",
+      "Thứ tự duyệt"
+     ],
+     "rows": [
+      [
+       "`List`",
+       "`ArrayList`, `LinkedList`",
+       "Có",
+       "Thứ tự chèn (truy cập theo chỉ số)"
+      ],
+      [
+       "`Set`",
+       "`HashSet`",
+       "Không",
+       "Không đảm bảo"
+      ],
+      [
+       "`Set`",
+       "`TreeSet`",
+       "Không",
+       "Tăng dần (sắp xếp)"
+      ],
+      [
+       "`Map`",
+       "`HashMap`",
+       "Key không trùng",
+       "Không đảm bảo"
+      ],
+      [
+       "`Map`",
+       "`TreeMap`",
+       "Key không trùng",
+       "Key tăng dần"
+      ]
+     ]
+    }
+   ],
+   "code": "Collection c;\n// build the collection ...\nIterator i = c.iterator();\nwhile (i.hasNext()) {\n  Object o = i.next();\n  // process this object\n}\n\nSet<String> mySet = new TreeSet<String>();\nMap<String,Integer> myMap = new HashMap<String,Integer>();",
+   "diagrams": [
+    {
+     "title": "Cây interface Collections (rút gọn)",
+     "src": "classDiagram\n  direction BT\n  class Iterable\n  <<interface>> Iterable\n  class Collection\n  <<interface>> Collection\n  class List\n  <<interface>> List\n  class Set\n  <<interface>> Set\n  class SortedSet\n  <<interface>> SortedSet\n  class Map\n  <<interface>> Map\n  class SortedMap\n  <<interface>> SortedMap\n  Collection --|> Iterable\n  List --|> Collection\n  Set --|> Collection\n  SortedSet --|> Set\n  ArrayList ..|> List\n  LinkedList ..|> List\n  HashSet ..|> Set\n  TreeSet ..|> SortedSet\n  SortedMap --|> Map\n  HashMap ..|> Map\n  TreeMap ..|> SortedMap",
+     "caption": "- Nét liền: interface kế thừa interface\n- Nét đứt: class cài đặt interface\n- `Map` đứng riêng, không thuộc nhánh `Collection`\n- Đã bỏ bớt các tầng trung gian (`Queue`, `NavigableSet`, `AbstractList`...)"
+    }
+   ],
+   "examples": [
+    {
+     "title": "List, Set, Map cơ bản",
+     "code": "List<String> list = new ArrayList<>();\nlist.add(\"b\"); list.add(\"a\"); list.add(\"b\");\nSet<String> set = new TreeSet<>(list);\nSystem.out.println(list);      // [b, a, b]\nSystem.out.println(set);       // [a, b]\n\nMap<String, Integer> m = new HashMap<>();\nm.put(\"a\", 1);\nm.put(\"a\", 2);                  // ghi de\nSystem.out.println(m.size() + \" \" + m.get(\"a\"));   // 1 2\nSystem.out.println(m.get(\"z\"));                    // null",
+     "explain": "Cú pháp kim cương `<>` (Java 7+) để javac tự suy tham số kiểu từ vế trái."
+    },
+    {
+     "title": "Xoá phần tử khi duyệt: dùng Iterator.remove()",
+     "code": "List<Integer> nums = new ArrayList<>(List.of(1, 2, 3, 4));\nIterator<Integer> it = nums.iterator();\nwhile (it.hasNext()) {\n  if (it.next() % 2 == 0) it.remove();   // an toan\n}\nSystem.out.println(nums);   // [1, 3]",
+     "explain": "- Gọi `nums.remove(...)` bên trong vòng for-each thường ném `ConcurrentModificationException`\n- `List.of` có từ Java 9"
+    }
+   ]
+  },
+  {
+   "heading": "10. Định nghĩa generic class và Wildcard",
+   "points": [
+    "Định nghĩa generic: `class MyStack<T> { push(T x), T pop() }`\n- `MyStack<Integer>`, `MyStack<Long>` là các kiểu cụ thể\n- Push `Long` vào `MyStack<Integer>` là lỗi",
+    "Interface `List<E>`, `Iterator<E>` cũng là generic\n- `LinkedList<E> implements List<E>`",
+    "`List<String>` KHÔNG phải là `List<Object>` (generics bất biến - invariant). Đều lỗi:\n- `List<Object> l1 = lst0;`\n- `printList(List<Object>)` với `List<String>`",
+    "Lý do: nếu được thì qua `l1` có thể `add(1)` vào một list chỉ chứa `String`.\n- Mảng thì ngược lại (covariant): `Object[] a = new String[2];` biên dịch được\n  - Nhưng `a[0] = 1;` ném `ArrayStoreException` lúc chạy",
+    "Wildcard:\n- `? extends Type`: các kiểu con của Type (hữu ích nhất)\n- `? super Type`: các kiểu cha của Type\n- `?`: mọi kiểu",
+    "Ví dụ wildcard:\n- `printList(List<?>)` nhận được `List<String>` lẫn `List<Employee>`\n- `draw(List<? extends Shape>)` nhận `List` của mọi lớp con `Shape`",
+    "Quy tắc PECS (Producer Extends, Consumer Super):\n- Đọc ra thì dùng `extends`\n- Ghi vào thì dùng `super`"
+   ],
+   "tables": [
+    {
+     "title": "Làm được gì với từng loại wildcard",
+     "head": [
+      "Khai báo",
+      "Nhận được",
+      "Đọc phần tử ra kiểu",
+      "Thêm phần tử"
+     ],
+     "rows": [
+      [
+       "`List<Animal>`",
+       "Chỉ `List<Animal>`",
+       "`Animal`",
+       "`Animal` và con của nó"
+      ],
+      [
+       "`List<? extends Animal>`",
+       "`List<Animal>`, `List<Dog>`, `List<Cat>`...",
+       "`Animal`",
+       "Không được (trừ `null`)"
+      ],
+      [
+       "`List<? super Dog>`",
+       "`List<Dog>`, `List<Animal>`, `List<Object>`",
+       "`Object`",
+       "`Dog` và con của nó"
+      ],
+      [
+       "`List<?>`",
+       "Mọi `List`",
+       "`Object`",
+       "Không được (trừ `null`)"
+      ]
+     ]
+    }
    ],
    "code": "class MyStack<T> {\n  public void push(T x) { /* ... */ }\n  public T pop() { /* ... */ return null; }\n}\nMyStack<Integer> s1 = new MyStack<Integer>();\ns1.push(new Integer(0));\nInteger x = s1.pop();\n// s1.push(new Long(0));  // Error\n\nList<String> lst0 = new LinkedList<String>();\n// List<Object> lst1 = lst0;  // Error\n// printList(lst0);           // Error neu printList(List<Object>)\n\nvoid printList(List<?> lst) {\n  Iterator it = lst.iterator();\n  while (it.hasNext()) System.out.println(it.next());\n}\nprintList(new LinkedList<String>());     // OK\nprintList(new LinkedList<Employee>());   // OK\n\npublic void draw(List<? extends Shape> shape) {\n  for (Shape s : shape) s.draw(this);\n}",
-   "note": "Cho Dog extends Animal thì List<Dog> vẫn không phải List<Animal>; muốn nhận cả hai phải dùng wildcard."
+   "diagrams": [
+    {
+     "title": "Quan hệ kiểu con giữa các List",
+     "src": "flowchart BT\n  LD[\"List#lt;Dog#gt;\"] --> LE[\"List#lt;? extends Animal#gt;\"]\n  LA[\"List#lt;Animal#gt;\"] --> LE\n  LE --> LQ[\"List#lt;?#gt;\"]\n  LO[\"List#lt;Object#gt;\"] --> LQ\n  LD -.-x|KHÔNG phải kiểu con| LA",
+     "caption": "Mũi tên liền = \"là kiểu con của\".\n- `List<Dog>` và `List<Animal>` không có quan hệ cha-con dù `Dog extends Animal`\n- Cả hai cùng là kiểu con của `List<? extends Animal>`"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Vì sao không được add vào ? extends",
+     "code": "List<Dog> dogs = new ArrayList<>();\nList<? extends Animal> animals = dogs;  // OK\nAnimal a = animals.get(0);              // OK: doc ra la Animal\n// animals.add(new Cat());              // Compile error: co the la List<Dog>!\n// animals.add(new Dog());              // Compile error: javac khong biet chinh xac kieu\n\nList<? super Dog> sink = new ArrayList<Animal>();\nsink.add(new Dog());                    // OK\nObject o = sink.get(0);                 // doc ra chi biet la Object",
+     "explain": "javac chỉ biết `animals` là list của \"một kiểu con nào đó của Animal\" nên không cho thêm gì để giữ an toàn kiểu."
+    },
+    {
+     "title": "Mảng covariant: lỗi lúc chạy",
+     "code": "Object[] arr = new String[2];   // bien dich duoc\narr[0] = \"a\";                    // OK\narr[1] = 1;                      // ArrayStoreException luc chay",
+     "explain": "Đây là lý do generics được thiết kế bất biến: chặn lỗi này từ lúc compile."
+    }
+   ],
+   "note": "Cho `Dog extends Animal` thì `List<Dog>` vẫn không phải `List<Animal>`.\n- Muốn nhận cả hai phải dùng wildcard"
   }
  ],
  "terms": [
   {
    "term": "Upcasting",
-   "def": "Xem object lớp con như lớp cha (đi lên cây kế thừa); tự động, sau đó chỉ dùng được member của lớp cha."
+   "def": "Xem object lớp con như lớp cha (đi lên cây kế thừa).\n- Tự động\n- Sau đó chỉ dùng được member khai báo ở lớp cha"
   },
   {
    "term": "Downcasting",
-   "def": "Xem object của lớp cha như lớp con; phải cast tường minh, sai kiểu thực gây ClassCastException."
+   "def": "Xem object qua tham chiếu kiểu lớp con.\n- Phải cast tường minh\n- Sai kiểu thực gây `ClassCastException`"
   },
   {
    "term": "instanceof",
-   "def": "Toán tử kiểm tra object có thuộc một kiểu (hoặc lớp con của nó) hay không, thường dùng trước downcast."
+   "def": "Toán tử kiểm tra object có thuộc một kiểu (hoặc lớp con của nó) hay không.\n- Thường dùng trước downcast\n- `null instanceof X` là `false`"
   },
   {
    "term": "ClassCastException",
@@ -103,54 +647,73 @@
   },
   {
    "term": "Static binding",
-   "def": "Gắn kết lời gọi hàm lúc biên dịch (early binding); nhanh, lỗi báo khi compile."
+   "def": "Gắn kết lời gọi hàm lúc biên dịch (early binding).\n- Nhanh, lỗi báo khi compile\n- Java: `static`, `private`, constructor, field, chọn overload"
   },
   {
    "term": "Dynamic binding",
-   "def": "Chọn phiên bản method theo object thực tế lúc chạy (late binding); mặc định của Java."
+   "def": "Chọn phiên bản method theo object thực tế lúc chạy (late binding).\n- Mặc định của Java cho method instance bị override"
   },
   {
    "term": "Polymorphism",
-   "def": "Một interface/ký hiệu dùng cho nhiều kiểu hoặc nhiều cách thực hiện: overloading, upcasting/downcasting, overriding + dynamic binding."
+   "def": "Một interface/ký hiệu dùng cho nhiều kiểu hoặc nhiều cách thực hiện:\n- Overloading\n- Upcasting/downcasting\n- Overriding + dynamic binding"
+  },
+  {
+   "term": "Field hiding",
+   "def": "Lớp con khai báo field trùng tên lớp cha.\n- Object có hai field\n- Chọn theo kiểu khai báo (không đa hình)"
+  },
+  {
+   "term": "Method hiding",
+   "def": "Lớp con khai báo method `static` trùng chữ ký lớp cha.\n- Che chứ không override\n- Chọn theo kiểu khai báo"
+  },
+  {
+   "term": "Pattern matching instanceof",
+   "def": "(Java 16+) `obj instanceof Type t` kiểm tra và gán sẵn biến `t` đã cast."
   },
   {
    "term": "Generic programming",
-   "def": "Viết chương trình chạy với nhiều kiểu dữ liệu (void*, template, Object, generics)."
+   "def": "Viết chương trình chạy với nhiều kiểu dữ liệu (`void*`, template, `Object`, generics)."
+  },
+  {
+   "term": "Type erasure",
+   "def": "javac xoá tham số kiểu sau khi kiểm tra.\n- Lúc chạy `List<String>` và `List<Integer>` cùng là `List`"
   },
   {
    "term": "Collection / List / Set / Map",
-   "def": "Interface nền tảng: Collection (nhóm object), List (có thứ tự, trùng), Set (không trùng), Map (cặp key-value, key duy nhất)."
+   "def": "Interface nền tảng:\n- `Collection`: nhóm object\n- `List`: có thứ tự, cho trùng\n- `Set`: không trùng\n- `Map`: cặp key-value, key duy nhất, không kế thừa `Collection`"
   },
   {
    "term": "Iterator",
-   "def": "Đối tượng duyệt các phần tử collection bằng hasNext() và next(), giống cursor."
+   "def": "Đối tượng duyệt các phần tử collection, giống cursor.\n- `hasNext()` và `next()` để duyệt\n- `remove()` để xoá an toàn khi duyệt"
   },
   {
    "term": "Wildcard",
-   "def": "Dấu ? trong generics: ?, ? extends Type, ? super Type."
+   "def": "Dấu `?` trong generics: `?`, `? extends Type`, `? super Type`."
   }
  ],
  "examTips": [
-  "Sau upcasting chỉ gọi được method khai báo ở kiểu tham chiếu (compile error nếu không); nhưng method bị override sẽ chạy phiên bản của object thực tế (dynamic binding).",
-  "Downcast sai biên dịch vẫn qua nhưng ClassCastException lúc chạy: Person -> Employee -> Manager với object thực là Employee. Dùng instanceof để kiểm tra.",
-  "Overloading chọn theo kiểu khai báo của đối số lúc biên dịch; overriding chọn theo object thực lúc chạy.",
-  "List<String> không phải là List<Object>; dùng List<?> hoặc List<? extends T>. Generics kiểm tra lúc biên dịch.",
-  "equals(Object) phải nhận Object mới là override; equals(MyValue) chỉ là overload. == so sánh tham chiếu."
+  "Quy tắc vàng:\n- Compile-time xét kiểu KHAI BÁO: được gọi gì, overload nào\n- Runtime xét kiểu THẬT: override nào chạy, cast có nổ không",
+  "Sau upcasting:\n- Chỉ gọi được method khai báo ở kiểu tham chiếu (compile error nếu không)\n- Method bị override sẽ chạy phiên bản của object thực tế (dynamic binding)",
+  "Downcast:\n- Sai kiểu thật: biên dịch vẫn qua nhưng `ClassCastException` lúc chạy\n  - Vd `Person` → `Employee` → `Manager` với object thực là `Employee`\n- Cast giữa hai class không cùng nhánh (vd `(Integer) \"s\"`) là lỗi biên dịch\n- Dùng `instanceof` để kiểm tra",
+  "Field và method `static` KHÔNG đa hình:\n- `A a = new B(); a.field` và `a.staticMethod()` lấy bản của `A`\n- Method `private` không override được",
+  "Gặp `x.f(y)` hãy làm đúng 2 bước:\n- Overloading chọn theo kiểu khai báo của đối số lúc biên dịch\n- Overriding chọn theo object thực lúc chạy",
+  "Constructor lớp cha gọi method bị override:\n- Chạy bản lớp con khi field lớp con còn mặc định (`0`/`null`)",
+  "Generics kiểm tra lúc biên dịch:\n- `List<String>` không phải là `List<Object>`; dùng `List<?>` hoặc `List<? extends T>`\n- Không `add` được vào `List<? extends T>`",
+  "Equality:\n- `equals(Object)` phải nhận `Object` mới là override\n- `equals(MyValue)` chỉ là overload\n- `==` so sánh tham chiếu"
  ],
  "quiz": [
   {
-   "q": "Cho Employee extends Person, chỉ Employee có setSalary(). Đoạn code sau cho kết quả gì?\n\nPerson p = new Employee();\np.setSalary(350000);",
+   "q": "Cho `Employee extends Person`, chỉ `Employee` có `setSalary()`. Đoạn code sau cho kết quả gì?\n\n```java\nPerson p = new Employee();\np.setSalary(350000);\n```",
    "options": [
     "Chạy bình thường vì object thực là Employee",
-    "Lỗi biên dịch vì kiểu tham chiếu Person không có setSalary",
+    "Lỗi biên dịch vì kiểu tham chiếu `Person` không có `setSalary`",
     "ClassCastException lúc chạy",
     "Biên dịch được nhưng bỏ qua lệnh gọi"
    ],
    "answer": 1,
-   "explain": "Trình biên dịch dựa vào kiểu khai báo (Person). Muốn gọi setSalary phải downcast: ((Employee) p).setSalary(...)."
+   "explain": "Lỗi biên dịch: trình biên dịch dựa vào kiểu khai báo `Person`, không có `setSalary`.\n- Muốn gọi phải downcast: `((Employee) p).setSalary(...)`\n- A, D sai: lỗi bị chặn từ lúc biên dịch, không chạy được\n- C sai: không phải `ClassCastException` vì chương trình không biên dịch được"
   },
   {
-   "q": "Cho Employee extends Person, Manager extends Employee (Manager KHÔNG override getDetail()). Đoạn code sau in ra gì?\n\nclass Person { String getDetail() { return \"Person\"; } }\nclass Employee extends Person { String getDetail() { return \"Employee\"; } }\nclass Manager extends Employee { }\nPerson[] a = { new Person(), new Employee(), new Manager() };\nfor (Person x : a) System.out.println(x.getDetail());",
+   "q": "Cho `Employee extends Person`, `Manager extends Employee` (`Manager` KHÔNG override `getDetail()`). Đoạn code sau in ra gì?\n\n```java\nclass Person { String getDetail() { return \"Person\"; } }\nclass Employee extends Person { String getDetail() { return \"Employee\"; } }\nclass Manager extends Employee { }\nPerson[] a = { new Person(), new Employee(), new Manager() };\nfor (Person x : a) System.out.println(x.getDetail());\n```",
    "options": [
     "Person, Person, Person",
     "Person, Employee, Manager",
@@ -158,10 +721,10 @@
     "Person, Employee, Person"
    ],
    "answer": 2,
-   "explain": "Dynamic binding chọn method theo object thực: Manager không override nên dùng getDetail() của Employee (class cha gần nhất)."
+   "explain": "Dynamic binding chọn method theo object thực.\n- Object 1 `Person` → `Person`; object 2 `Employee` → `Employee`\n- Object 3 là `Manager`, không override → JVM tìm lên lớp cha gần nhất `Employee` → `Employee`\n- Kiểu mảng `Person[]` không ảnh hưởng"
   },
   {
-   "q": "Cho Employee extends Person, Manager extends Employee. Dòng nào gây lỗi lúc chạy (nhưng biên dịch được)?\n\nPerson p = new Employee();   // 1\nEmployee e = (Employee) p;   // 2\nManager m = (Manager) e;     // 3",
+   "q": "Cho `Employee extends Person`, `Manager extends Employee`. Dòng nào gây lỗi lúc chạy (nhưng biên dịch được)?\n\n```java\nPerson p = new Employee();   // 1\nEmployee e = (Employee) p;   // 2\nManager m = (Manager) e;     // 3\n```",
    "options": [
     "Dòng 1",
     "Dòng 2",
@@ -169,10 +732,10 @@
     "Dòng 3 (ClassCastException)"
    ],
    "answer": 3,
-   "explain": "Object thực là Employee; ép sang Manager (lớp con) không hợp lệ => ClassCastException. Dòng 1 là upcasting, dòng 2 hợp lệ."
+   "explain": "Dòng 3 ném `ClassCastException`: object thực là `Employee`, ép sang `Manager` (lớp con) không hợp lệ.\n- javac cho qua vì `Employee` và `Manager` cùng nhánh\n- Dòng 1 là upcasting\n- Dòng 2 hợp lệ vì object đúng là `Employee`"
   },
   {
-   "q": "Đoạn code sau in ra gì?\n\nclass P {\n  void f(Object o) { System.out.println(\"Object\"); }\n  void f(String s) { System.out.println(\"String\"); }\n}\nObject o = \"hi\";\nnew P().f(o);",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass P {\n  void f(Object o) { System.out.println(\"Object\"); }\n  void f(String s) { System.out.println(\"String\"); }\n}\nObject o = \"hi\";\nnew P().f(o);\n```",
    "options": [
     "Object",
     "String",
@@ -180,7 +743,7 @@
     "ClassCastException"
    ],
    "answer": 0,
-   "explain": "Overloading được chọn lúc biên dịch theo kiểu khai báo của đối số (Object), dù object thực là String."
+   "explain": "In `Object`: overloading chọn lúc biên dịch theo kiểu khai báo của đối số (`Object`).\n- Object thực là `String` không ảnh hưởng\n- Không mơ hồ: với đối số kiểu `Object` chỉ có `f(Object)` phù hợp"
   },
   {
    "q": "Ngôn ngữ Java mặc định dùng kiểu binding nào cho lời gọi method instance bị override?",
@@ -191,10 +754,10 @@
     "Chỉ binding lúc link như C"
    ],
    "answer": 0,
-   "explain": "Java dùng dynamic binding mặc định: phiên bản method được chọn theo object thực lúc chạy."
+   "explain": "Java dùng dynamic binding mặc định.\n- Phiên bản method được chọn theo object thực lúc chạy\n- Khác C++ phải khai báo `virtual`"
   },
   {
-   "q": "Cho Employee extends Person, Manager extends Employee, Student extends Person. Đoạn code sau in ra gì?\n\nPerson p = new Manager();\nSystem.out.println((p instanceof Employee) + \" \" + (p instanceof Person) + \" \" + (p instanceof Student));",
+   "q": "Cho `Employee extends Person`, `Manager extends Employee`, `Student extends Person`. Đoạn code sau in ra gì?\n\n```java\nPerson p = new Manager();\nSystem.out.println((p instanceof Employee) + \" \" + (p instanceof Person) + \" \" + (p instanceof Student));\n```",
    "options": [
     "true true true",
     "true false false",
@@ -202,51 +765,271 @@
     "false true false"
    ],
    "answer": 2,
-   "explain": "Object thực là Manager: là một Employee, một Person, nhưng không phải Student."
+   "explain": "Kết quả `true true false`: object thực là `Manager`.\n- Là một `Employee` → `true`\n- Là một `Person` → `true`\n- Không phải `Student` → `false`\n- `p instanceof Student` biên dịch được vì kiểu khai báo `Person` có thể chứa `Student`"
   },
   {
    "q": "Đoạn code nào sau đây gây lỗi biên dịch?",
    "options": [
-    "List<String> a = new LinkedList<String>(); List<?> b = a;",
-    "List<Employee> a = new LinkedList<Employee>(); List<? extends Person> b = a;",
-    "List<Integer> a = new LinkedList<Integer>(); a.add(5);",
-    "List<String> a = new LinkedList<String>(); List<Object> b = a;"
+    "`List<String> a = new LinkedList<String>(); List<?> b = a;`",
+    "`List<Employee> a = new LinkedList<Employee>(); List<? extends Person> b = a;`",
+    "`List<Integer> a = new LinkedList<Integer>(); a.add(5);`",
+    "`List<String> a = new LinkedList<String>(); List<Object> b = a;`"
    ],
    "answer": 3,
-   "explain": "List<String> không phải kiểu con của List<Object>. Các lựa chọn còn lại hợp lệ (wildcard hoặc add đúng kiểu)."
+   "explain": "D lỗi: `List<String>` không phải kiểu con của `List<Object>` (generics bất biến).\n- A, B hợp lệ: wildcard nhận được\n- C hợp lệ: `a.add(5)` autoboxing thành `Integer`"
   },
   {
-   "q": "Phương thức nào nhận được cả List<String> lẫn List<Employee> làm đối số?",
+   "q": "Phương thức nào nhận được cả `List<String>` lẫn `List<Employee>` làm đối số?",
    "options": [
-    "void printList(List<Object> lst)",
-    "void printList(List<?> lst)",
-    "void printList(List<Employee> lst)",
-    "void printList(List<String> lst)"
+    "`void printList(List<Object> lst)`",
+    "`void printList(List<?> lst)`",
+    "`void printList(List<Employee> lst)`",
+    "`void printList(List<String> lst)`"
    ],
    "answer": 1,
-   "explain": "List<?> chấp nhận List của mọi kiểu. List<Object> không nhận List<String>; hai lựa chọn còn lại chỉ nhận đúng một kiểu."
+   "explain": "`List<?>` chấp nhận `List` của mọi kiểu.\n- A sai: `List<Object>` không nhận `List<String>`\n- C, D sai: chỉ nhận đúng một kiểu"
   },
   {
    "q": "Câu lệnh nào sau đây biên dịch được?",
    "options": [
-    "byte b = 2; short s = b;",
-    "int i = 5; short s = i;",
-    "double d = 3.5; int i = d;",
-    "long l = 4L; int i = l;"
+    "`byte b = 2; short s = b;`",
+    "`int i = 5; short s = i;`",
+    "`double d = 3.5; int i = d;`",
+    "`long l = 4L; int i = l;`"
    ],
    "answer": 0,
-   "explain": "byte sang short là upcasting (từ miền nhỏ sang lớn), tự động. Các lệnh còn lại là downcasting nên phải ép kiểu tường minh."
+   "explain": "`byte` sang `short` là upcasting (từ miền nhỏ sang lớn), tự động.\n- B, C, D là downcasting → phải ép kiểu tường minh, vd `(short) i`"
   },
   {
-   "q": "Giả sử MyValue override equals(Object) so sánh trường number. Đoạn code in ra gì?\n\nMyValue v1 = new MyValue(100);\nMyValue v2 = new MyValue(100);\nSystem.out.println(v1.equals(v2));\nSystem.out.println(v1 == v2);",
+   "q": "Giả sử `MyValue` override `equals(Object)` so sánh trường `number`. Đoạn code in ra gì?\n\n```java\nMyValue v1 = new MyValue(100);\nMyValue v2 = new MyValue(100);\nSystem.out.println(v1.equals(v2));\nSystem.out.println(v1 == v2);\n```",
    "options": [
-    "true rồi true",
-    "true rồi false (hai dòng)",
-    "false rồi false",
-    "false rồi true"
+    "`true` rồi `true`",
+    "`true` rồi `false` (hai dòng)",
+    "`false` rồi `false`",
+    "`false` rồi `true`"
    ],
    "answer": 1,
-   "explain": "equals so sánh theo giá trị number đã override nên true; == so sánh tham chiếu, v1 và v2 là hai object khác nhau nên false."
+   "explain": "In `true` rồi `false`.\n- `equals` đã override, so sánh theo giá trị `number` → `true`\n- `==` so sánh tham chiếu; `v1`, `v2` là hai object khác nhau → `false`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass A {\n  String name = \"A\";\n  String getName() { return name; }\n}\nclass B extends A {\n  String name = \"B\";\n  String getName() { return name; }\n}\nA obj = new B();\nSystem.out.println(obj.name + \" \" + obj.getName());\n```",
+   "options": [
+    "`A A`",
+    "`A B`",
+    "`B B`",
+    "`B A`"
+   ],
+   "answer": 1,
+   "explain": "Kết quả `A B`.\n- Field không đa hình: `obj.name` chọn theo kiểu khai báo `A` → `\"A\"`\n- `getName()` bị override → chạy `B.getName()`, trong đó `name` là field của `B` → `\"B\"`\n- `B B` là bẫy của người nghĩ field cũng override"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass A { static String hi() { return \"A\"; } }\nclass B extends A { static String hi() { return \"B\"; } }\nA obj = new B();\nSystem.out.println(obj.hi());\n```",
+   "options": [
+    "Lỗi biên dịch: không gọi được method `static` qua biến",
+    "`B`",
+    "`A`",
+    "`NullPointerException`"
+   ],
+   "answer": 2,
+   "explain": "In `A`: method `static` không override mà chỉ bị che (hiding).\n- javac dịch `obj.hi()` thành `A.hi()` theo kiểu khai báo `A`\n- A sai: gọi static qua biến vẫn hợp lệ (chỉ cảnh báo)"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass A {\n  private void f() { System.out.println(\"A.f\"); }\n  void call() { f(); }\n}\nclass B extends A {\n  void f() { System.out.println(\"B.f\"); }\n}\nnew B().call();\n```",
+   "options": [
+    "`B.f`",
+    "`A.f`",
+    "Lỗi biên dịch: `B.f` giảm quyền truy cập",
+    "Lỗi biên dịch: `f()` là private"
+   ],
+   "answer": 1,
+   "explain": "In `A.f`: `A.f` là `private` nên không được kế thừa.\n- `B.f` là method mới, không phải override\n- Trong `A.call()`, `f()` gắn cố định vào `A.f` (static binding)\n- C sai: không có lỗi \"giảm quyền\" vì không có override\n- D sai: `call()` gọi `f()` ngay trong `A` nên truy cập private hợp lệ"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass A {\n  void f(A a) { System.out.println(\"A.f(A)\"); }\n  void f(B b) { System.out.println(\"A.f(B)\"); }\n}\nclass B extends A {\n  void f(A a) { System.out.println(\"B.f(A)\"); }\n  void f(B b) { System.out.println(\"B.f(B)\"); }\n}\nA x = new B();\nA y = new B();\nx.f(y);\n```",
+   "options": [
+    "`A.f(A)`",
+    "`A.f(B)`",
+    "`B.f(B)`",
+    "`B.f(A)`"
+   ],
+   "answer": 3,
+   "explain": "In `B.f(A)`.\n- Bước 1 (compile): kiểu khai báo của `y` là `A` → chọn chữ ký `f(A)`\n- Bước 2 (runtime): object thật của `x` là `B`, `B` override `f(A)` → chạy `B.f(A)`\n- C sai: kiểu thật của đối số không được dùng để chọn overload"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass A { void f(Object o) { System.out.println(\"A-Object\"); } }\nclass B extends A { void f(String s) { System.out.println(\"B-String\"); } }\nA x = new B();\nx.f(\"hi\");\n```",
+   "options": [
+    "`A-Object`",
+    "`B-String`",
+    "Lỗi biên dịch: mơ hồ",
+    "`ClassCastException`"
+   ],
+   "answer": 0,
+   "explain": "In `A-Object`.\n- Kiểu khai báo `A` chỉ có `f(Object)` → javac chọn chữ ký `f(Object)`\n- `B.f(String)` khác kiểu tham số → là overload, không override `f(Object)`\n- Lúc chạy `B` không override `f(Object)` → chạy `A.f(Object)`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass Base {\n  Base() { show(); }\n  void show() { System.out.println(\"Base\"); }\n}\nclass Derived extends Base {\n  int x = 10;\n  Derived() { show(); }\n  void show() { System.out.println(\"Derived \" + x); }\n}\nnew Derived();\n```",
+   "options": [
+    "`Base` rồi `Derived 10`",
+    "`Derived 10` rồi `Derived 10`",
+    "`Derived 0` rồi `Derived 10`",
+    "`Base` rồi `Derived 0`"
+   ],
+   "answer": 2,
+   "explain": "In `Derived 0` rồi `Derived 10`.\n- `new Derived()` → `super()` chạy `Base()`, gọi `show()`\n- Dynamic binding chọn `Derived.show()` dù đang ở constructor lớp cha\n- Lúc này initializer `x = 10` chưa chạy nên `x = 0` → `Derived 0`\n- `Base()` xong → gán `x = 10` → thân `Derived()` gọi `show()` → `Derived 10`"
+  },
+  {
+   "q": "Biên dịch và chạy đoạn code sau, kết quả là gì?\n\n```java\nObject o = \"Hi\";          // 1\nString s = (String) o;    // 2\nInteger i = (Integer) o;  // 3\nInteger j = (Integer) s;  // 4\n```",
+   "options": [
+    "Chạy tới dòng 3 thì ném `ClassCastException`",
+    "Lỗi biên dịch ở cả dòng 3 và dòng 4",
+    "Chạy bình thường",
+    "Lỗi biên dịch ở dòng 4, nên chương trình không chạy được"
+   ],
+   "answer": 3,
+   "explain": "Lỗi biên dịch ở dòng 4, nên không dòng nào được chạy.\n- Dòng 4: `String` và `Integer` là hai class `final` không cùng nhánh → javac báo `incompatible types`\n- Dòng 3 biên dịch được (`Object` có thể chứa `Integer`)\n  - Nó chỉ ném `ClassCastException` NẾU được chạy"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nPerson p = null;\nSystem.out.println(p instanceof Person);\n```",
+   "options": [
+    "`true`",
+    "`false`",
+    "`NullPointerException`",
+    "Lỗi biên dịch"
+   ],
+   "answer": 1,
+   "explain": "`instanceof` với `null` luôn trả về `false` và không ném exception, bất kể kiểu khai báo."
+  },
+  {
+   "q": "(Java 16+) Đoạn code sau in ra gì?\n\n```java\nObject o = \"polymorphism\";\nif (o instanceof String s && s.length() > 5) {\n  System.out.println(s.toUpperCase());\n} else {\n  System.out.println(\"no\");\n}\n```",
+   "options": [
+    "`no`",
+    "Lỗi biên dịch: `s` chưa khai báo",
+    "`polymorphism`",
+    "`POLYMORPHISM`"
+   ],
+   "answer": 3,
+   "explain": "In `POLYMORPHISM`.\n- Pattern matching: `o` là `String` nên `s` được gán `(String) o`\n- Độ dài 12 > 5 → vào nhánh if, in chữ hoa\n- Từ Java 16 cú pháp này hợp lệ; `s` dùng được sau `&&`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass Animal {\n  String sound() { return \"...\"; }\n  String speak() { return \"I say \" + sound(); }\n}\nclass Dog extends Animal { String sound() { return \"Woof\"; } }\nclass Puppy extends Dog { String sound() { return super.sound() + \"!\"; } }\nAnimal a = new Puppy();\nSystem.out.println(a.speak());\n```",
+   "options": [
+    "`I say ...`",
+    "`I say Woof`",
+    "`I say Woof!`",
+    "`I say ...!`"
+   ],
+   "answer": 2,
+   "explain": "In `I say Woof!`.\n- `speak()` chỉ có ở `Animal`, bên trong gọi `sound()` (tức `this.sound()`)\n- `this` là `Puppy` → `Puppy.sound()`\n- `super.sound()` trong `Puppy` gọi bản của lớp cha trực tiếp `Dog` → `\"Woof\"`, cộng `\"!\"`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nstatic void f(Object o) { System.out.println(\"Object\"); }\nstatic void f(String s) { System.out.println(\"String\"); }\npublic static void main(String[] args) {\n  f(null);\n}\n```",
+   "options": [
+    "`String`",
+    "`Object`",
+    "Lỗi biên dịch: lời gọi mơ hồ",
+    "`NullPointerException`"
+   ],
+   "answer": 0,
+   "explain": "In `String`: javac chọn overload cụ thể nhất.\n- `null` phù hợp cả hai overload\n- `String` là kiểu con của `Object` → `f(String)` cụ thể hơn\n- Chỉ mơ hồ nếu có hai overload không quan hệ cha-con, vd thêm `f(Integer)`"
+  },
+  {
+   "q": "Cho class `P` dưới đây. Đoạn code in ra gì?\n\n```java\nclass P {\n  int v;\n  P(int v) { this.v = v; }\n  public boolean equals(P o) { return v == o.v; }\n}\nP p1 = new P(1), p2 = new P(1);\nObject o2 = p2;\nSystem.out.println(p1.equals(p2) + \" \" + p1.equals(o2));\n```",
+   "options": [
+    "`true true`",
+    "`false false`",
+    "`false true`",
+    "`true false`"
+   ],
+   "answer": 3,
+   "explain": "Kết quả `true false`: `equals(P)` là overload, không override `equals(Object)`.\n- `p1.equals(p2)`: đối số khai báo `P` → chọn `equals(P)` → so `v` → `true`\n- `p1.equals(o2)`: đối số khai báo `Object` → chỉ `equals(Object)` của `Object` phù hợp\n  - So tham chiếu → `false`"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\nList<? extends Number> nums = new ArrayList<Integer>();\nnums.add(5);\n```",
+   "options": [
+    "Biên dịch và chạy bình thường",
+    "Lỗi biên dịch ở dòng `nums.add(5)`",
+    "`ClassCastException` lúc chạy",
+    "Lỗi biên dịch ở dòng khai báo vì `Integer` không phải `Number`"
+   ],
+   "answer": 1,
+   "explain": "Lỗi biên dịch ở `nums.add(5)`.\n- Với `? extends Number`, javac chỉ biết list chứa \"một kiểu con nào đó của `Number`\"\n  - Có thể là `List<Double>` → cấm `add` mọi giá trị trừ `null`\n- D sai: dòng khai báo hợp lệ vì `Integer extends Number`"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\nObject[] arr = new String[2];\narr[0] = \"a\";\narr[1] = 1;\nSystem.out.println(\"done\");\n```",
+   "options": [
+    "Lỗi biên dịch ở dòng 1",
+    "Lỗi biên dịch ở dòng 3",
+    "In `done`",
+    "Ném `ArrayStoreException` ở dòng 3"
+   ],
+   "answer": 3,
+   "explain": "Ném `ArrayStoreException` ở dòng 3, không in `done`.\n- Mảng Java covariant: `String[]` là kiểu con của `Object[]` → dòng 1 hợp lệ\n- Dòng 3 qua javac vì kiểu khai báo là `Object[]`\n- Lúc chạy JVM biết mảng thật là `String[]` → gán `Integer` ném exception"
+  },
+  {
+   "q": "Lời gọi method nào dưới đây được quyết định bằng dynamic binding trong Java?",
+   "options": [
+    "Method `static` gọi qua biến tham chiếu",
+    "Method instance `public` bị lớp con override",
+    "Method `private` gọi trong cùng class",
+    "Truy cập field trùng tên ở lớp cha và lớp con"
+   ],
+   "answer": 1,
+   "explain": "Chỉ method instance non-private, non-static, non-final bị override mới chọn theo object thật lúc chạy.\n- A, D sai: `static` và field chọn theo kiểu khai báo (hiding)\n- C sai: `private` không kế thừa nên gắn cố định lúc biên dịch"
+  },
+  {
+   "q": "(Mở rộng) Cho `interface Flyable {}` và `class Bird {}` (`Bird` không `final`, không implements `Flyable`). Đoạn code sau cho kết quả gì?\n\n```java\nBird b = new Bird();\nFlyable f = (Flyable) b;\n```",
+   "options": [
+    "Lỗi biên dịch: `Bird` không implements `Flyable`",
+    "Chạy bình thường, `f` là `null`",
+    "Biên dịch được, ném `ClassCastException` lúc chạy",
+    "Chạy bình thường vì interface nhận mọi object"
+   ],
+   "answer": 2,
+   "explain": "Biên dịch được, ném `ClassCastException` lúc chạy.\n- Cast từ class không `final` sang interface luôn qua javac\n  - Vì có thể tồn tại lớp con của `Bird` implements `Flyable`\n- Object thật là `Bird` (không implements) → lúc chạy ném exception\n- Nếu `Bird` là `final` thì mới là lỗi biên dịch"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nList<String> list = new ArrayList<>();\nlist.add(\"b\"); list.add(\"a\"); list.add(\"b\");\nSet<String> set = new TreeSet<>(list);\nSystem.out.println(list.size() + \" \" + set);\n```",
+   "options": [
+    "`3 [a, b]`",
+    "`2 [a, b]`",
+    "`3 [b, a, b]`",
+    "`3 [b, a]`"
+   ],
+   "answer": 0,
+   "explain": "Kết quả `3 [a, b]`.\n- `List` cho phép trùng → 3 phần tử\n- `TreeSet` loại trùng và sắp xếp tăng dần → `[a, b]`\n- D sai: `[b, a]` là thứ tự chèn, chỉ đúng với `LinkedHashSet`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nMap<String, Integer> m = new HashMap<>();\nm.put(\"a\", 1);\nm.put(\"a\", 2);\nm.put(\"b\", 1);\nSystem.out.println(m.size() + \" \" + m.get(\"a\"));\n```",
+   "options": [
+    "`3 1`",
+    "`2 1`",
+    "`2 2`",
+    "`3 2`"
+   ],
+   "answer": 2,
+   "explain": "Kết quả `2 2`: key trong `Map` là duy nhất.\n- `put(\"a\", 2)` ghi đè value cũ của `\"a\"` chứ không thêm cặp mới\n- Map còn 2 cặp: `a=2`, `b=1`\n- Value trùng (`1`) không sao"
+  },
+  {
+   "q": "Cho `class A { final void f() {} }`. Khai báo nào của `class B extends A` gây lỗi biên dịch?",
+   "options": [
+    "`void f(int x) {}`",
+    "`void g() {}`",
+    "`static void h() {}`",
+    "`void f() {}`"
+   ],
+   "answer": 3,
+   "explain": "`void f() {}` lỗi: `final` cấm override.\n- Cùng chữ ký → `f() in B cannot override f() in A; overridden method is final`\n- A hợp lệ: `f(int x)` khác tham số nên là overload"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nList<String> a = new ArrayList<>();\nList<Integer> b = new ArrayList<>();\nSystem.out.println(a.getClass() == b.getClass());\n```",
+   "options": [
+    "`true`",
+    "`false`",
+    "Lỗi biên dịch: không so sánh được hai kiểu khác nhau",
+    "`ClassCastException`"
+   ],
+   "answer": 0,
+   "explain": "In `true` do type erasure: tham số kiểu chỉ tồn tại lúc biên dịch.\n- Lúc chạy cả hai đều là object class `ArrayList`\n- `getClass()` trả cùng một object `Class` → `true`"
   }
  ]
 }

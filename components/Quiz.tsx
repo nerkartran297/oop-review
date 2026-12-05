@@ -126,17 +126,17 @@ export function Quiz({ questions: initial, lecId, title, showLec, onAgain, again
             <div className="q">
               <Fmt text={w.q.q} />
             </div>
-            <p>
+            <div className="rv-line">
               <b>Bạn chọn: </b>
               <Fmt text={w.q.options[w.picked]} />
-            </p>
-            <p>
+            </div>
+            <div className="rv-line">
               <b>Đúng: </b>
               <Fmt text={w.q.options[w.q.answer]} />
-            </p>
-            <p className="muted">
+            </div>
+            <div className="rv-line muted">
               <Fmt text={w.q.explain} />
-            </p>
+            </div>
           </div>
         ))}
       </div>
@@ -168,9 +168,9 @@ export function Quiz({ questions: initial, lecId, title, showLec, onAgain, again
             onClick={() => choose(k)}
           >
             <span className="k">{LETTERS[k]}</span>
-            <span>
+            <div className="opt-body">
               <Fmt text={o} />
-            </span>
+            </div>
           </button>
         ))}
       </div>

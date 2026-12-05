@@ -1,103 +1,529 @@
 {
  "id": "07",
  "title": "Aggregation and Inheritance",
- "tagline": "Hai kỹ thuật tái sử dụng code: aggregation (has-a) và inheritance (is-a), cùng thứ tự khởi tạo/huỷ và super().",
- "summary": "Bài này nói về tái sử dụng mã nguồn trong OOP bằng hai cách: aggregation (class mới chứa object của class có sẵn, quan hệ has-a, UML dùng hình thoi) và inheritance (class mới mở rộng class có sẵn, quan hệ is-a-kind-of, UML dùng tam giác rỗng). Với kế thừa, class con thừa hưởng thành viên public/protected của cha, không truy cập được private, và constructor/destructor không được kế thừa. Constructor con luôn gọi constructor cha trước (ngầm hoặc bằng super(...) ở lệnh đầu tiên), còn finalize() được gọi theo thứ tự ngược lại. Mọi class đều kế thừa trực tiếp hoặc gián tiếp từ Object.",
+ "tagline": "Hai kỹ thuật tái sử dụng code: aggregation (has-a) và inheritance (is-a), cùng thứ tự khởi tạo/huỷ, `super(...)`, `protected` và override.",
+ "summary": "Bài này nói về hai cách tái sử dụng mã nguồn trong OOP:\n- Aggregation: class mới chứa object của class có sẵn\n  - Quan hệ has-a; UML dùng hình thoi\n- Inheritance: class mới mở rộng class có sẵn\n  - Quan hệ is-a-kind-of; UML dùng tam giác rỗng\n  - Class con thừa hưởng thành viên `public`/`protected` của cha, không truy cập được `private`\n  - Constructor không được kế thừa\n  - Constructor con luôn gọi constructor cha trước (ngầm hoặc bằng `super(...)` ở lệnh đầu tiên)\n  - Mọi class đều kế thừa trực tiếp hoặc gián tiếp từ `Object`\n- Các phần (mở rộng):\n  - Composition\n  - Thứ tự khởi tạo đầy đủ (static, field, khối khởi tạo)\n  - Phân biệt override / overload / hiding cùng các luật override",
  "sections": [
   {
    "heading": "Source code re-usability",
    "points": [
-    "Tái sử dụng mã nguồn: lập trình cấu trúc tái sử dụng hàm/chương trình con; OOP mô hình hoá thế giới thực nơi nhiều kiểu đối tượng có thuộc tính/hành vi giống hoặc liên quan.",
-    "Cách 1: copy class có sẵn -> dư thừa, khó quản lý khi có thay đổi.",
-    "Cách 2: tạo class mới chứa object của class có sẵn -> Aggregation.",
-    "Cách 3: tạo class mới dựa trên mở rộng class có sẵn -> Inheritance.",
-    "Lợi ích: giảm nhân lực/chi phí, nâng chất lượng phần mềm, tăng khả năng mô hình hoá thế giới thực, dễ bảo trì."
-   ]
+    "Tái sử dụng mã nguồn:\n- Lập trình cấu trúc: tái sử dụng hàm/chương trình con\n- OOP: mô hình hoá thế giới thực, nơi nhiều kiểu đối tượng có thuộc tính/hành vi giống hoặc liên quan",
+    "Cách 1: copy class có sẵn → dư thừa, khó quản lý khi có thay đổi.",
+    "Cách 2: tạo class mới chứa object của class có sẵn → Aggregation.",
+    "Cách 3: tạo class mới dựa trên mở rộng class có sẵn → Inheritance.",
+    "Lợi ích:\n- Giảm nhân lực/chi phí\n- Nâng chất lượng phần mềm\n- Tăng khả năng mô hình hoá thế giới thực\n- Dễ bảo trì"
+   ],
+   "table": {
+    "title": "Ba cách tái sử dụng",
+    "head": [
+     "Cách",
+     "Làm thế nào",
+     "Nhược điểm / lưu ý"
+    ],
+    "rows": [
+     [
+      "Copy code",
+      "Chép class rồi sửa",
+      "Sửa lỗi phải sửa ở nhiều nơi"
+     ],
+     [
+      "Aggregation (has-a)",
+      "Field có kiểu là class có sẵn: `class Quadrangle { Point[] corners; }`",
+      "Phải gọi qua object thành phần (`corners[0].print()`)"
+     ],
+     [
+      "Inheritance (is-a)",
+      "`class Square extends Quadrangle`",
+      "Class con phụ thuộc chặt vào cài đặt của cha; Java chỉ cho một cha"
+     ]
+    ]
+   }
   },
   {
    "heading": "Aggregation (has-a / is-a-part-of)",
    "points": [
     "Thành viên của class mới là các object của class có sẵn; tái sử dụng thông qua object.",
     "Class mới gọi là Aggregate/Whole class; class có sẵn là Member class (part).",
-    "Quan hệ has-a hoặc is-a-part-of: Quadrangle có 4 Point; Game gồm 2 Player, 3 Die và 1 Arbitrator.",
-    "UML: dùng hình thoi (diamond) ở đầu class whole; multiplicity ở hai đầu: số nguyên dương (1, 2...), khoảng (0..1, 2..4), * (bất kỳ), không ghi = mặc định 1.",
+    "Quan hệ has-a hoặc is-a-part-of, ví dụ:\n- `Quadrangle` có 4 `Point`\n- `Game` gồm 2 `Player`, 3 `Die` và 1 `Arbitrator`",
+    "UML: dùng hình thoi (diamond) ở đầu class whole; multiplicity ghi ở hai đầu:\n- Số nguyên dương (1, 2...)\n- Khoảng (`0..1`, `2..4`)\n- `*` (bất kỳ)\n- Không ghi = mặc định 1",
     "Tái sử dụng dữ liệu và hành vi của member class qua các member object."
    ],
    "code": "class Point {\n    private int x, y;\n    public Point() {}\n    public Point(int x, int y) { this.x = x; this.y = y; }\n    public void setX(int x) { this.x = x; }\n    public int getX() { return x; }\n    public void print() { System.out.print(\"(\" + x + \", \" + y + \")\"); }\n}\n\nclass Quadrangle {\n    private Point[] corners = new Point[4];\n    public Quadrangle(Point p1, Point p2, Point p3, Point p4) {\n        corners[0] = p1; corners[1] = p2;\n        corners[2] = p3; corners[3] = p4;\n    }\n    public Quadrangle() {\n        corners[0] = new Point();\n        corners[1] = new Point(0, 1);\n        corners[2] = new Point(1, 1);\n        corners[3] = new Point(1, 0);\n    }\n    public void print() {\n        corners[0].print(); corners[1].print();\n        corners[2].print(); corners[3].print();\n        System.out.println();\n    }\n}",
-   "mermaid": "classDiagram\n  class Quadrangle\n  class Point\n  Quadrangle \"1\" o-- \"4\" Point : corners\n  class Game\n  class Die\n  class Player\n  class Arbitrator\n  Game \"1\" o-- \"3\" Die : dies\n  Game \"1\" o-- \"2\" Player\n  Game \"1\" o-- \"1\" Arbitrator",
-   "note": "Hình thoi nằm ở phía class WHOLE (Quadrangle, Game), không phải ở phía part."
+   "diagrams": [
+    {
+     "title": "Aggregation trong ví dụ của slide",
+     "src": "classDiagram\n  class Quadrangle\n  class Point\n  Quadrangle \"1\" o-- \"4\" Point : corners\n  class Game\n  class Die\n  class Player\n  class Arbitrator\n  Game \"1\" o-- \"3\" Die : dies\n  Game \"1\" o-- \"2\" Player\n  Game \"1\" o-- \"1\" Arbitrator",
+     "caption": "- Hình thoi rỗng nằm ở phía whole (`Quadrangle`, `Game`)\n- Số ở hai đầu là multiplicity: một `Quadrangle` có đúng 4 `Point`"
+    }
+   ],
+   "note": "Hình thoi nằm ở phía class WHOLE (`Quadrangle`, `Game`), không phải ở phía part."
+  },
+  {
+   "heading": "Aggregation, composition và association (mở rộng)",
+   "points": [
+    "UML chia quan hệ has-a thành hai mức. Aggregation (hình thoi rỗng, `o--`):\n- Part có thể tồn tại độc lập và có thể dùng chung\n- Ví dụ: `Team` có các `Player` được tạo bên ngoài",
+    "Composition (hình thoi đặc, `*--`):\n- Part thuộc riêng một whole và cùng vòng đời với whole\n- Ví dụ: `Car` tự tạo `Engine` của nó, `Order` có các `OrderLine`",
+    "Association (mũi tên thường, `-->`):\n- Hai class chỉ \"biết\" nhau, không có quan hệ toàn thể-bộ phận\n- Ví dụ: `Driver` lái `Car`",
+    "Trong Java, cả ba đều cài đặt bằng field kiểu tham chiếu; khác biệt nằm ở:\n- Ai tạo object part\n- Part có bị chia sẻ không",
+    "Hai constructor của slide:\n- `Quadrangle()` tự `new` 4 `Point` → gần với composition\n- `Quadrangle(Point p1, ...)` nhận `Point` từ bên ngoài → aggregation (các `Point` có thể dùng chung)"
+   ],
+   "diagrams": [
+    {
+     "title": "Ba ký hiệu quan hệ has-a / uses-a",
+     "src": "classDiagram\n  class Car\n  class Engine\n  class Team\n  class Player\n  class Driver\n  Car \"1\" *-- \"1\" Engine : composition\n  Team \"1\" o-- \"*\" Player : aggregation\n  Driver --> Car : association",
+     "caption": "- Hình thoi đặc: `Engine` sinh ra và mất đi cùng `Car`\n- Hình thoi rỗng: `Player` vẫn tồn tại khi `Team` giải tán\n- Mũi tên thường: chỉ là dùng nhau"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Composition và aggregation trong code",
+     "lang": "java",
+     "code": "class Engine { }\nclass Car {\n    private final Engine engine;\n    Car() { engine = new Engine(); }   // Car tu tao Engine: composition\n}\n\nclass Player { }\nclass Team {\n    private java.util.List<Player> players = new java.util.ArrayList<>();\n    void add(Player p) { players.add(p); }   // Player tao ben ngoai: aggregation\n}",
+     "explain": "- Khi object `Car` không còn reference, `Engine` của nó cũng không còn ai giữ\n- Còn `Player` có thể vẫn được biến khác hoặc `Team` khác giữ"
+    }
+   ],
+   "table": {
+    "title": "has-a và is-a",
+    "head": [
+     "",
+     "Aggregation",
+     "Composition",
+     "Inheritance"
+    ],
+    "rows": [
+     [
+      "Câu kiểm tra",
+      "A has a B (B dùng chung được)",
+      "A owns B (B là phần riêng)",
+      "A is a kind of B"
+     ],
+     [
+      "UML (mermaid)",
+      "`A o-- B`, hình thoi rỗng ở A",
+      "`A *-- B`, hình thoi đặc ở A",
+      "`B <|-- A`, tam giác rỗng ở B (cha)"
+     ],
+     [
+      "Java",
+      "Field, object part truyền vào",
+      "Field, object part tạo bên trong",
+      "`class A extends B`"
+     ],
+     [
+      "Vòng đời part",
+      "Độc lập với whole",
+      "Gắn với whole",
+      "Không áp dụng (cùng một object)"
+     ],
+     [
+      "Ví dụ",
+      "`Team` – `Player`",
+      "`Car` – `Engine`",
+      "`Square` – `Quadrangle`"
+     ]
+    ]
+   }
   },
   {
    "heading": "Thứ tự khởi tạo trong aggregation",
    "points": [
     "Khi tạo object, các attribute của nó phải được khởi tạo và gán giá trị tương ứng.",
-    "Các member attribute phải được khởi tạo trước -> constructor của các member class được gọi trước khi chạy thân constructor của class whole.",
-    "Ví dụ Game: các thành phần dies[], player1, player2, arbitrator phải được tạo trong constructor Game() (khởi tạo cho mọi member)."
+    "Các member attribute phải được khởi tạo trước:\n- Nếu member được `new` ngay ở khai báo field, constructor của member class chạy trước thân constructor của class whole",
+    "Nếu member được `new` bên trong thân constructor:\n- Nó chạy đúng tại dòng đó\n- Trước đó member chưa được gán vẫn có giá trị mặc định `null`",
+    "Ví dụ `Game`:\n- Các thành phần `dies[]`, `player1`, `player2`, `arbitrator` phải được tạo trong constructor `Game()`\n- Tức là khởi tạo cho mọi member"
    ],
-   "code": "class Game {\n    Die dies[];\n    Player player1, player2;\n    Arbitrator arbitrator;\n    Game() { /* khoi tao tat ca cac member */ }\n}",
-   "note": "Đừng quên new cho mảng và từng phần tử: Point[] corners = new Point[4] chỉ tạo mảng reference (toàn null), phải new từng Point."
+   "code": "class Game {\n    Die dies[];\n    Player player1, player2;\n    Arbitrator arbitrator;\n    Game() {\n        dies = new Die[3];\n        for (int i = 0; i < 3; i++) dies[i] = new Die();\n        player1 = new Player();\n        player2 = new Player();\n        arbitrator = new Arbitrator();\n    }\n}",
+   "examples": [
+    {
+     "title": "Member khởi tạo ở khai báo chạy trước thân constructor",
+     "lang": "java",
+     "code": "class Engine { Engine() { System.out.print(\"Engine \"); } }\nclass Wheel  { Wheel()  { System.out.print(\"Wheel \"); } }\nclass Car {\n    Engine e = new Engine();     // (1) field initializer\n    Wheel w;\n    Car() {\n        System.out.print(\"Car \");  // (2)\n        w = new Wheel();           // (3)\n    }\n}\n// new Car();  ->  Engine Car Wheel",
+     "explain": "- Field initializer (1) chạy trước thân constructor\n- `w` chỉ được tạo khi tới dòng (3)"
+    }
+   ],
+   "pitfalls": [
+    "`Point[] corners = new Point[4];` chỉ tạo mảng 4 reference đều là `null`:\n- Gọi `corners[0].print()` khi chưa `new Point()` sẽ ném `NullPointerException`",
+    "Quên khởi tạo member trong một trong các constructor (ví dụ có 2 constructor nhưng chỉ một cái tạo `arbitrator`)."
+   ],
+   "note": "Đừng quên `new` cho mảng và từng phần tử."
   },
   {
    "heading": "Inheritance (is-a-kind-of / is-a)",
    "points": [
-    "Tạo class mới bằng cách mở rộng class có sẵn; class mới thừa hưởng những gì class cũ có và có thể thêm tính năng riêng.",
-    "Class có sẵn: parent, superclass, base class. Class mới: child, subclass, derived class.",
-    "Mối quan hệ is-a-kind-of (is-a): Child là một loại của Parent (Square là một Quadrangle; Whale là một Mammal).",
-    "Class con tái sử dụng dữ liệu/hành vi của class cha và có thể tuỳ biến theo 2 cách (hoặc cả hai): Extension (thêm attribute/method mới) và Redefinition (Method Overriding: sửa lại hành vi kế thừa).",
-    "Inheritance cũng là kỹ thuật tái sử dụng mã nguồn; UML dùng tam giác rỗng (empty triangle) ở đầu class cha.",
-    "Cây phân cấp (hierarchy tree): direct inheritance (B kế thừa trực tiếp A), indirect inheritance (C kế thừa gián tiếp A qua B); các class con cùng cha gọi là siblings; class con kế thừa mọi tổ tiên.",
-    "Class Object (java.lang) là gốc của cây phân cấp: class không khai báo cha thì mặc định là con trực tiếp của Object; Object chứa các method như toString(), equals()..."
+    "Tạo class mới bằng cách mở rộng class có sẵn:\n- Class mới thừa hưởng những gì class cũ có\n- Và có thể thêm tính năng riêng",
+    "Tên gọi:\n- Class có sẵn: parent, superclass, base class\n- Class mới: child, subclass, derived class",
+    "Mối quan hệ is-a-kind-of (is-a): Child là một loại của Parent, ví dụ:\n- `Square` là một `Quadrangle`\n- `Whale` là một `Mammal`",
+    "Class con tái sử dụng dữ liệu/hành vi của class cha và có thể tuỳ biến theo 2 cách (hoặc cả hai):\n- Extension: thêm attribute/method mới\n- Redefinition (method overriding): sửa lại hành vi kế thừa",
+    "Inheritance cũng là kỹ thuật tái sử dụng mã nguồn:\n- UML dùng tam giác rỗng (empty triangle) ở đầu class cha",
+    "Cây phân cấp (hierarchy tree):\n- Direct inheritance: B kế thừa trực tiếp A\n- Indirect inheritance: C kế thừa gián tiếp A qua B\n- Các class con cùng cha gọi là siblings\n- Class con kế thừa mọi tổ tiên",
+    "Class `Object` (`java.lang`) là gốc của cây phân cấp:\n- Class không khai báo cha thì mặc định là con trực tiếp của `Object`\n- `Object` chứa các method như `toString()`, `equals()`, `hashCode()`..."
    ],
-   "mermaid": "classDiagram\n  Quadrangle <|-- Square\n  Quadrangle <|-- Trapezium\n  Vehicle <|-- Car\n  Vehicle <|-- Moto\n  Car <|-- SportCar\n  Moto <|-- SportMoto",
-   "note": "Java chỉ có single inheritance giữa các class (mỗi class một cha trực tiếp); tam giác rỗng trỏ về phía cha."
+   "diagrams": [
+    {
+     "title": "Cây phân cấp với gốc Object",
+     "src": "classDiagram\n  Object <|-- Quadrangle\n  Object <|-- Vehicle\n  Quadrangle <|-- Square\n  Quadrangle <|-- Trapezium\n  Vehicle <|-- Car\n  Vehicle <|-- Moto\n  Car <|-- SportCar\n  Moto <|-- SportMoto\n  class Object {\n    +toString() String\n    +equals(Object o) boolean\n    +hashCode() int\n  }",
+     "caption": "- `Car` kế thừa trực tiếp `Vehicle`\n- `SportCar` kế thừa gián tiếp `Vehicle` và `Object`\n- `Car` và `Moto` là siblings\n- Tam giác luôn ở phía cha"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Extension và redefinition",
+     "lang": "java",
+     "code": "class Vehicle {\n    protected int speed;\n    public String describe() { return \"Vehicle at \" + speed; }\n}\nclass Car extends Vehicle {\n    private int seats = 4;                    // extension: them attribute\n    public int getSeats() { return seats; }   // extension: them method\n    @Override\n    public String describe() {                // redefinition: override\n        return \"Car(\" + seats + \") at \" + speed;\n    }\n}",
+     "explain": "`Car` có:\n- `speed` (kế thừa)\n- `seats` (thêm mới)\n- `describe()` đã được viết lại"
+    }
+   ],
+   "pitfalls": [
+    "`class C extends A, B`: lỗi biên dịch\n- Java chỉ cho đơn kế thừa class (đa kế thừa qua interface ở bài sau)",
+    "`final class` không thể bị kế thừa (vd `String`): `class MyString extends String` lỗi biên dịch."
+   ],
+   "note": "- Java chỉ có single inheritance giữa các class (mỗi class một cha trực tiếp)\n- Tam giác rỗng trỏ về phía cha"
   },
   {
    "heading": "So sánh Aggregation và Inheritance",
    "points": [
     "Giống nhau: cả hai đều là kỹ thuật OOP để tái sử dụng mã nguồn.",
-    "Aggregation: has-a / is-a-part-of; class mới CHỨA object của class cũ; tái sử dụng qua object; UML dùng hình thoi ở phía whole.",
-    "Inheritance: is-a-kind-of / is-a; class mới LÀ MỘT LOẠI của class cũ; tái sử dụng qua kế thừa structure/behavior; UML dùng tam giác rỗng ở phía cha.",
-    "Ví dụ: Quadrangle có 4 Point -> aggregation; Square là một Quadrangle -> inheritance."
+    "Aggregation: has-a / is-a-part-of\n- Class mới CHỨA object của class cũ\n- Tái sử dụng qua object\n- UML dùng hình thoi ở phía whole",
+    "Inheritance: is-a-kind-of / is-a\n- Class mới LÀ MỘT LOẠI của class cũ\n- Tái sử dụng qua kế thừa structure/behavior\n- UML dùng tam giác rỗng ở phía cha",
+    "Ví dụ:\n- `Quadrangle` có 4 `Point` → aggregation\n- `Square` là một `Quadrangle` → inheritance",
+    "(Mở rộng) Nguyên tắc thiết kế \"favor composition over inheritance\":\n- Chỉ kế thừa khi quan hệ is-a đúng trong mọi trường hợp\n- Ví dụ: `Stack extends Vector` trong JDK là thiết kế bị chê\n  - Vì `Stack` lộ ra cả `insertElementAt()` của `Vector`"
    ],
-   "note": "Mẹo chọn: nói 'A has a B' thì aggregation; nói 'A is a kind of B' thì inheritance."
+   "diagrams": [
+    {
+     "title": "Cả hai quan hệ trong một sơ đồ",
+     "src": "classDiagram\n  class Point {\n    -x : int\n    -y : int\n    +print()\n  }\n  class Quadrangle {\n    #corners : Point[]\n    +print()\n  }\n  class Square\n  Quadrangle \"1\" o-- \"4\" Point : has-a\n  Quadrangle <|-- Square : is-a",
+     "caption": "Đọc theo câu:\n- Square IS A Quadrangle\n- Quadrangle HAS 4 Points\n- Square cũng có 4 Point nhờ kế thừa field `corners`"
+    }
+   ],
+   "table": {
+    "title": "Cách đọc nhanh",
+    "head": [
+     "Câu nói tự nhiên",
+     "Quan hệ",
+     "Java"
+    ],
+    "rows": [
+     [
+      "Square is a Quadrangle",
+      "Inheritance",
+      "`class Square extends Quadrangle`"
+     ],
+     [
+      "Quadrangle has 4 Points",
+      "Aggregation",
+      "`Point[] corners = new Point[4];`"
+     ],
+     [
+      "Car has an Engine (riêng)",
+      "Composition",
+      "`private final Engine e = new Engine();`"
+     ],
+     [
+      "Stack is a Vector?",
+      "Sai về ngữ nghĩa → nên dùng has-a",
+      "`class Stack { private List<E> items; }`"
+     ]
+    ]
+   },
+   "note": "Mẹo chọn:\n- Nói 'A has a B' thì aggregation\n- Nói 'A is a kind of B' thì inheritance"
   },
   {
    "heading": "Nguyên tắc kế thừa và access modifier protected",
    "points": [
-    "Cú pháp: <SubClass> extends <SuperClass> (vd class Square extends Quadrangle; class Bird extends Animal).",
-    "Class con kế thừa mọi attribute/method public và protected của class cha; KHÔNG truy cập được thành viên private của cha.",
-    "protected: truy cập được bởi members của chính class cha, members của class con, và members của các class cùng package với class cha.",
-    "Bảng hiển thị thành viên cha: public — mọi nơi; protected — cùng package, class con (cùng hay khác package), nhưng không phải class không liên quan ở package khác; default — chỉ cùng package (cả class con cùng package); private — không class nào khác.",
-    "Không được kế thừa: constructor và destructor (chỉ phục vụ khởi tạo/xoá trong từng class cụ thể) và toán tử gán =."
+    "Cú pháp: `<SubClass> extends <SuperClass>`, ví dụ:\n- `class Square extends Quadrangle`\n- `class Bird extends Animal`",
+    "Class con kế thừa mọi attribute/method `public` và `protected` của class cha:\n- KHÔNG truy cập được thành viên `private` của cha\n- Thành viên default chỉ được kế thừa nếu class con cùng package",
+    "Lưu ý: field `private` của cha vẫn có trong vùng nhớ của object con:\n- Constructor cha khởi tạo nó\n- Chỉ là code của class con không gọi tên trực tiếp được\n- Phải qua getter/setter hoặc method `protected`",
+    "`protected`: truy cập được bởi\n- Members của chính class cha\n- Members của class con\n- Members của các class cùng package với class cha",
+    "Bảng hiển thị thành viên cha:\n- `public`: mọi nơi\n- `protected`: cùng package, class con (cùng hay khác package)\n  - Nhưng không phải class không liên quan ở package khác\n- default: chỉ cùng package (cả class con cùng package)\n- `private`: không class nào khác",
+    "(Mở rộng) Class con ở package khác chỉ truy cập `protected` qua chính nó hoặc object kiểu class con:\n- `this.name`, `otherEmployee.name`: được\n- `new Person().name`: KHÔNG",
+    "Không được kế thừa: constructor (chỉ phục vụ khởi tạo trong từng class cụ thể).\n- Slide còn nêu destructor và toán tử gán `=`: đây là khái niệm của C++\n  - Java không có destructor\n  - Java không cho định nghĩa lại toán tử `=`"
    ],
    "code": "class Person {\n    private String name;\n    private Date birthday;\n    public String getName() { return name; }\n}\nclass Employee extends Person {\n    private double salary;\n    public String getDetail() {\n        String s = name + \", \" + birthday + \", \" + salary; // LOI: name, birthday la private\n        return s;\n    }\n}\n\n// Sua: dung protected\npackage abc;\npublic class Person {\n    protected Date birthday;\n    protected String name;\n}\nimport abc.Person;\npublic class Employee extends Person {\n    public String getDetail() {\n        return name + \",\" + birthday + \",\" + salary; // OK: protected, la class con\n    }\n}",
-   "note": "Class con ở package khác truy cập được thành viên protected của cha (qua kế thừa); lớp không phải con ở package khác thì không. Thành viên default không dùng được từ class con ở package khác."
+   "tables": [
+    {
+     "title": "Thành viên của Person (package abc) nhìn từ đâu?",
+     "head": [
+      "Modifier của member",
+      "Class cùng package `abc`",
+      "Subclass cùng package",
+      "Subclass package khác",
+      "Class khác package"
+     ],
+     "rows": [
+      [
+       "`public`",
+       "Có",
+       "Có",
+       "Có",
+       "Có"
+      ],
+      [
+       "`protected`",
+       "Có",
+       "Có",
+       "Có (qua kế thừa)",
+       "Không"
+      ],
+      [
+       "default",
+       "Có",
+       "Có",
+       "Không",
+       "Không"
+      ],
+      [
+       "`private`",
+       "Không",
+       "Không",
+       "Không",
+       "Không"
+      ]
+     ]
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "protected nhìn từ các package",
+     "src": "flowchart LR\n  subgraph abc[\"package abc\"]\n    P[\"Person: protected name\"]\n    R[\"Report (không kế thừa)\"]\n  end\n  subgraph xyz[\"package xyz\"]\n    E[\"Employee extends Person\"]\n    H[\"Helper (không kế thừa)\"]\n  end\n  R -->|\"truy cập được (cùng package)\"| P\n  E -->|\"truy cập được qua kế thừa\"| P\n  H -.->|\"KHÔNG truy cập được\"| P",
+     "caption": "- `protected` = default (cùng package) + thêm quyền cho subclass ở package khác\n- `Helper` vừa khác package vừa không kế thừa nên bị chặn"
+    }
+   ],
+   "examples": [
+    {
+     "title": "protected qua reference kiểu cha ở package khác (mở rộng)",
+     "lang": "java",
+     "code": "package a;\npublic class P { protected int v = 1; }\n\npackage b;\nimport a.P;\npublic class C extends P {\n    void test(P p, C c) {\n        System.out.println(v);     // OK: this.v\n        System.out.println(c.v);   // OK: c co kieu C\n        System.out.println(p.v);   // LOI: v has protected access in P\n    }\n}",
+     "explain": "Ở package khác, class con chỉ được đụng vào phần `protected` \"của chính dòng họ mình\":\n- Được: qua object kiểu `C` hoặc con của `C`\n- Không được: qua một object `P` bất kỳ"
+    }
+   ],
+   "pitfalls": [
+    "Dùng `super.name` để lách `private`: vẫn lỗi biên dịch.",
+    "Nghĩ `protected` chặt hơn default.\n- Thực tế `protected` RỘNG hơn default (thêm subclass ở package khác)",
+    "Viết code ví dụ của slide (`Employee` dùng `salary`) mà quên khai báo field `salary` trong `Employee` bản sửa:\n- Lỗi `cannot find symbol`"
+   ],
+   "note": "- Class con ở package khác truy cập được thành viên `protected` của cha (qua kế thừa)\n- Lớp không phải con ở package khác thì không\n- Thành viên default không dùng được từ class con ở package khác"
   },
   {
    "heading": "Constructor và destructor trong kế thừa, super()",
    "points": [
-    "Class cha được khởi tạo trước class con. Constructor của class con luôn gọi constructor của class cha ở lệnh đầu tiên.",
-    "Gọi ngầm (implicit): khi cha có constructor mặc định (không tham số), compiler tự chèn super().",
-    "Gọi tường minh (explicit): super(danh_sach_tham_so); phải là lệnh đầu tiên trong constructor con.",
-    "Bắt buộc gọi tường minh nếu class cha không có constructor mặc định (chỉ có constructor có tham số); nếu không -> lỗi biên dịch (cannot find symbol Quadrangle()).",
-    "Chuỗi constructor: constructor của class gốc cao nhất trong cây được gọi cuối cùng nhưng hoàn thành đầu tiên; constructor của class dẫn xuất hoàn thành sau cùng.",
-    "Huỷ object: finalize() được gọi theo thứ tự ngược với constructor: finalize() của class dẫn xuất trước, rồi tới class cha."
+    "Class cha được khởi tạo trước class con:\n- Constructor của class con luôn gọi constructor của class cha ở lệnh đầu tiên",
+    "Gọi ngầm (implicit):\n- Nếu constructor con không bắt đầu bằng `super(...)` hay `this(...)`, compiler tự chèn `super();`",
+    "Gọi tường minh (explicit): `super(danh_sach_tham_so);`\n- Phải là lệnh đầu tiên trong constructor con (Java 8–21)\n- Các bản rất mới như Java 25 nới lỏng: cho phép vài lệnh không dùng `this` đứng trước",
+    "Bắt buộc gọi tường minh nếu class cha không có constructor không tham số (chỉ có constructor có tham số):\n- Nếu không → lỗi biên dịch\n  - javac: `constructor Quadrangle in class Quadrangle cannot be applied to given types`\n  - Slide ghi: `cannot find symbol Quadrangle()`",
+    "Compiler chỉ tự sinh constructor mặc định `Sub() { super(); }` khi class KHÔNG viết constructor nào:\n- Nên `class Dog extends Animal {}` cũng lỗi nếu `Animal` chỉ có `Animal(String)`",
+    "`this(...)` gọi constructor khác cùng class:\n- Cũng phải ở dòng đầu → một constructor không thể có cả `this(...)` và `super(...)`\n- Constructor gọi `this(...)` thì không tự chèn `super()`\n  - Constructor được gọi tới mới gọi `super`",
+    "Chuỗi constructor:\n- Constructor của class gốc cao nhất trong cây được gọi cuối cùng nhưng hoàn thành đầu tiên\n- Constructor của class dẫn xuất hoàn thành sau cùng",
+    "Huỷ object (theo slide): `finalize()` theo thứ tự ngược với constructor\n- Class dẫn xuất trước rồi tới class cha\n- Thực tế Java chỉ gọi `finalize()` của class thực tế\n  - Thứ tự đó chỉ đạt được khi mỗi `finalize()` tự gọi `super.finalize()` ở cuối\n  - Khác destructor C++ được gọi tự động"
    ],
-   "code": "public class Quadrangle {\n    public Quadrangle() { System.out.println(\"Parent Quadrangle()\"); }\n}\npublic class Square extends Quadrangle {\n    public Square() {\n        // ngam goi super();\n        System.out.println(\"Child Square()\");\n    }\n}\n// new Square(); -> Parent Quadrangle() roi Child Square()\n\npublic class Quadrangle {\n    protected Point[] corners = new Point[4];\n    public Quadrangle(Point p1, Point p2, Point p3, Point p4) {\n        System.out.println(\"Parent Quadrangle()\");\n        corners[0] = p1; corners[1] = p2; corners[2] = p3; corners[3] = p4;\n    }\n}\npublic class Square extends Quadrangle {\n    public Square() {\n        super(new Point(0,0), new Point(0,1), new Point(1,1), new Point(1,0));\n        System.out.println(\"Child Square()\");\n    }\n}\n\n// Neu Square() khong goi super(...) ma cha chi co constructor 4 tham so:\n// LOI bien dich: cannot find symbol Quadrangle()",
-   "mermaid": "flowchart TD\n  A[\"new Square\"] --> B[\"Square constructor bat dau\"]\n  B --> C[\"super goi Quadrangle constructor\"]\n  C --> D[\"Quadrangle chay xong\"]\n  D --> E[\"Than constructor Square chay\"]",
-   "note": "Thứ tự in khi tạo object: cha trước, con sau. Khi finalize(): con trước, cha sau (ngược lại)."
+   "code": "public class Quadrangle {\n    public Quadrangle() { System.out.println(\"Parent Quadrangle()\"); }\n}\npublic class Square extends Quadrangle {\n    public Square() {\n        // ngam goi super();\n        System.out.println(\"Child Square()\");\n    }\n}\n// new Square(); -> Parent Quadrangle() roi Child Square()\n\npublic class Quadrangle {\n    protected Point[] corners = new Point[4];\n    public Quadrangle(Point p1, Point p2, Point p3, Point p4) {\n        System.out.println(\"Parent Quadrangle()\");\n        corners[0] = p1; corners[1] = p2; corners[2] = p3; corners[3] = p4;\n    }\n}\npublic class Square extends Quadrangle {\n    public Square() {\n        super(new Point(0,0), new Point(0,1), new Point(1,1), new Point(1,0));\n        System.out.println(\"Child Square()\");\n    }\n}\n\n// Neu Square() khong goi super(...) ma cha chi co constructor 4 tham so:\n// LOI bien dich: compiler chen super() nhung Quadrangle() khong ton tai",
+   "diagrams": [
+    {
+     "title": "new Square(): gọi từ dưới lên, hoàn thành từ trên xuống",
+     "src": "sequenceDiagram\n  participant M as main\n  participant S as Square()\n  participant Q as Quadrangle()\n  participant O as Object()\n  M->>S: new Square()\n  S->>Q: super() ở dòng đầu\n  Q->>O: super() ngầm\n  O-->>Q: xong\n  Note over Q: chạy field initializer rồi thân, in Parent Quadrangle()\n  Q-->>S: xong\n  Note over S: chạy field initializer rồi thân, in Child Square()\n  S-->>M: trả về reference tới object Square",
+     "caption": "- `Object()` được gọi sau cùng nhưng xong đầu tiên\n- Vì vậy dòng in của cha luôn đứng trước dòng in của con"
+    }
+   ],
+   "examples": [
+    {
+     "title": "this(...) và super(...) cùng một chuỗi",
+     "lang": "java",
+     "code": "class A {\n    A() { System.out.print(\"A \"); }\n}\nclass B extends A {\n    B() { this(1); System.out.print(\"B \"); }\n    B(int x) { System.out.print(\"Bx \"); }   // ngam goi super()\n}\n// new B();  ->  A Bx B",
+     "explain": "- `B()` chuyển sang `B(int)` bằng `this(1)`, nên chỉ `B(int)` gọi `super()`\n- `A` chỉ chạy một lần"
+    },
+    {
+     "title": "Lỗi thiếu constructor không tham số ở cha",
+     "lang": "java",
+     "code": "class Animal {\n    Animal(String name) { }\n}\nclass Dog extends Animal { }          // LOI: constructor mac dinh tu sinh goi super()\n\nclass Cat extends Animal {\n    Cat() { super(\"cat\"); }          // OK\n}",
+     "explain": "Hai cách sửa:\n- Gọi `super(\"...\")` tường minh\n- Hoặc thêm `Animal()` vào class cha"
+    }
+   ],
+   "pitfalls": [
+    "Đặt `super(...)` sau một lệnh khác: lỗi `call to super must be first statement in constructor` (Java 8–21).",
+    "Thêm constructor có tham số vào class cha mà quên rằng mọi class con đang dựa vào `super()` ngầm:\n- Các class con lập tức lỗi biên dịch",
+    "Nghĩ constructor được kế thừa:\n- `new Square(p1, p2, p3, p4)` lỗi nếu `Square` không tự khai báo constructor 4 tham số",
+    "Constructor `private` ở cha: class con (ở file khác) không gọi được nên không kế thừa được."
+   ],
+   "note": "Thứ tự in:\n- Khi tạo object: cha trước, con sau\n- Với `finalize()` theo slide: con trước, cha sau (khi mỗi `finalize()` gọi `super.finalize()`)"
+  },
+  {
+   "heading": "Thứ tự khởi tạo đầy đủ: static, field, khối khởi tạo (mở rộng)",
+   "points": [
+    "Lần đầu dùng class (tạo object, gọi static method...), JVM khởi tạo class:\n- Class cha trước, rồi class con\n- Chạy static field initializer và khối `static { }` theo thứ tự xuất hiện\n- Việc này chỉ xảy ra MỘT lần",
+    "Mỗi lần `new`:\n- JVM cấp vùng nhớ cho toàn bộ field (cả của các class cha)\n- Với giá trị mặc định (`0`, `false`, `null`)",
+    "Rồi gọi constructor, theo thứ tự:\n- Chạy `super(...)` (đệ quy lên tới `Object`)\n- Chạy field initializer và khối `{ }` của class đó theo thứ tự xuất hiện\n- Cuối cùng là phần còn lại của thân constructor",
+    "Hệ quả: nếu constructor cha gọi một method bị class con override:\n- Method đó chạy khi field của class con vẫn còn giá trị mặc định"
+   ],
+   "diagrams": [
+    {
+     "title": "Thứ tự khi chạy new C() với C extends P",
+     "src": "flowchart TD\n  A[\"Class P, C đã khởi tạo chưa?\"] -->|chưa| B[\"static của P rồi static của C (chỉ 1 lần)\"]\n  A -->|rồi| C\n  B --> C[\"Cấp bộ nhớ, mọi field = giá trị mặc định\"]\n  C --> D[\"Gọi C(): lệnh đầu là super()\"]\n  D --> E[\"P(): Object() rồi field init + khối {} của P, rồi thân P()\"]\n  E --> F[\"Field init + khối {} của C theo thứ tự xuất hiện\"]\n  F --> G[\"Phần còn lại của thân C()\"]",
+     "caption": "- Field initializer của class con chạy SAU khi constructor cha đã xong\n- Static chỉ chạy ở lần dùng class đầu tiên"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Trace thứ tự in",
+     "lang": "java",
+     "code": "class P {\n    static { System.out.print(\"Ps \"); }\n    { System.out.print(\"Pi \"); }\n    P() { System.out.print(\"Pc \"); }\n}\nclass C extends P {\n    static { System.out.print(\"Cs \"); }\n    { System.out.print(\"Ci \"); }\n    C() { System.out.print(\"Cc \"); }\n}\npublic class Test {\n    public static void main(String[] args) {\n        new C();\n        new C();\n    }\n}\n// Ps Cs Pi Pc Ci Cc Pi Pc Ci Cc",
+     "explain": "- Static của P, C chạy một lần ở lần `new` đầu\n- Mỗi lần `new`: khối instance và constructor của P, rồi của C"
+    },
+    {
+     "title": "Gọi method bị override trong constructor cha",
+     "lang": "java",
+     "code": "class A {\n    A() { show(); }\n    void show() { System.out.println(\"A\"); }\n}\nclass B extends A {\n    int x = 5;\n    void show() { System.out.println(\"B \" + x); }\n}\n// new B();  ->  B 0",
+     "explain": "- `show()` được dynamic binding sang `B.show()`\n- Nhưng lúc đó `A()` đang chạy, field initializer `x = 5` của `B` chưa chạy\n- Nên `x` vẫn là 0"
+    }
+   ],
+   "pitfalls": [
+    "Nghĩ khối `{ }` đặt sau constructor trong code thì chạy sau constructor.\n- Mọi khối instance và field initializer chạy trước thân constructor\n- Giữa chúng: theo thứ tự xuất hiện",
+    "Gọi method có thể bị override trong constructor: dễ đọc phải field chưa khởi tạo."
+   ]
+  },
+  {
+   "heading": "Override, overload và hiding (mở rộng)",
+   "points": [
+    "Override: class con viết lại instance method cùng signature (tên + danh sách kiểu tham số) với cha\n- Method được chọn lúc chạy theo kiểu thực của object (dynamic binding)",
+    "Overload: cùng tên nhưng khác danh sách tham số\n- Có thể cùng class hoặc cha-con\n- Được chọn lúc biên dịch theo kiểu khai báo của đối số",
+    "Hiding: static method cùng signature ở class con, hoặc field cùng tên\n- Được chọn lúc biên dịch theo kiểu khai báo của biến\n- Không đa hình",
+    "Không được override:\n- Method `private`: class con viết method cùng tên chỉ là method mới\n- Method `final`",
+    "`super.method()` gọi bản của cha trực tiếp; không có `super.super.method()`.",
+    "Dùng `@Override` để compiler kiểm tra:\n- Nếu thực ra không override gì (sai signature), compiler báo lỗi"
+   ],
+   "tables": [
+    {
+     "title": "So sánh",
+     "head": [
+      "",
+      "Overriding",
+      "Overloading",
+      "Hiding"
+     ],
+     "rows": [
+      [
+       "Áp dụng cho",
+       "Instance method",
+       "Method (cả static và instance)",
+       "Static method, field"
+      ],
+      [
+       "Signature",
+       "Giống hệt",
+       "Khác danh sách tham số",
+       "Giống (method) / cùng tên (field)"
+      ],
+      [
+       "Chọn lúc",
+       "Runtime, theo object thực",
+       "Compile time, theo kiểu đối số",
+       "Compile time, theo kiểu khai báo của biến"
+      ],
+      [
+       "Kiểu trả về",
+       "Giống, hoặc subtype nếu là tham chiếu (covariant)",
+       "Tuỳ ý",
+       "Như override (với static method)"
+      ],
+      [
+       "`@Override`",
+       "Nên dùng",
+       "Gây lỗi nếu gắn vào",
+       "Gây lỗi nếu gắn vào"
+      ]
+     ]
+    },
+    {
+     "title": "Luật override (vi phạm là lỗi biên dịch)",
+     "head": [
+      "Khía cạnh",
+      "Được phép",
+      "Không được phép"
+     ],
+     "rows": [
+      [
+       "Access",
+       "Giữ nguyên hoặc rộng hơn: `protected` → `public`",
+       "Hẹp hơn: `public` → `protected`"
+      ],
+      [
+       "Kiểu trả về",
+       "Nguyên thủy: giống hệt. Tham chiếu: giống hoặc subtype (`Object` → `String`)",
+       "`int` → `long`; `String` → `Object`"
+      ],
+      [
+       "Checked exception",
+       "Không ném, ném ít hơn, ném subclass (`IOException` → `FileNotFoundException`)",
+       "Ném checked exception mới hoặc rộng hơn (`IOException` → `Exception`)"
+      ],
+      [
+       "Unchecked exception",
+       "Thêm tuỳ ý (`RuntimeException`...)",
+       "-"
+      ],
+      [
+       "static / instance",
+       "static che static (hiding)",
+       "Instance override static, hoặc static che instance"
+      ],
+      [
+       "final",
+       "-",
+       "Override method `final`"
+      ]
+     ]
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "Gọi p.m() với P p = new C()",
+     "src": "flowchart TD\n  A[\"Biểu thức p.m(args), P p = new C()\"] --> B[\"Compile time: tìm m trong kiểu khai báo P, chọn overload theo kiểu đối số\"]\n  B --> C{\"m là instance method, không private?\"}\n  C -->|có| D[\"Runtime: chạy bản override trong class thực C\"]\n  C -->|\"không: static hoặc private\"| E[\"Chạy bản của P, đã chốt lúc biên dịch\"]\n  F[\"Truy cập field p.x\"] --> G[\"Luôn theo kiểu khai báo P: field không đa hình\"]",
+     "caption": "Hai bước:\n- Compiler chốt signature dựa vào kiểu khai báo\n- JVM chỉ đổi \"bản cài đặt\" cho instance method bị override"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Field hiding và static hiding",
+     "lang": "java",
+     "code": "class P {\n    String name = \"P\";\n    String get() { return name; }\n    static String kind() { return \"static P\"; }\n}\nclass C extends P {\n    String name = \"C\";\n    String get() { return name; }\n    static String kind() { return \"static C\"; }\n}\nP p = new C();\nSystem.out.println(p.name);        // P   (field theo kieu khai bao)\nSystem.out.println(p.get());       // C   (method override theo object thuc)\nSystem.out.println(((C) p).name);  // C\nSystem.out.println(p.kind());      // static P (static theo kieu khai bao)",
+     "explain": "- Object `C` có HAI field `name`\n- Chỉ instance method mới đa hình"
+    },
+    {
+     "title": "Overload nhầm thành override: equals",
+     "lang": "java",
+     "code": "class Pt {\n    int x;\n    Pt(int x) { this.x = x; }\n    public boolean equals(Pt o) { return x == o.x; }   // overload, KHONG override\n}\nObject a = new Pt(1);\nPt b = new Pt(1);\nPt c = new Pt(1);\nSystem.out.println(a.equals(b));   // false: goi Object.equals(Object)\nSystem.out.println(b.equals(c));   // true:  chon equals(Pt) luc bien dich",
+     "explain": "Gắn `@Override` vào `equals(Pt o)` sẽ bị compiler báo lỗi ngay, giúp phát hiện sai sót."
+    }
+   ],
+   "pitfalls": [
+    "Nghĩ `p.name` với `P p = new C()` lấy field của `C`.\n- Field không override được, chỉ bị che",
+    "Override `void run()` mà thêm `throws Exception`:\n- Lỗi biên dịch vì method cha không khai báo exception đó",
+    "Viết method cùng tên với method `private` của cha rồi nghĩ đã override:\n- Method cha vẫn gọi bản `private` của chính nó"
+   ]
   },
   {
    "heading": "Bài tập Bank Account (thiết kế UML)",
    "points": [
-    "Khách hàng mở tài khoản thường với tên chủ tài khoản, số tài khoản và số dư ban đầu; số dư luôn tối thiểu 50.000 VND.",
-    "Tài khoản thường: deposit (nạp số tiền dương, tăng số dư); withdraw (rút số tiền dương, giảm số dư đúng số tiền rút và thu phí rút 5.000 VND).",
-    "Khách hàng cũng có thể mở tài khoản tiết kiệm (saving account) với lãi suất năm cho trước cùng thông tin chung của mọi tài khoản.",
-    "Lãi hằng tháng = số dư hiện tại x lãi suất năm / 12. Tài khoản tiết kiệm được nạp tiền nhưng không được rút.",
-    "Yêu cầu: vẽ class diagram và cài đặt bằng Java. Gợi ý thiết kế: SavingAccount kế thừa Account (is-a), thêm attribute annualInterestRate và method tính lãi tháng; override withdraw() để không cho rút."
+    "Khách hàng mở tài khoản thường với:\n- Tên chủ tài khoản, số tài khoản và số dư ban đầu\n- Số dư luôn tối thiểu 50.000 VND",
+    "Tài khoản thường:\n- deposit: nạp số tiền dương, tăng số dư\n- withdraw: rút số tiền dương, giảm số dư đúng số tiền rút và thu phí rút 5.000 VND",
+    "Khách hàng cũng có thể mở tài khoản tiết kiệm (saving account):\n- Có lãi suất năm cho trước\n- Cùng thông tin chung của mọi tài khoản",
+    "Tài khoản tiết kiệm:\n- Lãi hằng tháng $= \\dfrac{\\text{balance} \\times \\text{annualRate}}{12}$\n- Được nạp tiền nhưng không được rút",
+    "Yêu cầu: vẽ class diagram và cài đặt bằng Java. Gợi ý thiết kế:\n- `SavingAccount` kế thừa `Account` (is-a)\n- Thêm attribute `annualInterestRate` và method tính lãi tháng\n- Override `withdraw()` để không cho rút"
    ],
-   "mermaid": "classDiagram\n  class Account {\n    -owner : String\n    -number : String\n    -balance : double\n    +deposit(amount)\n    +withdraw(amount)\n  }\n  class SavingAccount {\n    -annualInterestRate : double\n    +monthlyInterest() double\n  }\n  Account <|-- SavingAccount",
-   "note": "Phần thiết kế chi tiết (tên attribute/method) chỉ là gợi ý; đề bài chỉ yêu cầu vẽ class diagram và cài đặt Java theo mô tả."
+   "diagrams": [
+    {
+     "title": "Class diagram gợi ý",
+     "src": "classDiagram\n  class Account {\n    +MIN_BALANCE : double = 50000$\n    +WITHDRAW_FEE : double = 5000$\n    #owner : String\n    #number : String\n    #balance : double\n    +Account(owner, number, initial)\n    +deposit(amount) boolean\n    +withdraw(amount) boolean\n    +getBalance() double\n  }\n  class SavingAccount {\n    -annualInterestRate : double\n    +SavingAccount(owner, number, initial, rate)\n    +monthlyInterest() double\n    +withdraw(amount) boolean\n  }\n  Account <|-- SavingAccount",
+     "caption": "- `#` là `protected` để class con đọc được `balance`\n- Hậu tố `$` trong mermaid đánh dấu static (gạch chân)\n- `SavingAccount` override `withdraw()` để luôn từ chối"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Cài đặt tham khảo",
+     "lang": "java",
+     "code": "public class Account {\n    public static final double MIN_BALANCE = 50000;\n    public static final double WITHDRAW_FEE = 5000;\n    protected String owner;\n    protected String number;\n    protected double balance;\n\n    public Account(String owner, String number, double initial) {\n        if (initial < MIN_BALANCE) throw new IllegalArgumentException(\"So du toi thieu 50000\");\n        this.owner = owner;\n        this.number = number;\n        this.balance = initial;\n    }\n    public boolean deposit(double amount) {\n        if (amount <= 0) return false;\n        balance += amount;\n        return true;\n    }\n    public boolean withdraw(double amount) {\n        if (amount <= 0 || balance - amount - WITHDRAW_FEE < MIN_BALANCE) return false;\n        balance -= amount + WITHDRAW_FEE;\n        return true;\n    }\n    public double getBalance() { return balance; }\n}\n\npublic class SavingAccount extends Account {\n    private double annualInterestRate;\n    public SavingAccount(String owner, String number, double initial, double rate) {\n        super(owner, number, initial);     // bat buoc: Account khong co constructor rong\n        this.annualInterestRate = rate;\n    }\n    public double monthlyInterest() { return balance * annualInterestRate / 12; }\n    @Override\n    public boolean withdraw(double amount) { return false; }   // khong duoc rut\n}",
+     "explain": "Ví dụ: số dư 1.000.000, lãi suất năm $6\\% = 0.06$ thì lãi tháng $= 1000000 \\times 0.06 / 12 = 5000$."
+    }
+   ],
+   "note": "Phần thiết kế chi tiết chỉ là gợi ý; đề bài chỉ yêu cầu vẽ class diagram và cài đặt Java theo mô tả.\n- (Mở rộng) Override `withdraw()` để từ chối là cách đơn giản\n  - Nhưng làm `SavingAccount` không thay thế được hoàn toàn cho `Account` (vi phạm nguyên tắc Liskov)\n- Thiết kế khác: class cha chung không có `withdraw()`, chỉ `CheckingAccount` mới có"
   }
  ],
  "terms": [
@@ -123,15 +549,15 @@
   },
   {
    "term": "extends",
-   "def": "Từ khoá khai báo kế thừa: class Square extends Quadrangle."
+   "def": "Từ khoá khai báo kế thừa: `class Square extends Quadrangle`."
   },
   {
    "term": "protected",
-   "def": "Truy cập được từ chính class, class con và các class cùng package."
+   "def": "Truy cập được từ chính class, class con (kể cả khác package, qua kế thừa) và các class cùng package."
   },
   {
    "term": "super(...)",
-   "def": "Gọi constructor của class cha; phải là lệnh đầu tiên trong constructor con."
+   "def": "Gọi constructor của class cha.\n- Phải là lệnh đầu tiên trong constructor con\n- Compiler tự chèn `super()` nếu không viết"
   },
   {
    "term": "Method overriding",
@@ -143,111 +569,145 @@
   },
   {
    "term": "Class Object",
-   "def": "Gốc cây phân cấp trong java.lang; mọi class không có cha khác mặc định kế thừa trực tiếp Object."
+   "def": "Gốc cây phân cấp trong `java.lang`; mọi class không có cha khác mặc định kế thừa trực tiếp `Object`."
   },
   {
    "term": "Direct / indirect inheritance",
    "def": "Direct: kế thừa trực tiếp cha; indirect: kế thừa gián tiếp tổ tiên qua class trung gian."
+  },
+  {
+   "term": "Composition",
+   "def": "Dạng has-a mạnh: part thuộc riêng whole và cùng vòng đời; UML hình thoi đặc (`*--`)."
+  },
+  {
+   "term": "Association",
+   "def": "Quan hệ \"biết/dùng\" giữa hai class, không phải toàn thể-bộ phận; UML mũi tên thường."
+  },
+  {
+   "term": "this(...)",
+   "def": "Gọi constructor khác trong cùng class; phải là lệnh đầu tiên, không đi cùng `super(...)`."
+  },
+  {
+   "term": "Instance initializer block",
+   "def": "Khối `{ }` trong class, chạy mỗi lần `new`:\n- Sau `super(...)`\n- Trước phần còn lại của thân constructor"
+  },
+  {
+   "term": "Static initializer block",
+   "def": "Khối `static { }`, chạy một lần khi class được khởi tạo; cha trước con."
+  },
+  {
+   "term": "Hiding",
+   "def": "Static method hoặc field ở class con trùng tên với cha; chọn theo kiểu khai báo, không đa hình."
+  },
+  {
+   "term": "Covariant return type",
+   "def": "Method override được trả về subtype của kiểu trả về gốc (từ Java 5), chỉ với kiểu tham chiếu."
+  },
+  {
+   "term": "@Override",
+   "def": "Annotation yêu cầu compiler kiểm tra method thực sự override một method của cha/interface."
   }
  ],
  "examTips": [
-  "Phân biệt has-a (aggregation, hình thoi phía whole) và is-a (inheritance, tam giác rỗng phía cha).",
-  "Thứ tự khởi tạo: member object / class cha trước, class con sau; finalize() thì ngược lại (con trước, cha sau).",
-  "Cha chỉ có constructor có tham số -> constructor con bắt buộc gọi super(args) tường minh ở lệnh đầu tiên, nếu không lỗi cannot find symbol.",
-  "Class con không truy cập trực tiếp được private của cha; dùng protected hoặc getter. Constructor, destructor và = không được kế thừa.",
-  "Class không extends gì thì mặc định extends Object; protected: cùng package + class con (kể cả khác package), không phải class không liên quan ở package khác."
+  "Phân biệt quan hệ trong UML:\n- has-a: aggregation, hình thoi phía whole\n- is-a: inheritance, tam giác rỗng phía cha\n- Hình thoi đặc là composition",
+  "Thứ tự khởi tạo:\n- Static: cha rồi con, một lần\n- Mỗi `new`: constructor cha → field/khối khởi tạo của con → thân constructor con",
+  "Cha chỉ có constructor có tham số:\n- Constructor con bắt buộc gọi `super(args)` tường minh ở lệnh đầu tiên\n- `class Dog extends Animal {}` cũng lỗi",
+  "Truy cập và kế thừa:\n- Class con không truy cập trực tiếp được `private` của cha (kể cả `super.x`)\n  - Dùng `protected` hoặc getter\n- Constructor không được kế thừa",
+  "- Class không `extends` gì thì mặc định `extends Object`\n- `protected`: cùng package + class con (kể cả khác package)\n  - Không phải class không liên quan ở package khác",
+  "Chọn theo kiểu nào:\n- Field và static method: theo kiểu khai báo\n- Instance method override: theo object thực",
+  "Luật override:\n- Access không hẹp hơn\n- Kiểu trả về giống hoặc covariant\n- Không ném checked exception mới/rộng hơn"
  ],
  "quiz": [
   {
-   "q": "Quan hệ giữa Square - Quadrangle và Quadrangle - Point nên mô hình hoá thế nào?",
+   "q": "Quan hệ giữa `Square` - `Quadrangle` và `Quadrangle` - `Point` nên mô hình hoá thế nào?",
    "options": [
-    "Square - Quadrangle: inheritance (is-a); Quadrangle - Point: aggregation (has-a)",
-    "Square - Quadrangle: aggregation; Quadrangle - Point: inheritance",
+    "`Square` - `Quadrangle`: inheritance (is-a); `Quadrangle` - `Point`: aggregation (has-a)",
+    "`Square` - `Quadrangle`: aggregation; `Quadrangle` - `Point`: inheritance",
     "Cả hai đều là inheritance",
     "Cả hai đều là aggregation"
    ],
    "answer": 0,
-   "explain": "Square là một loại Quadrangle (is-a-kind-of) nên dùng kế thừa; Quadrangle có 4 Point (is-a-part-of / has-a) nên dùng aggregation."
+   "explain": "Đáp án A:\n- Square là một loại Quadrangle (is-a-kind-of) → dùng kế thừa\n- Quadrangle có 4 Point (is-a-part-of / has-a) → dùng aggregation"
   },
   {
-   "q": "Đoạn code sau in ra gì khi chạy new C()?\nclass A { A(){ System.out.print(\"A \"); } }\nclass B extends A { B(){ System.out.print(\"B \"); } }\nclass C extends B { C(){ System.out.print(\"C \"); } }",
+   "q": "Đoạn code sau in ra gì khi chạy `new C()`?\n\n```java\nclass A { A() { System.out.print(\"A \"); } }\nclass B extends A { B() { System.out.print(\"B \"); } }\nclass C extends B { C() { System.out.print(\"C \"); } }\n```",
    "options": [
-    "C B A",
-    "A B C",
-    "C",
-    "Lỗi biên dịch vì thiếu super()"
+    "`C B A`",
+    "`A B C`",
+    "`C`",
+    "Lỗi biên dịch vì thiếu `super()`"
    ],
    "answer": 1,
-   "explain": "Mỗi constructor ngầm gọi super() ở dòng đầu, nên chuỗi chạy từ class gốc: A, rồi B, rồi C."
+   "explain": "Kết quả `A B C` vì mỗi constructor ngầm gọi `super()` ở dòng đầu:\n- `C()` gọi `B()`, `B()` gọi `A()`\n- `A()` in trước rồi lần lượt trả về: `A B C`\n- D sai: không lỗi vì compiler tự chèn `super()`"
   },
   {
-   "q": "Đoạn code sau vì sao lỗi biên dịch?\nclass Quadrangle { Quadrangle(Point p1, Point p2, Point p3, Point p4){ ... } }\nclass Square extends Quadrangle {\n  Square(){ System.out.println(\"Child\"); }\n}",
+   "q": "Đoạn code sau vì sao lỗi biên dịch?\n\n```java\nclass Quadrangle {\n    Quadrangle(Point p1, Point p2, Point p3, Point p4) { /* ... */ }\n}\nclass Square extends Quadrangle {\n    Square() { System.out.println(\"Child\"); }\n}\n```",
    "options": [
-    "Square phải được khai báo abstract",
-    "Constructor của Quadrangle bị kế thừa nên trùng với Square()",
-    "Square() ngầm gọi super() nhưng Quadrangle không có constructor không tham số",
-    "Thiếu lệnh import Point"
+    "`Square` phải được khai báo `abstract`",
+    "Constructor của `Quadrangle` bị kế thừa nên trùng với `Square()`",
+    "`Square()` ngầm gọi `super()` nhưng `Quadrangle` không có constructor không tham số",
+    "Thiếu lệnh `import Point`"
    ],
    "answer": 2,
-   "explain": "Khi cha không có constructor mặc định, constructor con phải gọi tường minh super(p1,p2,p3,p4) ở lệnh đầu tiên; nếu không bị lỗi cannot find symbol Quadrangle()."
+   "explain": "`Square()` ngầm gọi `super()` nhưng `Quadrangle` không có constructor không tham số:\n- Khi cha không có constructor không tham số, constructor con phải gọi tường minh `super(p1, p2, p3, p4)` ở lệnh đầu tiên\n- Nếu không, compiler chèn `super()` và báo lỗi\n- B sai: constructor không được kế thừa nên không có chuyện trùng"
   },
   {
-   "q": "Cho class Person { private String name; } và class Employee extends Person { String getDetail(){ return name + \"!\"; } }. Cách sửa hợp lý nhất là gì?",
+   "q": "Cho `class Person { private String name; }` và `class Employee extends Person { String getDetail() { return name + \"!\"; } }`. Cách sửa hợp lý nhất là gì?",
    "options": [
-    "Thêm super() vào đầu getDetail()",
-    "Dùng super.name thay cho name",
-    "Đổi Employee thành implements Person",
-    "Đổi name thành protected (hoặc dùng getName() ở Person)"
+    "Thêm `super()` vào đầu `getDetail()`",
+    "Dùng `super.name` thay cho `name`",
+    "Đổi `Employee` thành `implements Person`",
+    "Đổi `name` thành `protected` (hoặc dùng `getName()` ở `Person`)"
    ],
    "answer": 3,
-   "explain": "name là private nên class con không truy cập trực tiếp được, kể cả qua super.name. protected hoặc getter public mới truy cập được."
+   "explain": "Đổi sang `protected` hoặc dùng getter `public` mới truy cập được:\n- `name` là `private` nên class con không truy cập trực tiếp được\n- B sai: `super.name` cũng không truy cập được\n- A sai: `super()` chỉ dùng trong constructor\n- C sai: `implements` chỉ dùng với interface"
   },
   {
-   "q": "Đoạn code sau in ra gì khi chạy new B(1)?\nclass A {\n  A(){ System.out.print(\"A1 \"); }\n  A(int x){ System.out.print(\"A2 \"); }\n}\nclass B extends A {\n  B(){ super(5); System.out.print(\"B1 \"); }\n  B(int y){ System.out.print(\"B2 \"); }\n}",
+   "q": "Đoạn code sau in ra gì khi chạy `new B(1)`?\n\n```java\nclass A {\n    A() { System.out.print(\"A1 \"); }\n    A(int x) { System.out.print(\"A2 \"); }\n}\nclass B extends A {\n    B() { super(5); System.out.print(\"B1 \"); }\n    B(int y) { System.out.print(\"B2 \"); }\n}\n```",
    "options": [
-    "A2 B2",
-    "A2 B1",
-    "A1 B2",
-    "A1 B1"
+    "`A2 B2`",
+    "`A2 B1`",
+    "`A1 B2`",
+    "`A1 B1`"
    ],
    "answer": 2,
-   "explain": "B(int) không có super(...) tường minh nên ngầm gọi super() = A() in \"A1 \", rồi mới in \"B2 \". Nếu gọi new B() mới ra \"A2 B1\"."
+   "explain": "Kết quả `A1 B2`:\n- `B(int)` không có `super(...)` tường minh nên ngầm gọi `super()` tức `A()`, in `A1 `\n- Rồi mới in `B2 `\n- Tham số `y` không tự truyền lên cha\n- Nếu gọi `new B()` mới ra `A2 B1`"
   },
   {
-   "q": "Một class Dog khai báo không có từ khoá extends. Phát biểu nào đúng?",
+   "q": "Một class `Dog` khai báo không có từ khoá `extends`. Phát biểu nào đúng?",
    "options": [
-    "Dog mặc định là con trực tiếp của class Object trong java.lang",
-    "Dog không có class cha nào",
-    "Dog phải kế thừa từ String",
-    "Dog chỉ có cha khi dùng implements"
+    "`Dog` mặc định là con trực tiếp của class `Object` trong `java.lang`",
+    "`Dog` không có class cha nào",
+    "`Dog` phải kế thừa từ `String`",
+    "`Dog` chỉ có cha khi dùng `implements`"
    ],
    "answer": 0,
-   "explain": "Nếu không khai báo cha, class mặc định extends Object, gốc của cây phân cấp và cung cấp toString(), equals()..."
+   "explain": "Nếu không khai báo cha, class mặc định `extends Object`:\n- `Object` là gốc của cây phân cấp\n- Cung cấp `toString()`, `equals()`..."
   },
   {
-   "q": "Cho C extends B extends A (các class có finalize()). Khi gc thu hồi một object C, thứ tự gọi finalize() là gì?",
+   "q": "Cho `C extends B extends A`, mỗi class override `finalize()` và gọi `super.finalize()` ở cuối method. Khi gc thu hồi một object `C`, thứ tự các thân `finalize()` chạy là gì?",
    "options": [
     "A, rồi B, rồi C",
-    "finalize() của C, rồi B, rồi A",
-    "Chỉ finalize() của C",
+    "`finalize()` của C, rồi B, rồi A",
+    "Chỉ `finalize()` của C",
     "Thứ tự ngẫu nhiên, không liên quan đến cây kế thừa"
    ],
    "answer": 1,
-   "explain": "Theo slide, thứ tự gọi finalize() ngược với thứ tự gọi constructor: class dẫn xuất trước, rồi tới class cha."
+   "explain": "Thứ tự C, rồi B, rồi A: ngược với constructor như slide nói.\n- gc gọi `finalize()` của class thực tế (C)\n- C làm việc của mình rồi gọi `super.finalize()` sang B\n- B gọi sang A\n- Lưu ý: nếu C KHÔNG gọi `super.finalize()` thì chỉ C chạy\n  - Java không tự gọi như destructor C++"
   },
   {
-   "q": "Class Person ở package abc có thành viên protected String name. Class nào KHÔNG truy cập được name trực tiếp?",
+   "q": "Class `Person` ở package `abc` có thành viên `protected String name`. Class nào KHÔNG truy cập được `name` trực tiếp?",
    "options": [
-    "Class Employee extends Person ở package khác",
-    "Class Report ở cùng package abc",
-    "Class Manager extends Person ở cùng package abc",
-    "Class Helper ở package khác, không kế thừa Person"
+    "Class `Employee extends Person` ở package khác",
+    "Class `Report` ở cùng package `abc`",
+    "Class `Manager extends Person` ở cùng package `abc`",
+    "Class `Helper` ở package khác, không kế thừa `Person`"
    ],
    "answer": 3,
-   "explain": "protected cho phép: chính class, class con (cùng hoặc khác package) và các class cùng package. Class không liên quan ở package khác thì không."
+   "explain": "`Helper` (khác package, không kế thừa) không truy cập được. protected cho phép:\n- Chính class\n- Class con (cùng hoặc khác package)\n- Các class cùng package"
   },
   {
-   "q": "Cách biểu diễn đúng trong UML?",
+   "q": "Cách biểu diễn nào đúng trong UML?",
    "options": [
     "Aggregation: hình thoi ở đầu class part; Inheritance: tam giác rỗng ở đầu class con",
     "Aggregation: tam giác rỗng ở đầu class whole; Inheritance: hình thoi ở đầu class cha",
@@ -255,18 +715,260 @@
     "Cả hai đều dùng mũi tên nét đứt"
    ],
    "answer": 2,
-   "explain": "Aggregation dùng diamond ở phía whole (cùng multiplicity); inheritance dùng empty triangle trỏ về class cha."
+   "explain": "Đáp án C:\n- Aggregation dùng diamond ở phía whole (cùng multiplicity)\n- Inheritance dùng empty triangle trỏ về class cha"
   },
   {
-   "q": "Đoạn code sau in ra gì khi chạy new Car()?\nclass Engine { Engine(){ System.out.print(\"Engine \"); } }\nclass Car {\n  Engine e = new Engine();\n  Car(){ System.out.print(\"Car \"); }\n}",
+   "q": "Đoạn code sau in ra gì khi chạy `new Car()`?\n\n```java\nclass Engine { Engine() { System.out.print(\"Engine \"); } }\nclass Car {\n    Engine e = new Engine();\n    Car() { System.out.print(\"Car \"); }\n}\n```",
    "options": [
-    "Car Engine",
-    "Engine Car",
-    "Car",
-    "Engine"
+    "`Car Engine`",
+    "`Engine Car`",
+    "`Car`",
+    "`Engine`"
    ],
    "answer": 1,
-   "explain": "Trong aggregation, member object được khởi tạo trước khi chạy thân constructor của class whole nên in \"Engine \" rồi \"Car \"."
+   "explain": "Kết quả `Engine Car`:\n- Field initializer `e = new Engine()` chạy trước thân constructor `Car()` (sau `super()` ngầm tới `Object`)\n- Nên in `Engine ` rồi `Car `"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass P {\n    static { System.out.print(\"Ps \"); }\n    { System.out.print(\"Pi \"); }\n    P() { System.out.print(\"Pc \"); }\n}\nclass C extends P {\n    static { System.out.print(\"Cs \"); }\n    { System.out.print(\"Ci \"); }\n    C() { System.out.print(\"Cc \"); }\n}\npublic class Test {\n    public static void main(String[] args) {\n        new C();\n        new C();\n    }\n}\n```",
+   "options": [
+    "`Ps Pi Pc Cs Ci Cc Pi Pc Ci Cc`",
+    "`Pi Pc Ci Cc Ps Cs Pi Pc Ci Cc`",
+    "`Ps Cs Pi Pc Ci Cc Ps Cs Pi Pc Ci Cc`",
+    "`Ps Cs Pi Pc Ci Cc Pi Pc Ci Cc`"
+   ],
+   "answer": 3,
+   "explain": "Static chỉ chạy một lần, ở lần `new C()` đầu.\n- Lần `new C()` đầu kích hoạt khởi tạo class: P trước (`Ps`), rồi C (`Cs`)\n- Sau đó tạo object: `C()` gọi `super()`\n  - → khối instance của P (`Pi`) → thân `P()` (`Pc`)\n  - → khối instance của C (`Ci`) → thân `C()` (`Cc`)\n- Lần `new` thứ hai không chạy lại static"
+  },
+  {
+   "q": "Đoạn code sau in ra gì khi chạy `new B()`?\n\n```java\nclass A {\n    A() { show(); }\n    void show() { System.out.println(\"A\"); }\n}\nclass B extends A {\n    int x = 5;\n    void show() { System.out.println(\"B \" + x); }\n}\n```",
+   "options": [
+    "`A`",
+    "`B 5`",
+    "`B 0`",
+    "Lỗi biên dịch: không được gọi method trong constructor"
+   ],
+   "answer": 2,
+   "explain": "Kết quả `B 0`:\n- `B()` (tự sinh) gọi `super()` → `A()` gọi `show()`\n- Object thực là `B` nên chạy `B.show()` (dynamic binding)\n- Lúc này field initializer `x = 5` của B chưa chạy (chạy sau khi `A()` xong)\n- Nên `x` vẫn là giá trị mặc định 0"
+  },
+  {
+   "q": "Đoạn code sau in ra gì khi chạy `new B()`?\n\n```java\nclass A { A() { System.out.print(\"A \"); } }\nclass B extends A {\n    B() { this(1); System.out.print(\"B \"); }\n    B(int x) { System.out.print(\"Bx \"); }\n}\n```",
+   "options": [
+    "`A Bx B`",
+    "`Bx B`",
+    "`A B Bx`",
+    "`A A Bx B`"
+   ],
+   "answer": 0,
+   "explain": "Kết quả `A Bx B`; `A()` chỉ chạy một lần.\n- `B()` bắt đầu bằng `this(1)` nên compiler không chèn `super()` vào `B()`\n- `B(int)` không có `this`/`super` nên được chèn `super()`: in `A `\n- Rồi `B(int)` in `Bx `\n- Quay lại `B()` in `B `"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass P { String name = \"P\"; String get() { return name; } }\nclass C extends P { String name = \"C\"; String get() { return name; } }\n// trong main:\nP p = new C();\nSystem.out.println(p.name + \" \" + p.get() + \" \" + ((C) p).name);\n```",
+   "options": [
+    "`P C C`",
+    "`P P C`",
+    "`C C C`",
+    "`P C P`"
+   ],
+   "answer": 0,
+   "explain": "Kết quả `P C C`:\n- Field không đa hình: `p.name` theo kiểu khai báo `P` nên ra `\"P\"`\n- `get()` được override, chạy theo object thực `C`, trả `name` của C: `\"C\"`\n- Ép sang `C` thì `.name` là field của C: `\"C\"`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass P { static void hi() { System.out.print(\"P \"); } }\nclass C extends P { static void hi() { System.out.print(\"C \"); } }\n// trong main:\nP p = new C();\np.hi();\nC.hi();\n```",
+   "options": [
+    "`C C`",
+    "Lỗi biên dịch: không gọi static method qua biến",
+    "`P P`",
+    "`P C`"
+   ],
+   "answer": 3,
+   "explain": "Kết quả `P C`: static method không override mà bị hiding, được chọn theo kiểu khai báo.\n- `p` có kiểu `P` nên `p.hi()` gọi `P.hi()`\n- `C.hi()` gọi bản của C\n- B sai: gọi static qua biến chỉ bị cảnh báo, không lỗi"
+  },
+  {
+   "q": "Đoạn code sau biên dịch thế nào?\n\n```java\nclass Animal {\n    Animal(String name) { }\n}\nclass Dog extends Animal { }\n```",
+   "options": [
+    "Biên dịch được, compiler tự tạo `Dog()` rỗng",
+    "Lỗi ở `class Animal`: thiếu constructor không tham số",
+    "Chỉ lỗi lúc chạy khi gọi `new Dog()`",
+    "Lỗi ở `class Dog`: constructor mặc định tự sinh `Dog()` gọi `super()` nhưng `Animal()` không tồn tại"
+   ],
+   "answer": 3,
+   "explain": "Lỗi biên dịch tại `Dog`:\n- `Dog` không viết constructor nên compiler sinh `Dog() { super(); }`\n- `Animal` chỉ có `Animal(String)` nên `super()` không khớp\n- B sai: bản thân `Animal` hợp lệ"
+  },
+  {
+   "q": "Biên dịch bằng Java 17, đoạn code sau ra sao?\n\n```java\nclass A { A() { System.out.print(\"A \"); } }\nclass B extends A {\n    B() {\n        System.out.print(\"B \");\n        super();\n    }\n}\n```",
+   "options": [
+    "Lỗi biên dịch: lời gọi `super()` phải là lệnh đầu tiên trong constructor",
+    "Biên dịch được, `new B()` in `B A`",
+    "Biên dịch được, `new B()` in `A B`",
+    "Lỗi lúc chạy"
+   ],
+   "answer": 0,
+   "explain": "Lỗi biên dịch:\n- Từ Java 8 đến 21, `super(...)` (và `this(...)`) chỉ được đặt ở lệnh đầu tiên của constructor\n- Đặt sau là lỗi biên dịch\n- Các bản Java rất mới có nới lỏng quy tắc này, nhưng môn học dùng quy tắc cũ"
+  },
+  {
+   "q": "Cho class cha dưới đây. Method nào trong class con override HỢP LỆ?\n\n```java\nclass P {\n    protected Object get() throws java.io.IOException { return null; }\n}\n```",
+   "options": [
+    "`public String get() { return \"\"; }`",
+    "`private Object get() { return null; }`",
+    "`protected Object get() throws Exception { return null; }`",
+    "`protected int get() { return 0; }`"
+   ],
+   "answer": 0,
+   "explain": "Option A đúng:\n- Access rộng hơn (`protected` → `public`)\n- Kiểu trả về covariant (`String` là subtype của `Object`)\n- Không ném exception nào (ít hơn là được)\nCác option sai:\n- B sai: `private` thu hẹp access\n- C sai: `throws Exception` rộng hơn `IOException`\n- D sai: `int` không tương thích với `Object`"
+  },
+  {
+   "q": "Đoạn code sau biên dịch thế nào?\n\n```java\nclass P { static void m() { } }\nclass C extends P { void m() { } }\n```",
+   "options": [
+    "Biên dịch được, `C.m()` override `P.m()`",
+    "Biên dịch được, `C.m()` che (hide) `P.m()`",
+    "Biên dịch được nhưng lỗi khi gọi `new C().m()`",
+    "Lỗi biên dịch: instance method không thể override static method"
+   ],
+   "answer": 3,
+   "explain": "Lỗi biên dịch: instance method không được trùng signature với static method của cha (`overridden method is static`).\n- Ngược lại, static method trùng instance method của cha cũng lỗi\n- Chỉ static với static mới là hiding hợp lệ"
+  },
+  {
+   "q": "Dòng nào gây lỗi biên dịch?\n\n```java\npackage a;\npublic class P { protected int v = 1; }\n\npackage b;\nimport a.P;\npublic class C extends P {\n    void test(P p, C c) {\n        System.out.println(v);     // (1)\n        System.out.println(c.v);   // (2)\n        System.out.println(p.v);   // (3)\n    }\n}\n```",
+   "options": [
+    "(1)",
+    "(2)",
+    "(3)",
+    "Không dòng nào"
+   ],
+   "answer": 2,
+   "explain": "Dòng (3) lỗi. Ở package khác, class con chỉ truy cập `protected` qua `this` hoặc reference có kiểu là chính nó (hoặc con của nó):\n- (1) là `this.v`: hợp lệ\n- (2) qua `C`: hợp lệ\n- (3) qua reference kiểu `P`: lỗi `v has protected access in P`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass Pt {\n    int x;\n    Pt(int x) { this.x = x; }\n    public boolean equals(Pt o) { return x == o.x; }\n}\n// trong main:\nObject a = new Pt(1);\nPt b = new Pt(1);\nPt c = new Pt(1);\nSystem.out.println(a.equals(b) + \" \" + b.equals(c));\n```",
+   "options": [
+    "`true true`",
+    "`false true`",
+    "`false false`",
+    "`true false`"
+   ],
+   "answer": 1,
+   "explain": "Kết quả `false true`, vì `equals(Pt)` là overload, không override `equals(Object)`.\n- `a` có kiểu khai báo `Object` nên compiler chọn `equals(Object)`\n  - Lúc chạy `Pt` không override nó nên dùng bản của `Object` so reference: `false`\n- `b.equals(c)`: kiểu khai báo `Pt`, compiler chọn `equals(Pt)` cụ thể hơn: `true`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì khi chạy `new C().call();`?\n\n```java\nclass P {\n    private void hello() { System.out.println(\"P\"); }\n    void call() { hello(); }\n}\nclass C extends P {\n    void hello() { System.out.println(\"C\"); }\n}\n```",
+   "options": [
+    "`P`",
+    "`C`",
+    "Lỗi biên dịch: `C` thu hẹp/đổi access của `hello()`",
+    "Lỗi biên dịch: không gọi được `call()`"
+   ],
+   "answer": 0,
+   "explain": "In `P`, vì method `private` không được kế thừa nên không thể override.\n- `C.hello()` là method mới, không liên quan\n- Trong `P.call()`, lời gọi `hello()` gắn cố định với `P.hello()` nên in `P`\n- C sai: không có lỗi access vì không phải override"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass P {\n    String who() { return \"P\"; }\n    String show() { return who(); }\n}\nclass C extends P {\n    String who() { return \"C\"; }\n    String show() { return super.show() + who(); }\n}\n// trong main:\nSystem.out.println(new C().show());\n```",
+   "options": [
+    "`PC`",
+    "`PP`",
+    "`CC`",
+    "`CP`"
+   ],
+   "answer": 2,
+   "explain": "Kết quả `CC`: `super` chỉ đổi method được gọi trực tiếp, không đổi các lời gọi bên trong.\n- `C.show()` gọi `super.show()` tức thân của `P.show()`\n- Trong đó `who()` vẫn là lời gọi ảo trên object `C` nên trả `\"C\"`\n- Sau đó cộng `who()` của C: `\"C\"`"
+  },
+  {
+   "q": "Đoạn code sau nên được mô hình hoá UML thế nào?\n\n```java\nclass Engine { }\nclass Car {\n    private final Engine engine;\n    Car() { engine = new Engine(); }\n}\nclass Player { }\nclass Team {\n    private java.util.List<Player> players = new java.util.ArrayList<>();\n    void add(Player p) { players.add(p); }\n}\n```",
+   "options": [
+    "`Car o-- Engine` và `Team *-- Player`",
+    "`Car <|-- Engine` và `Team <|-- Player`",
+    "Cả hai là inheritance vì đều dùng `new`",
+    "`Car *-- Engine` (composition) và `Team o-- Player` (aggregation)"
+   ],
+   "answer": 3,
+   "explain": "Đáp án D:\n- `Car` tự tạo `Engine` riêng, không chia sẻ ra ngoài: composition (hình thoi đặc)\n- `Player` được tạo bên ngoài và đưa vào `Team`, có thể tồn tại độc lập: aggregation (hình thoi rỗng)\n- B, C sai: không có `extends` nên không phải inheritance"
+  },
+  {
+   "q": "Trong UML (cú pháp mermaid), `Order *-- OrderLine` nghĩa là gì?",
+   "options": [
+    "`OrderLine` là class cha của `Order`",
+    "Hình thoi đặc ở phía `Order`: composition, `OrderLine` là phần riêng của `Order` và không sống độc lập",
+    "Hình thoi rỗng ở phía `OrderLine`: aggregation",
+    "`Order` implements `OrderLine`"
+   ],
+   "answer": 1,
+   "explain": "`*--` vẽ hình thoi đặc ở đầu bên trái (whole): composition. Các ký hiệu khác:\n- Hình thoi rỗng là `o--`\n- Kế thừa là `<|--`\n- Implements là `<|..`"
+  },
+  {
+   "q": "`new T().a` có giá trị bao nhiêu?\n\n```java\nclass T {\n    int a = 1;\n    { a = a * 10; }\n    T() { a = a + 5; }\n    { a = a + 2; }\n}\n```",
+   "options": [
+    "`17`",
+    "`15`",
+    "`12`",
+    "`32`"
+   ],
+   "answer": 0,
+   "explain": "Kết quả 17. Field initializer và các khối `{ }` chạy theo thứ tự xuất hiện, TRƯỚC thân constructor, bất kể khối nằm sau constructor trong code:\n- `a = 1`\n- → `a = 10`\n- → `a = 12`\n- → thân constructor: `a = 17`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì khi chạy `new Car()`?\n\n```java\nclass Engine { Engine() { System.out.print(\"E \"); } }\nclass Vehicle { Vehicle() { System.out.print(\"V \"); } }\nclass Car extends Vehicle {\n    Engine e = new Engine();\n    Car() { System.out.print(\"C \"); }\n}\n```",
+   "options": [
+    "`E V C`",
+    "`V C E`",
+    "`V E C`",
+    "`E C V`"
+   ],
+   "answer": 2,
+   "explain": "Kết quả `V E C`:\n- `Car()` trước hết gọi `super()` → `Vehicle()` in `V `\n- Sau khi constructor cha xong mới chạy field initializer của `Car`: `new Engine()` in `E `\n- Cuối cùng là thân `Car()`: `C `"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nclass P { void f(int x) { System.out.print(\"P-int \"); } }\nclass C extends P { void f(double x) { System.out.print(\"C-double \"); } }\n// trong main:\nC c = new C();\nc.f(5);\nc.f(5.0);\nP p = c;\np.f(5);\n```",
+   "options": [
+    "`C-double C-double C-double`",
+    "`P-int C-double C-double`",
+    "`C-double C-double P-int`",
+    "`P-int C-double P-int`"
+   ],
+   "answer": 3,
+   "explain": "Kết quả `P-int C-double P-int`. `f(double)` khác tham số nên là overload, không override.\n- `c.f(5)`: `C` có cả `f(int)` (kế thừa) và `f(double)`\n  - `f(int)` khớp chính xác nên được chọn: `P-int`\n- `c.f(5.0)` chỉ khớp `f(double)`\n- `p.f(5)`: kiểu khai báo `P` chỉ có `f(int)`, và nó không bị override: `P-int`"
+  },
+  {
+   "q": "Dòng nào gây lỗi biên dịch?\n\n```java\nclass A { void hi() { System.out.print(\"A\"); } }\nclass B extends A { void hi() { System.out.print(\"B\"); } }\nclass C extends B {\n    void hi() {\n        super.hi();        // (1)\n        ((A) this).hi();   // (2)\n        super.super.hi();  // (3)\n    }\n}\n```",
+   "options": [
+    "(1)",
+    "(2)",
+    "(3)",
+    "Không dòng nào"
+   ],
+   "answer": 2,
+   "explain": "Dòng (3) lỗi: Java không có cú pháp `super.super`.\n- (1) gọi `B.hi()` hợp lệ\n- (2) biên dịch được nhưng vì dynamic binding vẫn gọi `C.hi()`\n  - Tức đệ quy vô hạn, sẽ ném `StackOverflowError` khi chạy\n  - Không phải cách gọi bản của A"
+  },
+  {
+   "q": "Những dòng nào gây lỗi biên dịch?\n\n```java\nfinal class Money { }\nclass Coin extends Money { }        // (1)\nclass Base { final void pay() { } }\nclass Sub extends Base {\n    void pay(int x) { }               // (2)\n    void pay() { }                    // (3)\n}\n```",
+   "options": [
+    "Chỉ (1)",
+    "(1) và (3)",
+    "(1), (2) và (3)",
+    "Chỉ (3)"
+   ],
+   "answer": 1,
+   "explain": "Đáp án (1) và (3):\n- (1): không thể kế thừa class `final`\n- (3): không thể override method `final`\n- (2) khác danh sách tham số nên là overload hợp lệ, `final` không cấm overload"
+  },
+  {
+   "q": "`Person` có `private String name;` (kèm getter `public`) và `Employee extends Person`. Phát biểu nào đúng?",
+   "options": [
+    "Object `Employee` không có vùng nhớ cho `name` vì `private` không được kế thừa",
+    "Object `Employee` vẫn chứa field `name` nhưng code trong `Employee` không gọi tên trực tiếp được; phải dùng `getName()`",
+    "Code trong `Employee` truy cập được bằng `super.name`",
+    "Code trong `Employee` truy cập được nếu `Employee` cùng package với `Person`"
+   ],
+   "answer": 1,
+   "explain": "Đáp án B: mọi field của các class cha đều có trong object con (constructor cha khởi tạo chúng).\n- `private` chỉ giới hạn việc gọi tên ở mức mã nguồn\n- Chỉ code bên trong `Person` mới dùng được\n- C, D sai: kể cả cùng package hay qua `super` cũng không được"
+  },
+  {
+   "q": "Đoạn code sau biên dịch thế nào?\n\n```java\nclass Task {\n    void run() { }\n}\nclass IoTask extends Task {\n    void run() throws java.io.IOException { }\n}\n```",
+   "options": [
+    "Biên dịch được vì `IOException` là exception phổ biến",
+    "Lỗi biên dịch: method override không được ném checked exception mà method gốc không khai báo",
+    "Biên dịch được, đây là overload",
+    "Lỗi biên dịch: phải đổi thành `public void run()`"
+   ],
+   "answer": 1,
+   "explain": "Lỗi biên dịch: `IOException` là checked exception; method gốc `run()` không khai báo nó nên bản override không được thêm.\n- Ném `RuntimeException` (unchecked) thì được\n- C sai: cùng tham số nên đây là override, không phải overload\n- D sai: access giữ nguyên default là hợp lệ"
   }
  ]
 }

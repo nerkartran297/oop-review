@@ -2,124 +2,824 @@
  "id": "02-1",
  "title": "Java Basics",
  "tagline": "Cú pháp Java cơ bản: identifier, kiểu dữ liệu, toán tử, cấu trúc điều khiển và mảng.",
- "summary": "Bài này trình bày nền tảng cú pháp Java gồm 5 phần: Identifiers (quy tắc và quy ước đặt tên), Data Types (primitive và reference, literal, ép kiểu), Operators (độ ưu tiên), Control Statements (if-else, switch-case, while, do-while, for, break, continue) và Arrays (một chiều, nhiều chiều). Java là ngôn ngữ strong-type: ép kiểu mở rộng tự động, ép kiểu thu hẹp phải khai báo tường minh. Biến phải được khởi tạo trước khi dùng; mảng và biến thành viên có giá trị mặc định theo kiểu. Slide có nhiều đoạn code ví dụ nhỏ dễ ra thi (casting, do-while, break/continue có nhãn).",
+ "summary": "Bài này trình bày nền tảng cú pháp Java, gồm 5 phần:\n- Identifiers: quy tắc và quy ước đặt tên\n- Data Types: 8 kiểu primitive và kiểu reference, literal, ép kiểu\n- Operators: độ ưu tiên, các bẫy số học\n- Control Statements: `if-else`, `switch-case`, `while`, `do-while`, `for`, `break`, `continue`\n- Arrays: một chiều, nhiều chiều\n\nÝ chính cần nhớ:\n- Java là ngôn ngữ strong-type:\n  - Ép kiểu mở rộng (widening) tự động\n  - Ép kiểu thu hẹp (narrowing) phải viết tường minh\n- Biến local phải được khởi tạo trước khi dùng; phần tử mảng và field có giá trị mặc định theo kiểu\n- Các phần (mở rộng) bổ sung kiến thức hay ra thi:\n  - Overflow, chia số nguyên, `%` với số âm\n  - `++` tiền tố/hậu tố, compound assignment, short-circuit\n  - `String ==` vs `equals`, mô hình bộ nhớ của mảng",
  "sections": [
   {
    "heading": "1. Identifiers: quy tắc, quy ước đặt tên và keyword",
    "points": [
     "Identifier là tập ký tự đại diện cho biến, method, class và nhãn (label).",
-    "Quy tắc: ký tự có thể là chữ số, chữ cái, '$' hoặc '_'; KHÔNG được bắt đầu bằng số; KHÔNG trùng keyword; phân biệt hoa/thường (Yourname, yourname, YourName, yourName là 4 identifier khác nhau).",
-    "Quy ước (convention): Package - toàn bộ chữ thường (theexample); Class - chữ cái đầu mỗi từ viết hoa (TheExample); Method/field - bắt đầu chữ thường, chữ cái đầu các từ sau viết hoa (theExample); Constants - toàn bộ chữ hoa (THE_EXAMPLE).",
-    "Literals: null, true, false.",
-    "Keywords: abstract, assert, boolean, break, byte, case, catch, char, class, continue, default, do, double, else, extends, final, finally, float, for, if, implements, import, instanceof, int, interface, long, native, new, package, private, protected, public, return, short, static, strictfp, super, switch, synchronized, this, throw, throws, transient, try, void, volatile, while.",
-    "Reserved for future use (slide liệt kê): const, goto, ... (byvalue, cast, future, generic, inner, operator, outer, rest, var)."
+    "Quy tắc (bắt buộc):\n- Ký tự có thể là chữ cái, chữ số, `$` hoặc `_`\n- KHÔNG được bắt đầu bằng số\n- KHÔNG trùng keyword hoặc literal (`true`, `false`, `null`)\n- Phân biệt hoa/thường: `Yourname`, `yourname`, `YourName`, `yourName` là 4 identifier khác nhau",
+    "Quy ước (convention):\n- Package: toàn bộ chữ thường (`theexample`)\n- Class: chữ cái đầu mỗi từ viết hoa (`TheExample`)\n- Method/field: bắt đầu chữ thường, chữ cái đầu các từ sau viết hoa (`theExample`)\n- Constants: toàn bộ chữ hoa, nối bằng `_` (`THE_EXAMPLE`)",
+    "Literals: `null`, `true`, `false`.\n- Không phải keyword nhưng cũng không dùng làm identifier được",
+    "Keywords:\n- `abstract`, `assert`, `boolean`, `break`, `byte`, `case`, `catch`, `char`, `class`, `continue`\n- `default`, `do`, `double`, `else`, `enum`, `extends`, `final`, `finally`, `float`, `for`\n- `if`, `implements`, `import`, `instanceof`, `int`, `interface`, `long`, `native`, `new`, `package`\n- `private`, `protected`, `public`, `return`, `short`, `static`, `strictfp`, `super`, `switch`, `synchronized`\n- `this`, `throw`, `throws`, `transient`, `try`, `void`, `volatile`, `while`.",
+    "Reserved for future use (slide liệt kê):\n- `const`, `goto` (là keyword nhưng không dùng)\n- ... (`byvalue`, `cast`, `future`, `generic`, `inner`, `operator`, `outer`, `rest`, `var`)"
    ],
+   "table": {
+    "title": "Identifier hợp lệ hay không?",
+    "head": [
+     "Identifier",
+     "Hợp lệ?",
+     "Lý do"
+    ],
+    "rows": [
+     [
+      "`myVar`, `_count`, `MAX_SIZE`",
+      "Có",
+      "Chỉ gồm chữ, số, `_`, không bắt đầu bằng số"
+     ],
+     [
+      "`my$var`, `$price`",
+      "Có",
+      "`$` được phép (thường chỉ dùng trong code sinh tự động)"
+     ],
+     [
+      "`True`, `Null`",
+      "Có",
+      "Phân biệt hoa/thường: `True` khác literal `true`"
+     ],
+     [
+      "`2ndPlayer`",
+      "Không",
+      "Bắt đầu bằng chữ số"
+     ],
+     [
+      "`my-var`, `my var`",
+      "Không",
+      "`-` là toán tử trừ, dấu cách tách token"
+     ],
+     [
+      "`class`, `int`, `goto`",
+      "Không",
+      "Là keyword (kể cả keyword không dùng như `goto`)"
+     ],
+     [
+      "`null`, `true`",
+      "Không",
+      "Là literal"
+     ],
+     [
+      "`_`",
+      "Java 8: được (có cảnh báo); Java 9+: không",
+      "Từ Java 9, `_` một mình là keyword"
+     ]
+    ]
+   },
    "code": "package theexample;          // package: chữ thường\nclass TheExample {           // class: UpperCamelCase\n    int theExample;          // field/method: lowerCamelCase\n    static final int THE_EXAMPLE = 1; // constant: UPPER_CASE\n}",
-   "note": "Quy tắc (rules - bắt buộc) khác với convention (quy ước - nên theo). Tên bắt đầu bằng số hoặc trùng keyword là lỗi biên dịch."
+   "pitfalls": [
+    "Nhầm quy tắc với quy ước:\n- `int Total;` vẫn biên dịch được (chỉ trái convention)\n- `int 1total;` là lỗi biên dịch",
+    "Danh sách keyword của slide thiếu `enum` (keyword từ Java 5).\n- Ngược lại `var` (Java 10+) KHÔNG phải keyword mà là reserved type name:\n  - `var x = 5;` hợp lệ\n  - `int var = 1;` vẫn biên dịch được\n- Các từ `byvalue`, `cast`, `future`... chỉ là danh sách cũ, Java hiện đại không còn giữ chỗ"
+   ],
+   "note": "Phân biệt:\n- Quy tắc (rules) là bắt buộc; convention (quy ước) là nên theo\n- Tên bắt đầu bằng số hoặc trùng keyword là lỗi biên dịch"
   },
   {
    "heading": "2. Primitive data types",
    "points": [
-    "Mỗi biến phải được khai báo với một kiểu dữ liệu. Có 2 nhóm: Primitive và Reference (Array, Object).",
-    "Primitive chứa một giá trị đơn; kích thước và định dạng phù hợp với kiểu. Slide chia 4 nhóm: integer, floating point, character, boolean.",
-    "Integer (có dấu, mặc định 0): byte 1 byte (-2^7 đến 2^7-1); short 2 bytes (-2^15 đến 2^15-1); int 4 bytes (-2^31 đến 2^31-1); long 8 bytes (-2^63 đến 2^63-1).",
-    "Real (mặc định 0.0): float 4 bytes (khoảng ±1.4e-45 đến ±3.4e38); double 8 bytes (khoảng ±4.9e-324 đến ±1.8e308).",
-    "char: ký tự Unicode không dấu (unsigned), 2 bytes (\\u0000 đến \\uFFFF), đặt trong hai dấu nháy đơn; gán bằng số hexa (char uni = '\\u05D0';) hoặc ký tự (char a = 'A';); mặc định \\u0000.",
-    "boolean: chỉ nhận true hoặc false; không thể dùng giá trị int thay cho boolean; mặc định false."
+    "Mỗi biến phải được khai báo với một kiểu dữ liệu. Có 2 nhóm:\n- Primitive\n- Reference (Array, Object)",
+    "Primitive chứa trực tiếp một giá trị đơn.\n- Kích thước và định dạng cố định, không phụ thuộc máy (khác C/C++)\n- Slide chia 4 nhóm: integer, floating point, character, boolean - gồm 8 kiểu",
+    "Integer (có dấu, mặc định 0):\n- `byte` 1 byte: $-2^{7}$ đến $2^{7}-1$\n- `short` 2 bytes: $-2^{15}$ đến $2^{15}-1$\n- `int` 4 bytes: $-2^{31}$ đến $2^{31}-1$\n- `long` 8 bytes: $-2^{63}$ đến $2^{63}-1$",
+    "Real (mặc định 0.0):\n- `float` 4 bytes: khoảng $\\pm 1.4 \\times 10^{-45}$ đến $\\pm 3.4 \\times 10^{38}$\n- `double` 8 bytes: khoảng $\\pm 4.9 \\times 10^{-324}$ đến $\\pm 1.8 \\times 10^{308}$",
+    "`char`: ký tự Unicode không dấu (unsigned), 2 bytes.\n- Phạm vi `'\\u0000'` đến `'\\uFFFF'`, tức $0$ đến $2^{16}-1 = 65535$\n- Đặt trong hai dấu nháy đơn\n- Gán bằng mã hexa (`char uni = '\\u05D0';`) hoặc ký tự (`char a = 'A';`)\n- Mặc định `'\\u0000'`",
+    "`boolean`: chỉ nhận `true` hoặc `false`.\n- Không thể dùng giá trị `int` thay cho `boolean` (khác C)\n- Mặc định `false`",
+    "Giá trị mặc định chỉ áp dụng cho field và phần tử mảng.\n- Biến local KHÔNG có giá trị mặc định (xem mục 6)"
    ],
-   "code": "char uni = '\\u05D0';   // gán bằng mã Unicode hexa\nchar a = 'A';          // gán bằng ký tự",
-   "note": "Slide ghi 'Java has 4 primitive data types' theo 4 nhóm (integer, float, char, boolean); thực tế có 8 kiểu: byte, short, int, long, float, double, char, boolean."
+   "table": {
+    "title": "Bảng 8 kiểu primitive",
+    "head": [
+     "Kiểu",
+     "Kích thước",
+     "Phạm vi",
+     "Mặc định",
+     "Literal ví dụ"
+    ],
+    "rows": [
+     [
+      "`byte`",
+      "8 bit",
+      "$-2^{7}$ đến $2^{7}-1$ (-128 đến 127)",
+      "`0`",
+      "`byte b = 100;`"
+     ],
+     [
+      "`short`",
+      "16 bit",
+      "$-2^{15}$ đến $2^{15}-1$ (-32768 đến 32767)",
+      "`0`",
+      "`short s = 30000;`"
+     ],
+     [
+      "`int`",
+      "32 bit",
+      "$-2^{31}$ đến $2^{31}-1$ (khoảng $\\pm 2.1 \\times 10^{9}$)",
+      "`0`",
+      "`42`, `032`, `0x1A`, `0b1010`, `1_000_000`"
+     ],
+     [
+      "`long`",
+      "64 bit",
+      "$-2^{63}$ đến $2^{63}-1$ (khoảng $\\pm 9.2 \\times 10^{18}$)",
+      "`0L`",
+      "`26L`, `3000000000L`"
+     ],
+     [
+      "`float`",
+      "32 bit (IEEE 754)",
+      "khoảng $\\pm 3.4 \\times 10^{38}$, 6-7 chữ số có nghĩa",
+      "`0.0f`",
+      "`7.1f`, `1e3f`"
+     ],
+     [
+      "`double`",
+      "64 bit (IEEE 754)",
+      "khoảng $\\pm 1.8 \\times 10^{308}$, 15-16 chữ số có nghĩa",
+      "`0.0d`",
+      "`7.1`, `7.1d`, `7.1e2`"
+     ],
+     [
+      "`char`",
+      "16 bit, không dấu",
+      "`'\\u0000'` đến `'\\uFFFF'` ($0$ đến $65535$)",
+      "`'\\u0000'`",
+      "`'A'`, `'\\n'`, `'\\u05D0'`, `65`"
+     ],
+     [
+      "`boolean`",
+      "JVM không quy định",
+      "`true` hoặc `false`",
+      "`false`",
+      "`true`, `false`"
+     ]
+    ]
+   },
+   "code": "char uni = '\\u05D0';   // gán bằng mã Unicode hexa\nchar a = 'A';          // gán bằng ký tự\nchar b = 66;           // OK: hằng int nằm trong phạm vi char -> 'B'\nlong big = 3000000000L; // cần hậu tố L: 3000000000 vượt phạm vi int\nboolean ok = true;\n// boolean bad = 1;    // lỗi biên dịch: int không thay cho boolean",
+   "diagrams": [
+    {
+     "title": "Phân loại kiểu dữ liệu trong Java",
+     "src": "flowchart TD\n  T[\"Kiểu dữ liệu Java\"] --> P[\"Primitive - 8 kiểu<br/>biến chứa trực tiếp giá trị\"]\n  T --> R[\"Reference<br/>biến chứa tham chiếu tới object\"]\n  P --> N[\"Numeric\"]\n  P --> BO[\"boolean\"]\n  N --> IN[\"Integral<br/>byte, short, int, long, char\"]\n  N --> FP[\"Floating point<br/>float, double\"]\n  R --> CL[\"Class, gồm cả enum<br/>String, Scanner, ...\"]\n  R --> IF[\"Interface\"]\n  R --> AR[\"Array<br/>int[], String[][]\"]",
+     "caption": "Lưu ý:\n- Theo đặc tả Java, `char` thuộc nhóm integral (số nguyên không dấu) nên tham gia được phép toán số học\n- `String` là class (reference), không phải primitive"
+    }
+   ],
+   "note": "Slide ghi 'Java has 4 primitive data types' theo 4 nhóm (integer, float, char, boolean).\n- Thực tế có 8 kiểu: `byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`"
   },
   {
    "heading": "3. Literals và escape sequence",
    "points": [
-    "5 loại literal: integer (7), floating point (7.0f), boolean (true), character ('A'), string (\"A\").",
-    "Integer literal: bát phân (octal) bắt đầu bằng 0 (032 = 26 thập phân); thập lục phân (hex) bắt đầu bằng 0x (0x1A = 26); hậu tố L cho kiểu long (26L). Chữ hoa/thường trong hex như nhau: 0x1a, 0x1A, 0X1a, 0X1A đều bằng 26.",
-    "Real literal: hậu tố f/F cho float (7.1f); d/D cho double (7.1D); e/E cho dạng khoa học (7.1e2); giá trị không có hậu tố mặc định là double (7.1 giống 7.1d).",
-    "Character nằm giữa 2 dấu nháy đơn ('a', 'A', '\\uffff'); String nằm giữa 2 dấu nháy kép (\"Hello world\").",
-    "Escape sequence: \\b backspace, \\f form feed, \\n newline, \\r return (về đầu dòng), \\t tab; hiển thị ký tự đặc biệt: \\\" nháy kép, \\' nháy đơn, \\\\ dấu gạch chéo ngược."
+    "5 loại literal:\n- integer (`7`)\n- floating point (`7.0f`)\n- boolean (`true`)\n- character (`'A'`)\n- string (`\"A\"`)",
+    "Integer literal:\n- Bát phân (octal) bắt đầu bằng `0`: `032` = $3 \\cdot 8 + 2 = 26$\n- Thập lục phân (hex) bắt đầu bằng `0x`: `0x1A` = $1 \\cdot 16 + 10 = 26$\n  - Chữ hoa/thường như nhau: `0x1a`, `0x1A`, `0X1a`, `0X1A` đều bằng 26\n- Hậu tố `L` cho kiểu `long` (`26L`)",
+    "(mở rộng) Java 7+:\n- Nhị phân bắt đầu bằng `0b` (`0b11010` = 26)\n- Cho phép dấu `_` giữa các chữ số (`1_000_000`)",
+    "Integer literal không hậu tố có kiểu `int`:\n- `long x = 3000000000;` là lỗi biên dịch (integer number too large) dù `long` chứa được\n- Phải viết `3000000000L`\n- Nên dùng `L` hoa vì `l` thường dễ nhầm với số 1",
+    "Real literal:\n- Hậu tố `f`/`F` cho `float` (`7.1f`)\n- Hậu tố `d`/`D` cho `double` (`7.1D`)\n- `e`/`E` cho dạng khoa học (`7.1e2` = 710.0)\n- Không có hậu tố thì mặc định là `double` (`7.1` giống `7.1d`)",
+    "Character và String:\n- Character nằm giữa 2 dấu nháy đơn (`'a'`, `'A'`, `'\\uffff'`)\n- String nằm giữa 2 dấu nháy kép (`\"Hello world\"`)\n- `'AB'` là lỗi (char chỉ chứa 1 ký tự)\n- `char c = \"A\";` là lỗi (String không gán được cho char)"
    ],
-   "note": "Số bắt đầu bằng 0 là hệ bát phân: 032 = 26, không phải 32. Số thực không có hậu tố là double, nên float f = 12.35; là lỗi (cần 12.35f)."
+   "table": {
+    "title": "Escape sequence",
+    "head": [
+     "Escape",
+     "Ý nghĩa"
+    ],
+    "rows": [
+     [
+      "`\\b`",
+      "backspace"
+     ],
+     [
+      "`\\f`",
+      "form feed (sang trang)"
+     ],
+     [
+      "`\\n`",
+      "newline (xuống dòng)"
+     ],
+     [
+      "`\\r`",
+      "return (về đầu dòng)"
+     ],
+     [
+      "`\\t`",
+      "tab"
+     ],
+     [
+      "`\\\"`",
+      "dấu nháy kép trong String"
+     ],
+     [
+      "`\\'`",
+      "dấu nháy đơn trong char"
+     ],
+     [
+      "`\\\\`",
+      "dấu gạch chéo ngược"
+     ],
+     [
+      "`\\uXXXX`",
+      "ký tự Unicode theo mã hexa 4 chữ số"
+     ]
+    ]
+   },
+   "examples": [
+    {
+     "title": "Các dạng integer literal cùng giá trị 26",
+     "code": "int a = 26;        // thập phân\nint b = 032;       // bát phân: 3*8 + 2 = 26\nint c = 0x1A;      // hex: 1*16 + 10 = 26\nint d = 0b11010;   // nhị phân (Java 7+): 16 + 8 + 2 = 26\nSystem.out.println(a == b && b == c && c == d);   // true\n// int e = 08;     // lỗi biên dịch: 8 không phải chữ số bát phân",
+     "explain": "Bẫy hay thi: số có số 0 đứng đầu là bát phân, nên `032` không phải 32."
+    },
+    {
+     "title": "Escape sequence khi in",
+     "code": "System.out.println(\"Tab:\\tX\");          // Tab:    X\nSystem.out.println(\"Nói \\\"Xin chào\\\"\"); // Nói \"Xin chào\"\nSystem.out.println(\"C:\\\\temp\");         // C:\\temp\nchar q = '\\'';                           // ký tự nháy đơn"
+    }
+   ],
+   "pitfalls": [
+    "`float f = 12.35;` lỗi vì `12.35` là `double`.\n- Phải viết `12.35f` hoặc `(float) 12.35`",
+    "`long l = 2147483648;` lỗi biên dịch:\n- Literal không hậu tố là `int`\n- `2147483648` = $2^{31}$ vượt `Integer.MAX_VALUE`"
+   ],
+   "note": "Hai bẫy literal:\n- Số bắt đầu bằng `0` là hệ bát phân: `032` = 26, không phải 32\n- Số thực không có hậu tố là `double`, nên `float f = 12.35;` là lỗi (cần `12.35f`)"
   },
   {
-   "heading": "4. Casting (ép kiểu)",
+   "heading": "4. Casting (ép kiểu): widening và narrowing",
    "points": [
-    "Java là strong-type language: gán sai kiểu có thể gây lỗi biên dịch hoặc exception trong JVM.",
-    "Ép kiểu tự động (implicit/widening) khi không mất thông tin: byte -> short -> int -> long -> float -> double.",
-    "Ép kiểu sang kiểu hẹp hơn (narrowing) phải làm tường minh (explicit cast) vì có nguy cơ giảm độ chính xác.",
-    "a = b + c với int a, b và short c là hợp lệ; e = (short)d phải ép tường minh; f = g (double <- long) hợp lệ; g = f (long <- double) là lỗi."
+    "Java là strong-type language: gán sai kiểu có thể gây\n- Lỗi biên dịch, hoặc\n- Exception trong JVM",
+    "Ép kiểu tự động (implicit/widening) khi chuyển sang kiểu rộng hơn:\n- `byte` → `short` → `int` → `long` → `float` → `double`\n- `char` → `int` (rồi đi tiếp như trên)",
+    "Widening không bao giờ làm mất độ lớn (magnitude), nhưng có thể mất độ chính xác ở các chữ số cuối:\n- Xảy ra với `int` → `float`, `long` → `float`, `long` → `double`\n- Lý do: float chỉ có 24 bit mantissa, double 53 bit\n- Ví dụ `(float) 123456789` = `1.23456792E8`",
+    "Ép kiểu sang kiểu hẹp hơn (narrowing) phải làm tường minh `(type) value` vì có nguy cơ mất thông tin:\n- Số thực → số nguyên: cắt bỏ phần thập phân (làm tròn về 0)\n- Số nguyên rộng → hẹp: giữ lại các bit thấp nên có thể đổi dấu (`(byte) 200` = -56)",
+    "`char` ↔ `short`, `char` ↔ `byte` đều phải cast cả hai chiều:\n- `char` không dấu (0 đến 65535)\n- `short`/`byte` có dấu\n- Không kiểu nào chứa trọn kiểu kia",
+    "Ngoại lệ tiện lợi: hằng số nguyên (compile-time constant) kiểu `int` được gán thẳng cho `byte`/`short`/`char` nếu giá trị nằm trong phạm vi.\n- `byte b = 10;` OK\n- `byte b = 128;` lỗi\n- `char c = 65;` OK",
+    "Ví dụ trên slide:\n- `a = b + c` với `int a, b` và `short c`: hợp lệ\n- `e = (short) d`: phải ép tường minh\n- `f = g` (`double` ← `long`): hợp lệ\n- `g = f` (`long` ← `double`): lỗi"
    ],
-   "code": "long p = (long) 12345.56; // p == 12345 (cắt phần thập phân)\nint g = p;                // lỗi cú pháp dù int chứa được 12345\nchar c = 't';\nint j = c;                // implicit casting (OK)\nshort k = c;              // lỗi\nshort k = (short) c;      // explicit casting\nfloat f = 12.35;          // lỗi (12.35 là double)\n\nint d; short e;\ne = (short) d;\ndouble f2; long g2;\nf2 = g2;                  // OK\ng2 = f2;                  // lỗi",
-   "mermaid": "flowchart TD\n  A[byte] --> B[short]\n  B --> C[int]\n  C --> D[long]\n  D --> E[float]\n  E --> F[double]",
-   "note": "Gán từ kiểu rộng sang kiểu hẹp (double -> long, long -> int, char -> short, double -> float) đều bắt buộc cast tường minh, kể cả khi giá trị thực tế vừa kiểu hẹp."
+   "code": "long p = (long) 12345.56; // p == 12345 (cắt phần thập phân)\n// int g = p;             // lỗi biên dịch (possible lossy conversion) dù int chứa được 12345\nint g = (int) p;          // OK\n\nchar c = 't';\nint j = c;                // implicit casting (OK), j == 116\n// short k = c;           // lỗi: char -> short là narrowing\nshort k = (short) c;      // explicit casting\n\n// float f = 12.35;       // lỗi (12.35 là double)\nfloat f = 12.35f;         // OK\n\nint d = 10; short e;\ne = (short) d;            // narrowing phải cast\nlong g2 = 5L; double f2;\nf2 = g2;                  // OK: widening long -> double\n// g2 = f2;               // lỗi: double -> long phải cast",
+   "diagrams": [
+    {
+     "title": "Sơ đồ widening (ép kiểu tự động)",
+     "src": "flowchart LR\n  BY[byte] --> SH[short]\n  SH --> IN[int]\n  CH[char] --> IN\n  IN --> LO[long]\n  IN --> DO[double]\n  FL[float] --> DO\n  IN -.->|\"có thể mất độ chính xác\"| FL\n  LO -.->|\"có thể mất độ chính xác\"| FL\n  LO -.->|\"có thể mất độ chính xác\"| DO",
+     "caption": "Cách đọc:\n- Đi theo chiều mũi tên (kể cả nhiều bước) là widening, Java tự làm\n  - Nét liền: giữ nguyên giá trị\n  - Nét đứt: hợp lệ tự động nhưng có thể mất các chữ số cuối\n- Đi ngược chiều (hoặc giữa `char` và `short`/`byte`) là narrowing, phải cast"
+    }
+   ],
+   "table": {
+    "title": "Narrowing: kết quả khi cast tường minh",
+    "head": [
+     "Biểu thức",
+     "Kết quả",
+     "Giải thích"
+    ],
+    "rows": [
+     [
+      "`(int) 3.99`",
+      "`3`",
+      "Cắt phần thập phân, không làm tròn"
+     ],
+     [
+      "`(int) -3.99`",
+      "`-3`",
+      "Làm tròn về phía 0 (không phải -4)"
+     ],
+     [
+      "`(long) 12345.56`",
+      "`12345`",
+      "Ví dụ trong slide"
+     ],
+     [
+      "`(byte) 200`",
+      "`-56`",
+      "Giữ 8 bit thấp: $200 - 256 = -56$"
+     ],
+     [
+      "`(byte) 300`",
+      "`44`",
+      "$300 - 256 = 44$"
+     ],
+     [
+      "`(char) 65`",
+      "`'A'`",
+      "Mã Unicode 65 là A"
+     ],
+     [
+      "`(int) 1e20`",
+      "`2147483647`",
+      "double quá lớn → kẹp về `Integer.MAX_VALUE`"
+     ],
+     [
+      "`(int) Math.round(3.5)`",
+      "`4`",
+      "Muốn làm tròn thì dùng `Math.round`"
+     ]
+    ]
+   },
+   "pitfalls": [
+    "Nghĩ rằng `(int) 2.9` ra 3: cast chỉ cắt, không làm tròn.",
+    "Nghĩ widening luôn an toàn tuyệt đối:\n- `long` → `float` hợp lệ không cần cast nhưng có thể sai ở chữ số cuối",
+    "Gán biến `int` cho `byte` dù giá trị nhỏ:\n- `int i = 10; byte b = i;` lỗi\n- Chỉ hằng (literal hoặc `final` có giá trị hằng) mới được gán thẳng"
+   ],
+   "note": "Gán từ kiểu rộng sang kiểu hẹp đều bắt buộc cast tường minh, kể cả khi giá trị thực tế vừa kiểu hẹp:\n- `double` → `long`, `long` → `int`, `char` → `short`, `double` → `float`\n\nKhác biệt so với slide:\n- Slide gọi lỗi `int g = p;` là 'lỗi cú pháp'; chính xác là lỗi biên dịch về kiểu (incompatible types)\n- Code gốc trên slide dùng `d`, `g2` chưa khởi tạo cũng sẽ lỗi biên dịch\n  - Nên ví dụ trên đã gán giá trị trước"
   },
   {
-   "heading": "5. Biến, comment, câu lệnh và phạm vi (scope)",
+   "heading": "5. Numeric promotion và compound assignment (mở rộng)",
    "points": [
-    "Biến đơn giản (không phải mảng) phải được khởi tạo trước khi dùng trong biểu thức; có thể khai báo và khởi tạo cùng lúc; dùng = để gán.",
-    "Dùng biến chưa khởi tạo: lỗi biên dịch (Compile error).",
-    "Ba loại comment: // một dòng; /* ... */ đoạn nhiều dòng; /** ... */ Javadoc.",
-    "Câu lệnh kết thúc bằng dấu ;. Có thể viết nhiều lệnh trên một dòng (a=0; b=1; c=2;) hoặc một lệnh trên nhiều dòng.",
-    "Scope: phạm vi chương trình nơi biến được tham chiếu. Biến khai báo trong method chỉ truy cập trong method đó; biến khai báo trong vòng lặp hoặc khối lệnh chỉ truy cập trong vòng lặp/khối đó."
+    "Binary numeric promotion: trước khi tính `a op b`, Java đưa hai toán hạng về cùng kiểu:\n- Có `double` → `double`\n- Không thì có `float` → `float`\n- Không thì có `long` → `long`\n- Còn lại → `int`",
+    "Hệ quả: `byte`, `short`, `char` luôn bị nâng lên `int` khi tính toán.\n- `byte a = 1, b = 2; byte c = a + b;` là lỗi biên dịch vì `a + b` có kiểu `int`",
+    "Nếu `a`, `b` là `final` với giá trị hằng thì `a + b` là hằng số.\n- → `byte c = a + b;` hợp lệ (giá trị 3 nằm trong phạm vi `byte`)",
+    "Compound assignment `x op= y` tương đương `x = (T)(x op y)` với `T` là kiểu của `x` - có cast ngầm.\n- `short s = 1; s += 1;` hợp lệ\n- `s = s + 1;` lỗi",
+    "`++`/`--` cũng có cast ngầm:\n- `byte b = 127; b++;` hợp lệ và `b` thành `-128` (tràn)",
+    "Cast ngầm của compound assignment có thể cắt dữ liệu âm thầm:\n- `int x = 10; x *= 2.5;` cho `x == 25`\n- Tính `10 * 2.5 = 25.0` rồi cast về `int`"
    ],
+   "examples": [
+    {
+     "title": "Compound assignment cast ngầm",
+     "code": "short s = 1;\ns += 1;              // OK: tương đương s = (short)(s + 1)\n// s = s + 1;        // lỗi: s + 1 có kiểu int\ns = (short)(s + 1);  // OK\n\nchar ch = 'a';\nch++;                // OK, ch == 'b'\nch += 1;             // OK, ch == 'c'\n// ch = ch + 1;      // lỗi: ch + 1 là int\n\nint x = 10;\nx *= 2.5;            // x == 25 (cast double -> int ngầm)",
+     "explain": "Câu hỏi bẫy kinh điển: vì sao `s += 1` biên dịch được còn `s = s + 1` thì không?\n- Vì compound assignment có cast ngầm về kiểu của vế trái"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "Kiểu kết quả của phép toán hai ngôi",
+     "src": "flowchart TD\n  S[\"a op b\"] --> Q1{\"Có toán hạng double?\"}\n  Q1 -->|có| R1[\"Kết quả double\"]\n  Q1 -->|không| Q2{\"Có toán hạng float?\"}\n  Q2 -->|có| R2[\"Kết quả float\"]\n  Q2 -->|không| Q3{\"Có toán hạng long?\"}\n  Q3 -->|có| R3[\"Kết quả long\"]\n  Q3 -->|không| R4[\"Kết quả int<br/>kể cả byte + byte, char + char\"]",
+     "caption": "Không có phép toán số học nào cho ra `byte`, `short` hay `char`: kết quả ít nhất là `int`.\n- Đó là lý do `byte c = a + b;` lỗi"
+    }
+   ]
+  },
+  {
+   "heading": "6. Biến, comment, câu lệnh và phạm vi (scope)",
+   "points": [
+    "Biến đơn giản (không phải mảng) phải được khởi tạo trước khi dùng trong biểu thức.\n- Có thể khai báo và khởi tạo cùng lúc\n- Dùng `=` để gán",
+    "Dùng biến local chưa khởi tạo: lỗi biên dịch (variable might not have been initialized).\n- Compiler phân tích mọi nhánh\n- Nếu có một nhánh không gán (vd chỉ gán trong `if` mà điều kiện không phải hằng) thì vẫn lỗi",
+    "Ba loại comment:\n- `//` một dòng\n- `/* ... */` đoạn nhiều dòng\n- `/** ... */` Javadoc",
+    "Câu lệnh kết thúc bằng dấu `;`.\n- Có thể viết nhiều lệnh trên một dòng (`a=0; b=1; c=2;`)\n- Hoặc một lệnh trên nhiều dòng",
+    "Scope: phạm vi chương trình nơi biến được tham chiếu.\n- Biến khai báo trong method chỉ truy cập trong method đó\n- Biến khai báo trong vòng lặp hoặc khối lệnh `{ }` chỉ truy cập trong vòng lặp/khối đó",
+    "Khác C/C++: trong cùng method, khối lồng bên trong KHÔNG được khai báo lại biến local trùng tên với biến local còn hiệu lực ở ngoài.\n- Lỗi already defined\n- Hai khối tách rời (hai vòng `for` nối tiếp) thì dùng lại tên `i` được"
+   ],
+   "table": {
+    "title": "Giá trị mặc định theo loại biến",
+    "head": [
+     "Loại biến",
+     "Có giá trị mặc định?",
+     "Ví dụ"
+    ],
+    "rows": [
+     [
+      "Biến local (trong method, khối lệnh)",
+      "Không - đọc trước khi gán là lỗi biên dịch",
+      "`int x; System.out.println(x);` → lỗi"
+     ],
+     [
+      "Field (thuộc tính của object/class)",
+      "Có: `0`, `0.0`, `false`, `'\\u0000'`, `null`",
+      "`new Student().name` → `null`"
+     ],
+     [
+      "Phần tử mảng",
+      "Có, giống field",
+      "`new int[3]` → `{0, 0, 0}`"
+     ]
+    ]
+   },
    "code": "int i, j;                    // Variable declaration\ni = 0;\nint k = i + 1;\nfloat x = 1.0f, y = 2.0f;\nSystem.out.println(i);       // In ra 0\nSystem.out.println(k);       // In ra 1\nSystem.out.println(j);       // Compile error (j chưa khởi tạo)",
-   "note": "Biến cục bộ (local) chưa gán giá trị mà đọc thì lỗi biên dịch; khác với phần tử mảng luôn có giá trị mặc định."
+   "examples": [
+    {
+     "title": "Scope và khai báo trùng tên",
+     "code": "public static void main(String[] args) {\n    int x = 1;\n    {\n        int y = 2;          // y chỉ sống trong khối này\n        // int x = 3;       // lỗi: x đã được khai báo trong method\n    }\n    // System.out.println(y);   // lỗi: y ngoài scope\n    for (int i = 0; i < 2; i++) { }\n    for (int i = 0; i < 3; i++) { }   // OK: i của vòng trước đã hết scope\n    // System.out.println(i);   // lỗi: i chỉ sống trong vòng for\n}"
+    }
+   ],
+   "note": "Biến cục bộ (local) chưa gán giá trị mà đọc thì lỗi biên dịch.\n- Khác với phần tử mảng và field: luôn có giá trị mặc định"
   },
   {
-   "heading": "6. Operators và độ ưu tiên",
+   "heading": "7. Operators và độ ưu tiên",
    "points": [
-    "Toán tử kết hợp giá trị/biểu thức con thành biểu thức mới và trả về giá trị. Gồm: Arithmetic, Bit, Relational, Logic, Assignment, Unary.",
-    "Arithmetic: +, -, *, /, %. Bit: AND &, OR |, XOR ^, NOT ~, dịch bit << >>. Relational: ==, !=, >, <, >=, <=. Logic: &&, ||, !.",
-    "Unary: đổi dấu (+, -), tăng/giảm 1 (++, --), phủ định biểu thức logic (!).",
-    "Assignment: =, +=, -=, *=, /=, %= và các dạng tương tự với >>, <<, &, |, ^.",
-    "Thứ tự ưu tiên (cao đến thấp): Postfix ([] . (params) x++ x--) > Unary (+x -x ++x --x ~ !) > Creation/cast (new, (type)x) > Multiplicative (* / %) > Additive (+ -) > Shift (<< >> >>>) > Relational (< > <= >= instanceof) > Equality (== !=) > Bitwise AND & > XOR ^ > OR | > Logical AND && > Logical OR || > Conditional ?: > Assignment (= += -= ...).",
-    "Có thể dùng ngoặc đơn để chỉ định thứ tự thực hiện."
+    "Toán tử kết hợp giá trị/biểu thức con thành biểu thức mới và trả về giá trị.\n- Gồm: Arithmetic, Bit, Relational, Logic, Assignment, Unary",
+    "Các nhóm toán tử:\n- Arithmetic: `+`, `-`, `*`, `/`, `%`\n- Bit: AND `&`, OR `|`, XOR `^`, NOT `~`, dịch bit `<<`, `>>` (giữ dấu), `>>>` (điền 0)\n- Relational: `==`, `!=`, `>`, `<`, `>=`, `<=`\n- Logic: `&&`, `||`, `!`",
+    "Unary:\n- Đổi dấu (`+`, `-`)\n- Tăng/giảm 1 (`++`, `--`)\n- Phủ định biểu thức logic (`!`)",
+    "Assignment: `=`, `+=`, `-=`, `*=`, `/=`, `%=` và các dạng tương tự với `>>`, `<<`, `&`, `|`, `^`.\n- Phép gán cũng là biểu thức trả về giá trị vừa gán (`a = b = 5` gán 5 cho cả hai)",
+    "Thứ tự tính:\n- Có thể dùng ngoặc đơn để chỉ định thứ tự thực hiện\n- Toán hạng luôn được tính từ trái sang phải, kể cả khi độ ưu tiên khác nhau"
    ],
-   "note": "Nhân/chia/chia lấy dư (* / %) ưu tiên cao hơn cộng/trừ; && ưu tiên cao hơn ||; phép gán có độ ưu tiên thấp nhất."
+   "table": {
+    "title": "Độ ưu tiên (từ cao xuống thấp)",
+    "head": [
+     "Mức",
+     "Nhóm",
+     "Toán tử",
+     "Kết hợp"
+    ],
+    "rows": [
+     [
+      "1",
+      "Postfix",
+      "`[]` `.` `(params)` `x++` `x--`",
+      "trái → phải"
+     ],
+     [
+      "2",
+      "Unary",
+      "`++x` `--x` `+x` `-x` `~` `!`",
+      "phải → trái"
+     ],
+     [
+      "3",
+      "Creation/cast",
+      "`new` `(type)x`",
+      "phải → trái"
+     ],
+     [
+      "4",
+      "Multiplicative",
+      "`*` `/` `%`",
+      "trái → phải"
+     ],
+     [
+      "5",
+      "Additive",
+      "`+` `-`",
+      "trái → phải"
+     ],
+     [
+      "6",
+      "Shift",
+      "`<<` `>>` `>>>`",
+      "trái → phải"
+     ],
+     [
+      "7",
+      "Relational",
+      "`<` `>` `<=` `>=` `instanceof`",
+      "trái → phải"
+     ],
+     [
+      "8",
+      "Equality",
+      "`==` `!=`",
+      "trái → phải"
+     ],
+     [
+      "9",
+      "Bitwise AND",
+      "`&`",
+      "trái → phải"
+     ],
+     [
+      "10",
+      "Bitwise XOR",
+      "`^`",
+      "trái → phải"
+     ],
+     [
+      "11",
+      "Bitwise OR",
+      "`|`",
+      "trái → phải"
+     ],
+     [
+      "12",
+      "Logical AND",
+      "`&&`",
+      "trái → phải"
+     ],
+     [
+      "13",
+      "Logical OR",
+      "`||`",
+      "trái → phải"
+     ],
+     [
+      "14",
+      "Conditional",
+      "`? :`",
+      "phải → trái"
+     ],
+     [
+      "15",
+      "Assignment",
+      "`=` `+=` `-=` ...",
+      "phải → trái"
+     ]
+    ]
+   },
+   "examples": [
+    {
+     "title": "Short-circuit: && khác &",
+     "code": "int x = 0;\nif (x != 0 && 10 / x > 1) { }   // an toàn: x != 0 sai nên KHÔNG tính 10 / x\n// if (x != 0 & 10 / x > 1) { } // & tính cả hai vế -> ArithmeticException: / by zero\n\nString s = null;\nif (s != null && s.length() > 0) { }   // mẫu chuẩn tránh NullPointerException",
+     "explain": "`&&` và `||` là short-circuit: nếu vế trái đã quyết định kết quả thì bỏ qua vế phải.\n- `&` và `|` với toán hạng `boolean` luôn tính cả hai vế"
+    },
+    {
+     "title": "Dịch bit",
+     "code": "System.out.println(1 << 3);     // 8   (nhân 2^3)\nSystem.out.println(-8 >> 1);    // -4  (giữ bit dấu)\nSystem.out.println(-1 >>> 28);  // 15  (điền 0 từ trái: 0x0000000F)\nSystem.out.println(5 & 3);      // 1   (101 & 011 = 001)\nSystem.out.println(5 | 3);      // 7\nSystem.out.println(5 ^ 3);      // 6"
+    }
+   ],
+   "note": "Độ ưu tiên cần nhớ:\n- Nhân/chia/chia lấy dư (`*` `/` `%`) cao hơn cộng/trừ\n- `&&` cao hơn `||`: `a || b && c` được hiểu là `a || (b && c)`\n- Phép gán có độ ưu tiên thấp nhất"
   },
   {
-   "heading": "7. Control statements: rẽ nhánh, vòng lặp, break/continue",
+   "heading": "8. Bẫy số học: overflow, chia số nguyên, %, ++ (mở rộng)",
    "points": [
-    "if-else: if (condition) { ... } else { ... }; condition phải là boolean; else là tuỳ chọn.",
-    "switch-case: kiểm tra một biến với nhiều giá trị; break thoát khỏi switch; default xử lý các giá trị ngoài các case. Nếu thiếu break, chương trình chạy tiếp sang case kế tiếp.",
-    "while: thực hiện 0 hoặc nhiều lần; do...while: thực hiện ít nhất 1 lần.",
-    "for (start_expr; test_expr; increment_expr): 3 biểu thức đều có thể vắng; thường khai báo biến đếm ở start, phạm vi biến nằm trong vòng lặp.",
-    "break: thoát switch hoặc kết thúc vòng lặp for/while/do...while; có 2 dạng: không nhãn (thoát vòng lặp hiện tại) và có nhãn (thoát vòng lặp có nhãn).",
-    "continue: bỏ qua phần còn lại của lần lặp hiện tại và chuyển sang lần lặp kế tiếp; có thể kèm nhãn (continue outer)."
+    "Overflow số nguyên KHÔNG báo lỗi: kết quả quay vòng (wrap around).\n- `Integer.MAX_VALUE + 1` = `Integer.MIN_VALUE` = $-2^{31}$ = -2147483648",
+    "Phép nhân hai `int` tràn trước khi gán:\n- `long big = 1000000 * 1000000;` cho -727379968 (tính bằng `int` rồi mới widening)\n- Sửa: `1000000L * 1000000` = $10^{12}$",
+    "Chia hai số nguyên là chia nguyên, làm tròn về 0:\n- `7 / 2` = 3, `-7 / 2` = -3\n- Chỉ cần một toán hạng là số thực thì chia thực: `7 / 2.0` = 3.5\n- `double d = 7 / 2;` vẫn cho 3.0 vì phép chia xảy ra trước khi gán",
+    "Chia cho 0:\n- Số nguyên → `ArithmeticException` lúc chạy (`/` và `%`)\n- Số thực → không lỗi, ra `Infinity`, `-Infinity` hoặc `NaN` (`0.0 / 0`)",
+    "`%` lấy dấu theo số bị chia:\n- `-7 % 3` = -1, `7 % -3` = 1\n- Vì vậy kiểm tra số lẻ nên viết `n % 2 != 0` thay vì `n % 2 == 1` (sai với số âm)\n- `%` dùng được cho số thực: `5.5 % 2` = 1.5",
+    "Tiền tố và hậu tố:\n- `++x` (tiền tố): tăng trước rồi trả giá trị mới\n- `x++` (hậu tố): trả giá trị cũ rồi mới tăng\n- Ví dụ `int i = 5; int j = i++ + ++i;`:\n  - `i++` trả 5 (i thành 6)\n  - `++i` trả 7 (i thành 7)\n  - → `j` = 12",
+    "`i = i++;` không làm thay đổi `i`:\n- Vế phải trả giá trị cũ, `i` tăng lên\n- Rồi phép gán ghi đè lại giá trị cũ",
+    "Số thực có sai số biểu diễn:\n- `0.1 + 0.2 == 0.3` là `false` (kết quả là 0.30000000000000004)\n- So sánh số thực nên dùng `Math.abs(a - b) < 1e-9`"
    ],
-   "code": "// if-else: kiểm tra chẵn lẻ\nint num = 10;\nif (num % 2 == 0)\n    System.out.println(num + \"la so chan\");\nelse\n    System.out.println(num + \"la so le\");\n\n// switch-case\nswitch (day) {\n    case 0:\n    case 1:\n        rule = \"weekend\";\n        break;\n    case 2:\n    ...\n    case 6:\n        rule = \"weekday\";\n        break;\n    default:\n        rule = \"error\";\n}\n\n// while vs do...while\nint x = 2;\nwhile (x < 2) { x++; System.out.println(x); }   // không in gì\nint y = 2;\ndo { y++; System.out.println(y); } while (y < 2); // in 3\n\n// while: giai thừa\nint a = 5, fact = 1;\nwhile (a >= 1) { fact *= a; a--; }  // fact = 120\n\n// for: tổng 5 số lẻ đầu\nint i = 1, sum = 0;\nfor (i = 1; i <= 10; i += 2) sum += i;  // sum = 25\n\n// break và continue có nhãn\npublic int myMethod(int x) {\n    int sum = 0;\n    outer: for (int i = 0; i < x; i++) {\n        inner: for (int j = i; j < x; j++) {\n            sum++;\n            if (j == 1) continue;\n            if (j == 2) continue outer;\n            if (i == 3) break;\n            if (j == 4) break outer;\n        }\n    }\n    return sum;\n}",
-   "mermaid": "flowchart TD\n  S[Start] --> C{condition}\n  C -->|true| A[action]\n  A --> C\n  C -->|false| E[End]",
-   "note": "while kiểm tra điều kiện trước (có thể chạy 0 lần), do...while chạy thân vòng lặp trước rồi mới kiểm tra (ít nhất 1 lần). Với myMethod(5) kết quả trả về là 8."
+   "table": {
+    "title": "Chia và chia dư: int vs double",
+    "head": [
+     "Biểu thức",
+     "Kết quả",
+     "Ghi chú"
+    ],
+    "rows": [
+     [
+      "`7 / 2`",
+      "`3`",
+      "Chia nguyên"
+     ],
+     [
+      "`-7 / 2`",
+      "`-3`",
+      "Làm tròn về 0"
+     ],
+     [
+      "`7 / 2.0`",
+      "`3.5`",
+      "Có toán hạng double"
+     ],
+     [
+      "`7 % 3`",
+      "`1`",
+      ""
+     ],
+     [
+      "`-7 % 3`",
+      "`-1`",
+      "Dấu theo số bị chia"
+     ],
+     [
+      "`7 % -3`",
+      "`1`",
+      "Dấu theo số bị chia"
+     ],
+     [
+      "`5 / 0`, `5 % 0`",
+      "`ArithmeticException`",
+      "Lỗi lúc chạy, vẫn biên dịch được"
+     ],
+     [
+      "`5.0 / 0`",
+      "`Infinity`",
+      "Không ném exception"
+     ],
+     [
+      "`-5.0 / 0`",
+      "`-Infinity`",
+      ""
+     ],
+     [
+      "`0.0 / 0`",
+      "`NaN`",
+      "`NaN == NaN` là `false`"
+     ]
+    ]
+   },
+   "examples": [
+    {
+     "title": "Overflow",
+     "code": "int max = Integer.MAX_VALUE;        // 2147483647\nSystem.out.println(max + 1);        // -2147483648\nbyte b = 127;\nb++;                                 // -128\nSystem.out.println(Math.abs(Integer.MIN_VALUE));  // -2147483648 (vẫn âm!)\nlong bad = 1000000 * 1000000;        // -727379968\nlong ok  = 1000000L * 1000000;       // 1000000000000",
+     "explain": "Phạm vi `int` không đối xứng: từ $-2^{31}$ đến $2^{31}-1$.\n- Nên giá trị tuyệt đối của `MIN_VALUE` không biểu diễn được bằng `int`"
+    },
+    {
+     "title": "Tiền tố vs hậu tố",
+     "code": "int a = 5;\nint b = a++;    // b = 5, a = 6\nint c = ++a;    // a = 7, c = 7\nint i = 1;\ni = i++;        // i vẫn là 1\nSystem.out.println(a + \" \" + b + \" \" + c + \" \" + i);   // 7 5 7 1"
+    }
+   ],
+   "pitfalls": [
+    "Viết `double avg = sum / count;` với `sum`, `count` kiểu `int` → mất phần thập phân.\n- Sửa: `(double) sum / count`",
+    "Nghĩ chia cho 0 luôn ném exception: chỉ đúng với số nguyên.",
+    "Dùng `n % 2 == 1` để kiểm tra lẻ: sai với `n` âm vì `-3 % 2` = -1."
+   ]
   },
   {
-   "heading": "8. Arrays (mảng)",
+   "heading": "9. String: nối chuỗi, == và equals (mở rộng)",
    "points": [
-    "Mảng là tập hữu hạn các phần tử cùng kiểu; phải khai báo trước khi dùng; mảng là kiểu tham chiếu (reference) - biến mảng chứa tham chiếu tới mảng/đối tượng.",
-    "Khai báo: datatype[] arrayName = new datatype[ARRAY_SIZE]; hoặc datatype arrayName[] = new datatype[ARRAY_SIZE]; ví dụ char c[] = new char[12];.",
-    "Khai báo kèm khởi tạo: datatype[] arrayName = {initial_values}; ví dụ int[] numbers = {10, 9, 8, 7, 6};.",
-    "Không khởi tạo giá trị thì nhận giá trị mặc định theo kiểu dữ liệu (int: 0, float: 0.0, boolean: false). Chỉ số luôn bắt đầu từ 0; c.length là độ dài mảng.",
-    "Mảng nhiều chiều (thường 2 chiều): bảng gồm hàng và cột; ví dụ int b[][] = { {1, 2}, {3, 4} }; thì 1 và 2 gán cho b[0][0] và b[0][1]; 3 và 4 gán cho b[1][0] và b[1][1]."
+    "`String` là class (kiểu reference), không phải primitive.\n- Object String là immutable (không đổi được nội dung sau khi tạo)",
+    "Toán tử `+` với một toán hạng là `String` thì nối chuỗi; biểu thức được tính trái sang phải:\n- `1 + 2 + \"3\"` = `\"33\"`\n- `\"1\" + 2 + 3` = `\"123\"`\n- `\"1\" + (2 + 3)` = `\"15\"`",
+    "`char + int` là phép cộng số: `'A' + 1` = 66.\n- Muốn nối thì cần có String đứng trước: `\"\" + 'A' + 1` = `\"A1\"`",
+    "So sánh reference:\n- `==` kiểm tra hai biến có trỏ tới CÙNG một object không (identity)\n- `equals()` so sánh nội dung\n- Luôn dùng `equals()` để so sánh String",
+    "String pool:\n- String literal giống nhau dùng chung một object trong pool, nên `\"java\" == \"java\"` là `true`\n- `new String(\"java\")` luôn tạo object mới trên heap nên so `==` với literal là `false`",
+    "Gọi method trên String không đổi chính nó:\n- `s.toUpperCase();` trả về String mới\n- Phải gán lại `s = s.toUpperCase();`"
    ],
-   "code": "int MAX = 5;\nboolean bit[] = new boolean[MAX];\nfloat[] value = new float[2*3];\nint[] number = {10, 9, 8, 7, 6};\nSystem.out.println(bit[0]);     // prints \"false\"\nSystem.out.println(value[3]);   // prints \"0.0\"\nSystem.out.println(number[1]);  // prints \"9\"\n\nint b[][] = { {1, 2}, {3, 4} };",
-   "note": "Phần tử đầu tiên có chỉ số 0, phần tử cuối là length - 1. Slide viết int b[3][4]; để minh hoạ bảng 3 hàng x 4 cột, nhưng trong Java không chỉ định kích thước ở vế khai báo như vậy mà phải viết int[][] b = new int[3][4];."
+   "examples": [
+    {
+     "title": "== vs equals",
+     "code": "String a = \"java\";\nString b = \"java\";\nString c = new String(\"java\");\nSystem.out.println(a == b);        // true  (cùng object trong pool)\nSystem.out.println(a == c);        // false (c là object khác)\nSystem.out.println(a.equals(c));   // true  (cùng nội dung)\nSystem.out.println(1 + 2 + \"3\" + 4 + 5);   // 3345"
+    }
+   ],
+   "diagrams": [
+    {
+     "title": "Bộ nhớ của a, b, c",
+     "src": "flowchart LR\n  subgraph Stack\n    A[\"a\"]\n    B[\"b\"]\n    C[\"c\"]\n  end\n  subgraph Heap\n    subgraph Pool[\"String pool\"]\n      P1[\"String: java\"]\n    end\n    N1[\"String: java<br/>tạo bởi new\"]\n  end\n  A --> P1\n  B --> P1\n  C --> N1",
+     "caption": "Cách đọc:\n- `a` và `b` trỏ cùng một object nên `a == b`\n- `c` trỏ object khác dù cùng nội dung:\n  - `a == c` là `false`\n  - `a.equals(c)` là `true`"
+    }
+   ],
+   "pitfalls": [
+    "So sánh chuỗi nhập từ bàn phím bằng `==` (vd `input == \"yes\"`):\n- Chuỗi đọc lúc chạy là object mới nên gần như luôn `false`"
+   ]
+  },
+  {
+   "heading": "10. Control statements: if-else và switch-case",
+   "points": [
+    "`if-else`: `if (condition) { ... } else { ... }`\n- `condition` phải có kiểu `boolean`\n- `else` là tuỳ chọn",
+    "Khác C:\n- `if (x = 5)` với `int x` là lỗi biên dịch (`int` không phải `boolean`)\n- Nhưng với `boolean b`, `if (b = true)` biên dịch được và luôn đúng - bẫy hay gặp",
+    "`else` treo (dangling else):\n- Gắn với `if` gần nhất chưa có `else`, bất kể thụt lề\n- Không có `{ }` thì `if` chỉ điều khiển một câu lệnh ngay sau nó",
+    "`switch-case`: kiểm tra một biến với nhiều giá trị.\n- `break` thoát khỏi `switch`\n- `default` xử lý các giá trị ngoài các case\n- Thiếu `break` → chương trình chạy tiếp sang case kế tiếp (fall-through)",
+    "Kiểu của biểu thức `switch`:\n- Được phép: `byte`, `short`, `char`, `int` (và wrapper), `String` (Java 7+), `enum`\n- KHÔNG dùng được: `long`, `float`, `double`, `boolean`\n- Giá trị `case` phải là hằng và không trùng nhau",
+    "`default` có thể đặt ở bất kỳ vị trí nào.\n- Chỉ được chọn khi không case nào khớp\n- Sau đó vẫn fall-through xuống các case bên dưới nếu không có `break`",
+    "(mở rộng) Java 14+:\n- `case 1 -> ...` (arrow) không fall-through\n- `switch` có thể là biểu thức trả về giá trị"
+   ],
+   "code": "// if-else: kiểm tra chẵn lẻ\nint num = 10;\nif (num % 2 == 0)\n    System.out.println(num + \" la so chan\");\nelse\n    System.out.println(num + \" la so le\");\n\n// switch-case: nhiều case dùng chung một khối\nswitch (day) {\n    case 0:\n    case 1:\n        rule = \"weekend\";\n        break;\n    case 2:\n    // ...\n    case 6:\n        rule = \"weekday\";\n        break;\n    default:\n        rule = \"error\";\n}",
+   "diagrams": [
+    {
+     "title": "Fall-through trong switch",
+     "src": "flowchart TD\n  S[\"switch (n)\"] --> M{\"n khớp case nào?\"}\n  M -->|\"n == 1\"| A[\"case 1: print A\"]\n  M -->|\"n == 2\"| B[\"case 2: print B\"]\n  M -->|\"không khớp\"| C[\"default: print C\"]\n  A -->|\"không có break, rơi xuống\"| B\n  B --> BR[\"break\"]\n  BR --> E[\"Ra khỏi switch\"]\n  C --> E",
+     "caption": "`switch` nhảy tới case khớp rồi chạy tuần tự xuống dưới cho tới khi gặp `break` hoặc hết khối.\n- `n == 1`: in `AB`\n- `n == 2`: in `B`\n- Giá trị khác: in `C`"
+    }
+   ],
+   "pitfalls": [
+    "Quên `break` khiến nhiều case cùng chạy.",
+    "Dùng `switch` với biến `long` hoặc `double`: lỗi biên dịch."
+   ]
+  },
+  {
+   "heading": "11. Vòng lặp: while, do-while, for",
+   "points": [
+    "Hai vòng lặp kiểm tra điều kiện:\n- `while`: kiểm tra điều kiện trước, thực hiện 0 hoặc nhiều lần\n- `do...while`: thực hiện thân trước rồi mới kiểm tra, nên ít nhất 1 lần\n  - Chú ý `do { } while (cond);` có dấu `;` ở cuối",
+    "`for (start_expr; test_expr; increment_expr)`:\n- 3 biểu thức đều có thể vắng (`for (;;)` là lặp vô hạn)\n- Thường khai báo biến đếm ở start; phạm vi biến nằm trong vòng lặp",
+    "Thứ tự chạy `for`: start (1 lần) → test → thân → increment → test → ... cho tới khi test sai.",
+    "(mở rộng) Enhanced for: `for (int v : arr)` duyệt từng phần tử.\n- `v` là bản sao nên gán `v = 0` không đổi mảng"
+   ],
+   "code": "// while vs do...while\nint x = 2;\nwhile (x < 2) { x++; System.out.println(x); }   // không in gì\nint y = 2;\ndo { y++; System.out.println(y); } while (y < 2); // in 3\n\n// while: giai thừa\nint a = 5, fact = 1;\nwhile (a >= 1) { fact *= a; a--; }  // fact = 120\n\n// for: tổng 5 số lẻ đầu\nint sum = 0;\nfor (int i = 1; i <= 10; i += 2) sum += i;  // 1+3+5+7+9 = 25",
+   "diagrams": [
+    {
+     "title": "while vs do...while",
+     "src": "flowchart LR\n  subgraph W[\"while\"]\n    direction TB\n    W1{\"điều kiện?\"} -->|true| W2[\"thân vòng lặp\"]\n    W2 --> W1\n    W1 -->|false| W3[\"thoát\"]\n  end\n  subgraph DW[\"do...while\"]\n    direction TB\n    D1[\"thân vòng lặp\"] --> D2{\"điều kiện?\"}\n    D2 -->|true| D1\n    D2 -->|false| D3[\"thoát\"]\n  end",
+     "caption": "So sánh:\n- `while` có thể không chạy lần nào nếu điều kiện sai ngay từ đầu\n- `do...while` luôn chạy thân ít nhất 1 lần"
+    },
+    {
+     "title": "Thứ tự thực hiện của for",
+     "src": "flowchart TD\n  I[\"start_expr: int i = 1<br/>chạy đúng 1 lần\"] --> T{\"test_expr: i #lt;= 10 ?\"}\n  T -->|true| B[\"thân: sum += i\"]\n  B --> U[\"increment_expr: i += 2\"]\n  U --> T\n  T -->|false| E[\"thoát vòng lặp, sum = 25\"]",
+     "caption": "Thứ tự trong `for`:\n- Increment chạy SAU thân vòng lặp và TRƯỚC lần kiểm tra kế tiếp\n- `continue` trong `for` nhảy tới increment, không bỏ qua nó"
+    }
+   ],
+   "pitfalls": [
+    "Dấu `;` sau `for (...)` hoặc `while (...)` tạo thân rỗng.\n- `while (i < 3); { i++; }` lặp vô hạn vì khối `{ i++; }` nằm ngoài vòng lặp",
+    "Off-by-one: `for (int i = 0; i <= a.length; i++)`\n- Truy cập `a[a.length]` → `ArrayIndexOutOfBoundsException`"
+   ],
+   "note": "Phân biệt:\n- `while` kiểm tra điều kiện trước (có thể chạy 0 lần)\n- `do...while` chạy thân vòng lặp trước rồi mới kiểm tra (ít nhất 1 lần)"
+  },
+  {
+   "heading": "12. break, continue và nhãn (label)",
+   "points": [
+    "`break`: thoát `switch` hoặc kết thúc vòng lặp `for`/`while`/`do...while`. Có 2 dạng:\n- Không nhãn: thoát vòng lặp trong cùng chứa nó\n- Có nhãn: thoát vòng lặp có nhãn đó, kể cả khi đang ở vòng trong",
+    "`continue`: bỏ qua phần còn lại của lần lặp hiện tại và chuyển sang lần lặp kế tiếp.\n- Với `for` là nhảy tới increment\n- Có thể kèm nhãn (`continue outer`) để sang lần lặp kế tiếp của vòng ngoài",
+    "Nhãn đặt ngay trước vòng lặp: `outer: for (...)`.\n- Nhãn không dùng được như `goto` để nhảy tuỳ ý"
+   ],
+   "code": "public int myMethod(int x) {\n    int sum = 0;\n    outer: for (int i = 0; i < x; i++) {\n        inner: for (int j = i; j < x; j++) {\n            sum++;\n            if (j == 1) continue;\n            if (j == 2) continue outer;\n            if (i == 3) break;\n            if (j == 4) break outer;\n        }\n    }\n    return sum;\n}",
+   "diagrams": [
+    {
+     "title": "Luồng điều khiển trong vòng inner của myMethod",
+     "src": "flowchart TD\n  O[\"outer: i++ rồi kiểm tra i #lt; x\"] --> I[\"inner: kiểm tra j #lt; x\"]\n  I --> S[\"sum++\"]\n  S --> C1{\"j == 1 ?\"}\n  C1 -->|\"có: continue\"| NJ[\"j++\"]\n  C1 -->|không| C2{\"j == 2 ?\"}\n  C2 -->|\"có: continue outer\"| O\n  C2 -->|không| C3{\"i == 3 ?\"}\n  C3 -->|\"có: break\"| O\n  C3 -->|không| C4{\"j == 4 ?\"}\n  C4 -->|\"có: break outer\"| R[\"thoát cả 2 vòng, return sum\"]\n  C4 -->|không| NJ\n  NJ --> I",
+     "caption": "So sánh các lệnh nhảy:\n- `continue` (không nhãn): chỉ sang `j` kế tiếp\n- `continue outer` và `break`: đều đưa về lần lặp kế tiếp của `outer` (vì sau vòng inner không còn lệnh nào)\n- `break outer`: kết thúc cả hai vòng"
+    }
+   ],
+   "table": {
+    "title": "Trace myMethod(5) từng bước",
+    "head": [
+     "i",
+     "j",
+     "sum sau sum++",
+     "Lệnh kích hoạt",
+     "Đi tiếp"
+    ],
+    "rows": [
+     [
+      "0",
+      "0",
+      "1",
+      "không có",
+      "j = 1"
+     ],
+     [
+      "0",
+      "1",
+      "2",
+      "`continue` (j == 1)",
+      "j = 2"
+     ],
+     [
+      "0",
+      "2",
+      "3",
+      "`continue outer` (j == 2)",
+      "i = 1"
+     ],
+     [
+      "1",
+      "1",
+      "4",
+      "`continue` (j == 1)",
+      "j = 2"
+     ],
+     [
+      "1",
+      "2",
+      "5",
+      "`continue outer` (j == 2)",
+      "i = 2"
+     ],
+     [
+      "2",
+      "2",
+      "6",
+      "`continue outer` (j == 2)",
+      "i = 3"
+     ],
+     [
+      "3",
+      "3",
+      "7",
+      "`break` (i == 3)",
+      "thoát inner, i = 4"
+     ],
+     [
+      "4",
+      "4",
+      "8",
+      "`break outer` (j == 4)",
+      "thoát hết, return 8"
+     ]
+    ]
+   },
+   "note": "Với `myMethod(5)` kết quả trả về là 8.\n- Chú ý `inner` bắt đầu từ `j = i`, không phải từ 0\n- Mẹo thi: kẻ bảng i, j, sum như trên, không trace nhẩm"
+  },
+  {
+   "heading": "13. Arrays (mảng) và mô hình bộ nhớ",
+   "points": [
+    "Mảng là tập hữu hạn các phần tử cùng kiểu.\n- Phải khai báo trước khi dùng\n- Mảng là kiểu tham chiếu (reference): biến mảng chứa tham chiếu tới object mảng nằm trên heap",
+    "Khai báo, hai cách:\n- `datatype[] arrayName = new datatype[ARRAY_SIZE];`\n- `datatype arrayName[] = new datatype[ARRAY_SIZE];` ví dụ `char c[] = new char[12];`",
+    "Khai báo kèm khởi tạo: `datatype[] arrayName = {initial_values};`\n- Ví dụ `int[] numbers = {10, 9, 8, 7, 6};`\n- Cú pháp `{...}` chỉ dùng được ngay lúc khai báo\n- Gán lại sau đó phải viết `numbers = new int[]{1, 2};`",
+    "Không khởi tạo giá trị thì nhận giá trị mặc định theo kiểu dữ liệu:\n- `int`: 0, `float`: 0.0, `boolean`: false\n- `char`: `'\\u0000'`, reference: `null`\n\nChỉ số và độ dài:\n- Chỉ số luôn bắt đầu từ 0\n- `c.length` là độ dài mảng (thuộc tính, không có `()`, khác `String.length()`)",
+    "Kích thước mảng cố định sau khi tạo.\n- Truy cập chỉ số ngoài $[0, length-1]$ → `ArrayIndexOutOfBoundsException` lúc chạy (không phải lỗi biên dịch)\n- Kích thước âm → `NegativeArraySizeException`\n- `new int[0]` hợp lệ",
+    "`int[] b = a;` chỉ copy tham chiếu: `a` và `b` cùng trỏ một mảng (aliasing).\n- Muốn copy nội dung dùng `a.clone()` hoặc `Arrays.copyOf(a, a.length)`",
+    "Vị trí `[]` quan trọng:\n- `int[] a, b;` khai báo hai mảng\n- `int a[], b;` khai báo `a` là mảng còn `b` là `int` thường"
+   ],
+   "code": "int MAX = 5;\nboolean bit[] = new boolean[MAX];\nfloat[] value = new float[2*3];\nint[] number = {10, 9, 8, 7, 6};\nSystem.out.println(bit[0]);     // prints \"false\"\nSystem.out.println(value[3]);   // prints \"0.0\"\nSystem.out.println(number[1]);  // prints \"9\"",
+   "diagrams": [
+    {
+     "title": "Hai biến cùng trỏ một mảng",
+     "src": "flowchart LR\n  subgraph Stack[\"Stack - biến local\"]\n    A[\"a\"]\n    B[\"b\"]\n  end\n  subgraph Heap\n    ARR[\"object int[3]<br/>[0] = 9, [1] = 2, [2] = 3<br/>length = 3\"]\n  end\n  A --> ARR\n  B --> ARR",
+     "caption": "Sau `int[] a = {1, 2, 3}; int[] b = a; b[0] = 9;` thì `a[0]` cũng là 9.\n- Vì chỉ có MỘT object mảng\n- Stack chỉ giữ tham chiếu, dữ liệu mảng nằm trên heap"
+    }
+   ],
+   "examples": [
+    {
+     "title": "Aliasing, in mảng và duyệt mảng",
+     "code": "int[] a = {1, 2, 3};\nint[] b = a;            // copy tham chiếu\nb[0] = 9;\nSystem.out.println(a[0]);                      // 9\nint[] c = a.clone();    // copy nội dung\nc[1] = 7;\nSystem.out.println(a[1]);                      // 2\nSystem.out.println(java.util.Arrays.toString(a)); // [9, 2, 3]\n// System.out.println(a) in dạng [I@1b6d3586 (kiểu + hash), không in nội dung\nfor (int v : a) System.out.print(v + \" \");     // 9 2 3",
+     "explain": "In mảng:\n- Muốn in nội dung mảng dùng `Arrays.toString`\n- Riêng `char[]` có overload `println(char[])` nên in ra chuỗi ký tự"
+    }
+   ],
+   "pitfalls": [
+    "Nhầm `a.length` (mảng, không ngoặc) với `s.length()` (String, có ngoặc).",
+    "Mảng chưa có object:\n- `int[] a; a[0] = 1;` lỗi biên dịch (a chưa khởi tạo)\n- `int[] a = null; a[0] = 1;` biên dịch được nhưng ném `NullPointerException`",
+    "Chỉ số cuối là `length - 1`.\n- Vòng lặp dùng `i < a.length`, không phải `<=`"
+   ],
+   "note": "Phần tử đầu tiên có chỉ số 0, phần tử cuối là `length - 1`."
+  },
+  {
+   "heading": "14. Mảng nhiều chiều và jagged array",
+   "points": [
+    "Mảng nhiều chiều (thường 2 chiều): bảng gồm hàng và cột.\n- Ví dụ `int b[][] = { {1, 2}, {3, 4} };`\n  - 1 và 2 gán cho `b[0][0]` và `b[0][1]`\n  - 3 và 4 gán cho `b[1][0]` và `b[1][1]`",
+    "Bản chất Java không có mảng 2 chiều thật: `int[][]` là mảng của các mảng.\n- `b.length` là số hàng\n- `b[i].length` là số phần tử của hàng `i`",
+    "Các hàng có thể dài khác nhau (jagged array):\n- `int[][] m = new int[3][];` tạo mảng ngoài 3 phần tử đều `null`\n- Rồi tạo từng hàng riêng",
+    "Tạo mảng 2 chiều:\n- `new int[3][4]` tạo đủ 3 hàng, mỗi hàng 4 phần tử 0\n- Phải chỉ định kích thước chiều đầu tiên: `new int[][3]` là lỗi biên dịch"
+   ],
+   "code": "int[][] b = { {1, 2}, {3, 4} };\nint[][] t = new int[3][4];      // 3 hàng x 4 cột, toàn 0\n\nint[][] m = new int[3][];       // jagged: m[0], m[1], m[2] đều null\nm[0] = new int[2];\nm[1] = new int[]{1, 2, 3, 4};\nSystem.out.println(m.length + \" \" + m[1].length + \" \" + m[2]);   // 3 4 null\n// m[2][0] = 5;                 // NullPointerException\n\nfor (int i = 0; i < b.length; i++) {\n    for (int j = 0; j < b[i].length; j++) {\n        System.out.print(b[i][j] + \" \");   // 1 2 3 4\n    }\n}",
+   "diagrams": [
+    {
+     "title": "Jagged array m trong bộ nhớ",
+     "src": "flowchart LR\n  subgraph Stack\n    M[\"m\"]\n  end\n  subgraph Heap\n    R[\"int[][] length 3<br/>giữ 3 tham chiếu\"]\n    R0[\"int[2]: 0, 0\"]\n    R1[\"int[4]: 1, 2, 3, 4\"]\n    NL[\"null\"]\n  end\n  M --> R\n  R -->|\"m[0]\"| R0\n  R -->|\"m[1]\"| R1\n  R -.->|\"m[2]\"| NL",
+     "caption": "Mảng ngoài chứa tham chiếu tới các mảng hàng.\n- `m[2]` chưa được gán nên là `null`\n- Truy cập `m[2][0]` sẽ ném `NullPointerException`"
+    }
+   ],
+   "note": "Slide viết `int b[3][4];` để minh hoạ bảng 3 hàng x 4 cột.\n- Trong Java không chỉ định kích thước ở vế khai báo như vậy (lỗi biên dịch)\n- Phải viết `int[][] b = new int[3][4];`"
   }
  ],
  "terms": [
   {
    "term": "Identifier",
-   "def": "Tên đặt cho biến, method, class, label; không bắt đầu bằng số, không trùng keyword, phân biệt hoa/thường."
+   "def": "Tên đặt cho biến, method, class, label.\n- Gồm chữ, số, `$`, `_`\n- Không bắt đầu bằng số, không trùng keyword\n- Phân biệt hoa/thường"
   },
   {
    "term": "Keyword",
-   "def": "Từ khóa dành riêng của Java (class, public, static, int...) không thể dùng làm identifier."
+   "def": "Từ khóa dành riêng của Java (`class`, `public`, `static`, `int`...) không thể dùng làm identifier."
   },
   {
    "term": "Primitive type",
-   "def": "Kiểu dữ liệu nguyên thủy chứa một giá trị đơn: byte, short, int, long, float, double, char, boolean."
+   "def": "Kiểu dữ liệu nguyên thủy chứa một giá trị đơn: `byte`, `short`, `int`, `long`, `float`, `double`, `char`, `boolean`."
   },
   {
    "term": "Reference type",
-   "def": "Kiểu tham chiếu, gồm Array và Object."
+   "def": "Kiểu tham chiếu (class, interface, array).\n- Biến chứa tham chiếu tới object trên heap\n- Mặc định `null`"
   },
   {
    "term": "Literal",
@@ -127,11 +827,31 @@
   },
   {
    "term": "Casting",
-   "def": "Ép kiểu: implicit khi mở rộng (không mất thông tin), explicit (type) khi thu hẹp."
+   "def": "Ép kiểu:\n- Implicit khi mở rộng (widening)\n- Explicit `(type)` khi thu hẹp (narrowing)"
+  },
+  {
+   "term": "Widening / Narrowing",
+   "def": "Hai chiều ép kiểu:\n- Widening: sang kiểu rộng hơn, tự động\n- Narrowing: sang kiểu hẹp hơn, phải cast, có thể mất thông tin"
+  },
+  {
+   "term": "Numeric promotion",
+   "def": "Quy tắc nâng toán hạng về cùng kiểu trước khi tính.\n- `byte`/`short`/`char` luôn được nâng lên ít nhất `int`"
+  },
+  {
+   "term": "Compound assignment",
+   "def": "`x op= y` tương đương `x = (T)(x op y)`, có cast ngầm về kiểu của `x`."
+  },
+  {
+   "term": "Overflow",
+   "def": "Kết quả vượt phạm vi kiểu số nguyên thì quay vòng, không báo lỗi.\n- Vd `Integer.MAX_VALUE + 1` âm"
+  },
+  {
+   "term": "Short-circuit",
+   "def": "Bỏ qua vế phải khi vế trái đã quyết định kết quả:\n- `&&`, `||`: short-circuit\n- `&`, `|`: luôn tính cả hai vế"
   },
   {
    "term": "Escape sequence",
-   "def": "Chuỗi ký tự bắt đầu bằng \\ để biểu diễn ký tự điều khiển/đặc biệt, vd \\n, \\t, \\\", \\\\."
+   "def": "Chuỗi ký tự bắt đầu bằng `\\` để biểu diễn ký tự điều khiển/đặc biệt.\n- Vd `\\n`, `\\t`, `\\\"`, `\\\\`"
   },
   {
    "term": "Scope",
@@ -142,47 +862,64 @@
    "def": "Độ ưu tiên toán tử: quyết định thứ tự thực hiện khi không có ngoặc đơn."
   },
   {
+   "term": "Fall-through",
+   "def": "`switch` chạy tiếp xuống case kế tiếp khi case hiện tại không có `break`."
+  },
+  {
    "term": "break / continue",
-   "def": "break thoát switch hoặc vòng lặp; continue bỏ qua phần còn lại của lần lặp hiện tại để sang lần kế tiếp; cả hai có thể dùng với nhãn."
+   "def": "Hai lệnh nhảy trong vòng lặp:\n- `break`: thoát `switch` hoặc vòng lặp\n- `continue`: bỏ qua phần còn lại của lần lặp hiện tại để sang lần kế tiếp\n- Cả hai có thể dùng với nhãn"
   },
   {
    "term": "do...while",
-   "def": "Vòng lặp kiểm tra điều kiện sau mỗi lần lặp nên chạy ít nhất 1 lần (while có thể chạy 0 lần)."
+   "def": "Vòng lặp kiểm tra điều kiện sau mỗi lần lặp nên chạy ít nhất 1 lần.\n- `while` có thể chạy 0 lần"
   },
   {
    "term": "Array",
-   "def": "Tập hữu hạn các phần tử cùng kiểu, chỉ số từ 0, có thuộc tính length."
+   "def": "Tập hữu hạn các phần tử cùng kiểu.\n- Chỉ số từ 0, có thuộc tính `length`\n- Kích thước cố định\n- Là object trên heap"
+  },
+  {
+   "term": "Jagged array",
+   "def": "Mảng 2 chiều có các hàng độ dài khác nhau, vì `int[][]` thực chất là mảng của các mảng."
+  },
+  {
+   "term": "ArrayIndexOutOfBoundsException",
+   "def": "Exception lúc chạy khi truy cập chỉ số âm hoặc `>= length`."
   }
  ],
  "examTips": [
-  "Ép kiểu: mở rộng tự động (byte -> short -> int -> long -> float -> double); thu hẹp (double -> long, int -> short, char -> short...) phải cast; float f = 12.35; là lỗi vì 12.35 là double.",
-  "Literal: 032 là bát phân = 26; 0x1A = 26; số thực không hậu tố là double; hậu tố L cho long, f cho float.",
-  "Biến local phải khởi tạo trước khi dùng (nếu không là lỗi biên dịch); mảng có giá trị mặc định (0, 0.0, false, \\u0000) và chỉ số bắt đầu từ 0.",
-  "while có thể chạy 0 lần, do...while chạy ít nhất 1 lần; switch thiếu break sẽ chạy xuyên (fall-through) sang case kế tiếp.",
-  "continue outer / break outer: nhảy theo nhãn của vòng lặp ngoài; hãy tự trace từng bước khi gặp bài myMethod trong slide."
+  "Ép kiểu:\n- Mở rộng tự động: `byte` → `short` → `int` → `long` → `float` → `double`, `char` → `int`\n- Thu hẹp phải cast: `double` → `long`, `int` → `short`, `char` → `short`...\n- `float f = 12.35;` là lỗi vì `12.35` là `double`",
+  "Literal:\n- `032` là bát phân = 26; `0x1A` = 26\n- Số thực không hậu tố là `double`\n- Hậu tố `L` cho `long`, `f` cho `float`\n- `long x = 3000000000;` lỗi vì thiếu `L`",
+  "Khởi tạo:\n- Biến local phải khởi tạo trước khi dùng (nếu không là lỗi biên dịch)\n- Mảng có giá trị mặc định (`0`, `0.0`, `false`, `'\\u0000'`, `null`)\n- Chỉ số mảng bắt đầu từ 0",
+  "Numeric promotion:\n- `short s = 1; s += 1;` hợp lệ (cast ngầm) nhưng `s = s + 1;` lỗi\n- `byte + byte` cho ra `int`",
+  "Bẫy số học:\n- `7 / 2` = 3, `-7 / 2` = -3, `-7 % 3` = -1\n- `5 / 0` ném `ArithmeticException` còn `5.0 / 0` = `Infinity`\n- `Integer.MAX_VALUE + 1` = `Integer.MIN_VALUE`",
+  "Tăng/giảm và logic:\n- `x++` trả giá trị cũ, `++x` trả giá trị mới\n- `i = i++` không đổi `i`\n- `&&` short-circuit, `&` tính cả hai vế",
+  "String:\n- So sánh bằng `equals()`; `==` so sánh tham chiếu\n- `1 + 2 + \"3\"` = `\"33\"` còn `\"1\" + 2 + 3` = `\"123\"`",
+  "Điều khiển:\n- `while` có thể chạy 0 lần, `do...while` chạy ít nhất 1 lần\n- `switch` thiếu `break` sẽ chạy xuyên (fall-through) sang case kế tiếp\n- `switch` không nhận `long`/`double`/`boolean`",
+  "`continue outer` / `break outer`: nhảy theo nhãn của vòng lặp ngoài.\n- Hãy kẻ bảng trace i, j, sum khi gặp bài `myMethod` trong slide (kết quả 8)",
+  "Mảng:\n- `int[] b = a;` chỉ copy tham chiếu\n- `int[][]` là mảng của mảng; `new int[3][]` tạo 3 hàng `null`"
  ],
  "quiz": [
   {
    "q": "Identifier nào sau đây hợp lệ trong Java?",
    "options": [
-    "2ndPlayer",
-    "my$var",
-    "class",
-    "my-var"
+    "`2ndPlayer`",
+    "`my$var`",
+    "`class`",
+    "`my-var`"
    ],
    "answer": 1,
-   "explain": "Identifier có thể chứa chữ, số, '$', '_' và không bắt đầu bằng số, không trùng keyword. 2ndPlayer bắt đầu bằng số, class là keyword, my-var chứa dấu '-'."
+   "explain": "Identifier có thể chứa chữ, số, `$`, `_`; không bắt đầu bằng số, không trùng keyword.\n- `2ndPlayer` sai: bắt đầu bằng số\n- `class` sai: là keyword\n- `my-var` sai: chứa dấu `-` (toán tử trừ)"
   },
   {
    "q": "Theo quy ước đặt tên trong slide, tên nào phù hợp cho một hằng số (constant)?",
    "options": [
-    "maxValue",
-    "MaxValue",
-    "MAX_VALUE",
-    "max-value"
+    "`maxValue`",
+    "`MaxValue`",
+    "`MAX_VALUE`",
+    "`max-value`"
    ],
    "answer": 2,
-   "explain": "Constants: toàn bộ chữ hoa, ví dụ THE_EXAMPLE. maxValue là kiểu method/field, MaxValue là kiểu class."
+   "explain": "Constants: toàn bộ chữ hoa nối bằng `_`, ví dụ `THE_EXAMPLE`.\n- `maxValue` là kiểu method/field\n- `MaxValue` là kiểu class\n- `max-value` không phải identifier hợp lệ"
   },
   {
    "q": "Phát biểu nào về kiểu boolean trong Java là ĐÚNG?",
@@ -193,84 +930,370 @@
     "boolean chiếm 4 byte và nhận giá trị 0 hoặc 1"
    ],
    "answer": 0,
-   "explain": "Slide: An int value can not be used for a boolean value; boolean variable is initially created with false value."
+   "explain": "Slide: An int value can not be used for a boolean value; boolean variable is initially created with false value.\n- Java không quy đổi 0/khác 0 sang `boolean` như C\n- Mặc định là `false`, không phải `true`\n- JVM không quy định kích thước `boolean` là 4 byte"
   },
   {
-   "q": "Đoạn code sau in ra gì?\n\nlong p = (long) 12345.56;\nSystem.out.println(p);",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nlong p = (long) 12345.56;\nSystem.out.println(p);\n```",
    "options": [
-    "12346",
-    "12345.56",
+    "`12346`",
+    "`12345.56`",
     "Lỗi biên dịch",
-    "12345"
+    "`12345`"
    ],
    "answer": 3,
-   "explain": "Ép tường minh double sang long cắt phần thập phân (không làm tròn), nên p == 12345."
+   "explain": "Ép tường minh `double` sang `long` cắt phần thập phân (không làm tròn), nên `p == 12345`.\n- `12346` sai: cast không làm tròn\n- Có cast nên không lỗi biên dịch"
   },
   {
    "q": "Dòng nào sau đây gây lỗi biên dịch?",
    "options": [
-    "long g = 100;",
-    "float f = 12.35;",
-    "char c = 't'; int j = c;",
-    "double d = 5;"
+    "`long g = 100;`",
+    "`float f = 12.35;`",
+    "`char c = 't'; int j = c;`",
+    "`double d = 5;`"
    ],
    "answer": 1,
-   "explain": "12.35 là literal double (không hậu tố), gán cho float cần cast hoặc viết 12.35f. Các dòng còn lại là ép kiểu mở rộng tự động."
+   "explain": "`12.35` là literal `double` (không hậu tố), gán cho `float` cần cast hoặc viết `12.35f`.\n- Các dòng còn lại là ép kiểu mở rộng tự động:\n  - `int` → `long`\n  - `char` → `int`\n  - `int` → `double`"
   },
   {
-   "q": "Giá trị in ra của đoạn code sau là gì?\n\nint x = 032 + 0x1A;\nSystem.out.println(x);",
+   "q": "Giá trị in ra của đoạn code sau là gì?\n\n```java\nint x = 032 + 0x1A;\nSystem.out.println(x);\n```",
    "options": [
-    "52",
-    "58",
-    "26",
+    "`52`",
+    "`58`",
+    "`26`",
     "Lỗi biên dịch"
    ],
    "answer": 0,
-   "explain": "032 là bát phân = 3*8+2 = 26; 0x1A là hex = 26. Tổng = 52."
+   "explain": "Tổng = 52.\n- `032` là bát phân = $3 \\cdot 8 + 2 = 26$\n- `0x1A` là hex = $16 + 10 = 26$\n- Đáp án 58 là bẫy nếu đọc `032` thành 32"
   },
   {
-   "q": "Đoạn code sau in ra gì?\n\nint x = 2;\ndo {\n    x++;\n    System.out.println(x);\n} while (x < 2);",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint x = 2;\ndo {\n    x++;\n    System.out.println(x);\n} while (x < 2);\n```",
    "options": [
     "Không in gì",
-    "2",
-    "3",
+    "`2`",
+    "`3`",
     "Lặp vô hạn"
    ],
    "answer": 2,
-   "explain": "do...while chạy thân vòng lặp ít nhất 1 lần: x tăng thành 3 và in 3, sau đó điều kiện x < 2 sai nên dừng."
+   "explain": "do...while chạy thân vòng lặp ít nhất 1 lần.\n- x tăng thành 3 và in 3\n- Sau đó điều kiện x < 2 sai nên dừng"
   },
   {
-   "q": "Hàm sau trả về giá trị nào khi gọi myMethod(5)?\n\npublic int myMethod(int x) {\n    int sum = 0;\n    outer: for (int i = 0; i < x; i++) {\n        inner: for (int j = i; j < x; j++) {\n            sum++;\n            if (j == 1) continue;\n            if (j == 2) continue outer;\n            if (i == 3) break;\n            if (j == 4) break outer;\n        }\n    }\n    return sum;\n}",
+   "q": "Hàm sau trả về giá trị nào khi gọi myMethod(5)?\n\n```java\npublic int myMethod(int x) {\n    int sum = 0;\n    outer: for (int i = 0; i < x; i++) {\n        inner: for (int j = i; j < x; j++) {\n            sum++;\n            if (j == 1) continue;\n            if (j == 2) continue outer;\n            if (i == 3) break;\n            if (j == 4) break outer;\n        }\n    }\n    return sum;\n}\n```",
    "options": [
-    "5",
-    "6",
-    "7",
-    "8"
+    "`5`",
+    "`6`",
+    "`7`",
+    "`8`"
    ],
    "answer": 3,
-   "explain": "i=0: j=0,1,2 (sum=3, j==2 continue outer). i=1: j=1,2 (sum=5). i=2: j=2 (sum=6). i=3: j=3 sum=7 rồi break (i==3). i=4: j=4 sum=8 rồi break outer. Kết quả 8."
+   "explain": "Kết quả 8. Trace:\n- i=0: j=0,1,2 (sum=3); j==2 thì `continue outer`\n- i=1: j=1,2 (sum=5)\n- i=2: j=2 (sum=6)\n- i=3: j=3 sum=7 rồi `break` (i==3)\n- i=4: j=4 sum=8 rồi `break outer`"
   },
   {
-   "q": "Đoạn code sau in ra gì?\n\nint[] a = new int[5];\nSystem.out.println(a[0] + \" \" + a.length);",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint[] a = new int[5];\nSystem.out.println(a[0] + \" \" + a.length);\n```",
    "options": [
-    "5 0",
-    "0 4",
-    "0 5",
+    "`5 0`",
+    "`0 4`",
+    "`0 5`",
     "Lỗi biên dịch"
    ],
    "answer": 2,
-   "explain": "Mảng int mới tạo có phần tử mặc định 0; a.length là 5 (chỉ số từ 0 đến 4)."
+   "explain": "In `0 5`.\n- Mảng `int` mới tạo có phần tử mặc định 0\n- `a.length` là 5 (chỉ số từ 0 đến 4)"
   },
   {
-   "q": "Đoạn code sau in ra gì?\n\nint n = 1;\nswitch (n) {\n    case 1: System.out.print(\"A\");\n    case 2: System.out.print(\"B\"); break;\n    default: System.out.print(\"C\");\n}",
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint n = 1;\nswitch (n) {\n    case 1: System.out.print(\"A\");\n    case 2: System.out.print(\"B\"); break;\n    default: System.out.print(\"C\");\n}\n```",
    "options": [
-    "AB",
-    "A",
-    "ABC",
-    "B"
+    "`AB`",
+    "`A`",
+    "`ABC`",
+    "`B`"
    ],
    "answer": 0,
-   "explain": "case 1 không có break nên chạy tiếp sang case 2 (in B) rồi gặp break. Kết quả AB."
+   "explain": "Kết quả `AB`.\n- `case 1` không có `break` nên chạy tiếp sang `case 2` (in B)\n- Rồi gặp `break` nên thoát"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nSystem.out.println(Integer.MAX_VALUE + 1);\n```",
+   "options": [
+    "`2147483648`",
+    "`-2147483648`",
+    "Ném `ArithmeticException`",
+    "Lỗi biên dịch"
+   ],
+   "answer": 1,
+   "explain": "Overflow số nguyên không báo lỗi mà quay vòng.\n- $2^{31}-1 + 1$ vượt phạm vi `int` nên thành $-2^{31}$ = -2147483648 (`Integer.MIN_VALUE`)\n- `2147483648` chỉ ra được nếu tính bằng `long` (vd `Integer.MAX_VALUE + 1L`)\n- Java không ném exception khi tràn số nguyên"
+  },
+  {
+   "q": "Dòng nào gây lỗi biên dịch?\n\n```java\nshort s = 1;          // (1)\ns += 1;               // (2)\ns = s + 1;            // (3)\ns = (short)(s + 1);   // (4)\n```",
+   "options": [
+    "(1)",
+    "(2)",
+    "(4)",
+    "(3)"
+   ],
+   "answer": 3,
+   "explain": "`s + 1` có kiểu `int` (numeric promotion) nên gán cho `short` cần cast → (3) lỗi.\n- (1) hợp lệ: `1` là hằng nằm trong phạm vi `short`\n- (2) hợp lệ: compound assignment có cast ngầm: `s = (short)(s + 1)`\n- (4) hợp lệ: đã cast tường minh"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nSystem.out.println(7 / 2 + \" \" + 7 / 2.0 + \" \" + -7 / 2 + \" \" + -7 % 3);\n```",
+   "options": [
+    "`3 3.5 -3 -1`",
+    "`3.5 3.5 -3.5 -1`",
+    "`3 3.5 -4 2`",
+    "`3 3 -3 -1`"
+   ],
+   "answer": 0,
+   "explain": "`/` và `%` ưu tiên cao hơn `+` nên được tính trước, sau đó nối chuỗi từ trái sang phải:\n- `7 / 2` = 3 (chia nguyên)\n- `7 / 2.0` = 3.5\n- `-7 / 2` = -3 (làm tròn về 0, không phải -4)\n- `-7 % 3` = -1 (dấu theo số bị chia, không phải 2 như toán học)"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint i = 5;\nint j = i++ + ++i;\nSystem.out.println(i + \" \" + j);\n```",
+   "options": [
+    "`7 11`",
+    "`7 12`",
+    "`6 11`",
+    "`7 13`"
+   ],
+   "answer": 1,
+   "explain": "Toán hạng tính từ trái sang phải:\n- `i++` trả 5 rồi `i` thành 6\n- `++i` tăng `i` thành 7 rồi trả 7\n- `j` = 5 + 7 = 12, `i` = 7\n- Đáp án `7 11` là bẫy nếu nghĩ `++i` dùng giá trị 6"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\nint x = 0;\nif (x != 0 && 10 / x > 1) System.out.print(\"A\");\nelse System.out.print(\"B\");\nif (x != 0 & 10 / x > 1) System.out.print(\"C\");\nelse System.out.print(\"D\");\n```",
+   "options": [
+    "In `BD`",
+    "In `BC`",
+    "Ném `ArithmeticException` ngay, không in gì",
+    "In `B` rồi ném `ArithmeticException`"
+   ],
+   "answer": 3,
+   "explain": "In `B` rồi ném exception:\n- Lệnh `if` đầu: `&&` short-circuit, `x != 0` sai nên không tính `10 / x` → in `B`\n- Lệnh `if` thứ hai: `&` luôn tính cả hai vế nên tính `10 / 0`\n  - → `ArithmeticException: / by zero` trước khi kịp in C hay D"
+  },
+  {
+   "q": "Đoạn code sau in ra gì (3 dòng)?\n\n```java\nchar c = 'A';\nSystem.out.println(c + 1);\nSystem.out.println((char) (c + 1));\nSystem.out.println(\"\" + c + 1);\n```",
+   "options": [
+    "`B`, `B`, `A1`",
+    "`66`, `B`, `A1`",
+    "`66`, `66`, `B`",
+    "`A1`, `B`, `66`"
+   ],
+   "answer": 1,
+   "explain": "Từng dòng:\n- `c + 1`: `char` được nâng lên `int` → 65 + 1 = 66\n- `(char)(c + 1)`: ép 66 về ký tự `B`\n- `\"\" + c + 1`: bắt đầu bằng String nên nối chuỗi trái sang phải → `\"A\"` rồi `\"A1\"`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nSystem.out.println(1 + 2 + \"3\" + 4 + 5);\n```",
+   "options": [
+    "`15`",
+    "`12345`",
+    "`339`",
+    "`3345`"
+   ],
+   "answer": 3,
+   "explain": "Tính trái sang phải:\n- `1 + 2` = 3 (cộng số)\n- `3 + \"3\"` = `\"33\"` (từ đây là nối chuỗi)\n- `\"33\" + 4` = `\"334\"`\n- `\"334\" + 5` = `\"3345\"`\n- `339` sai vì sau khi đã là String thì 4 và 5 không được cộng với nhau"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nString a = \"java\";\nString b = \"java\";\nString c = new String(\"java\");\nSystem.out.println((a == b) + \" \" + (a == c) + \" \" + a.equals(c));\n```",
+   "options": [
+    "`true true true`",
+    "`false false true`",
+    "`true false true`",
+    "`true false false`"
+   ],
+   "answer": 2,
+   "explain": "In `true false true`:\n- `a` và `b` là cùng một literal nên trỏ cùng object trong String pool → `a == b` là `true`\n- `new String` tạo object mới → `a == c` là `false`\n- `equals` so nội dung → `true`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nSystem.out.println((byte) 200 + \" \" + (int) -3.99);\n```",
+   "options": [
+    "`-56 -3`",
+    "`200 -4`",
+    "`-56 -4`",
+    "Lỗi biên dịch"
+   ],
+   "answer": 0,
+   "explain": "Cast ưu tiên cao hơn `+`.\n- `(byte) 200` giữ 8 bit thấp: $200 - 256 = -56$\n- `(int) -3.99` cắt phần thập phân, làm tròn về 0 → -3 (không phải -4)\n- Có cast tường minh nên không lỗi biên dịch"
+  },
+  {
+   "q": "Khai báo nào gây lỗi biên dịch?",
+   "options": [
+    "`byte b = 100;`",
+    "`long l = 'a';`",
+    "`int i = 10; byte b2 = i;`",
+    "`char c = 65;`"
+   ],
+   "answer": 2,
+   "explain": "`i` là biến (không phải hằng) kiểu `int`, gán cho `byte` là narrowing nên phải cast.\n- `byte b = 100;` và `char c = 65;` hợp lệ: hằng `int` nằm trong phạm vi kiểu đích\n- `long l = 'a';` hợp lệ: widening `char` → `long`"
+  },
+  {
+   "q": "Trong các literal sau, khai báo nào gây lỗi biên dịch?",
+   "options": [
+    "`int x = 0b1010;`",
+    "`int y = 1_000_000;`",
+    "`long z = 3000000000L;`",
+    "`long big = 3000000000;`"
+   ],
+   "answer": 3,
+   "explain": "Literal không hậu tố có kiểu `int`:\n- `3000000000` vượt `Integer.MAX_VALUE` (2147483647) → lỗi integer number too large, dù vế trái là `long`\n- Thêm `L` thì hợp lệ\n- `0b1010` (nhị phân) và `1_000_000` (dấu gạch dưới) hợp lệ từ Java 7"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint[] a = {1, 2, 3};\nint[] b = a;\nb[0] = 9;\na = new int[]{4, 5};\nSystem.out.println(b[0] + \" \" + b.length + \" \" + a.length);\n```",
+   "options": [
+    "`9 3 2`",
+    "`4 2 2`",
+    "`1 3 2`",
+    "`9 2 2`"
+   ],
+   "answer": 0,
+   "explain": "In `9 3 2`:\n- `b = a` copy tham chiếu: cả hai cùng trỏ mảng {1, 2, 3}\n- `b[0] = 9` sửa mảng đó thành {9, 2, 3}\n- `a` trỏ sang mảng mới {4, 5}, còn `b` vẫn trỏ mảng cũ\n- → `b[0]` = 9, `b.length` = 3, `a.length` = 2"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\nint[] a = new int[3];\nfor (int i = 0; i <= a.length; i++) a[i] = i;\nSystem.out.println(\"done\");\n```",
+   "options": [
+    "In `done`",
+    "Ném `ArrayIndexOutOfBoundsException`, không in `done`",
+    "Lỗi biên dịch",
+    "In `done` rồi mới ném exception"
+   ],
+   "answer": 1,
+   "explain": "Ném `ArrayIndexOutOfBoundsException`, không in `done`:\n- Vòng lặp chạy i = 0, 1, 2, 3\n- Khi i = 3, `a[3]` vượt chỉ số cuối (2) → exception lúc chạy, dừng trước lệnh in\n- Compiler không kiểm tra chỉ số nên không có lỗi biên dịch"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint[][] m = new int[3][];\nm[0] = new int[2];\nm[1] = new int[]{1, 2, 3, 4};\nSystem.out.println(m.length + \" \" + m[1].length + \" \" + m[2]);\n```",
+   "options": [
+    "`3 4 0`",
+    "`3 4 null`",
+    "Ném `NullPointerException`",
+    "`2 4 null`"
+   ],
+   "answer": 1,
+   "explain": "In `3 4 null`:\n- `new int[3][]` tạo mảng ngoài 3 phần tử, mỗi phần tử là tham chiếu `null`\n- `m.length` = 3, `m[1].length` = 4\n- `m[2]` chưa gán nên là `null`; nối `null` vào String in ra chữ `null`\n  - Không ném exception vì không truy cập `m[2][...]`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint n = 5;\nswitch (n) {\n    default: System.out.print(\"D\");\n    case 1:  System.out.print(\"1\");\n    case 2:  System.out.print(\"2\"); break;\n    case 3:  System.out.print(\"3\");\n}\n```",
+   "options": [
+    "`D`",
+    "`D123`",
+    "`D12`",
+    "`12`"
+   ],
+   "answer": 2,
+   "explain": "In `D12`:\n- Không case nào khớp 5 nên nhảy tới `default` (dù nằm đầu), in `D`\n- `default` không có `break` nên fall-through: in `1`, in `2`\n- Gặp `break` thì thoát; `case 3` không chạy"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint count = 0;\nfor (int i = 10; i > 0; i -= 3) count++;\nSystem.out.println(count);\n```",
+   "options": [
+    "`3`",
+    "`10`",
+    "`4`",
+    "Lặp vô hạn"
+   ],
+   "answer": 2,
+   "explain": "count = 4:\n- i lần lượt là 10, 7, 4, 1 (đều > 0) → 4 lần lặp\n- Sau đó i = -2, điều kiện sai nên dừng"
+  },
+  {
+   "q": "Đoạn code sau cho kết quả gì?\n\n```java\nint i = 0;\nwhile (i < 3);\n{\n    i++;\n}\nSystem.out.println(i);\n```",
+   "options": [
+    "In `3`",
+    "In `0`",
+    "Lỗi biên dịch",
+    "Lặp vô hạn, không in gì"
+   ],
+   "answer": 3,
+   "explain": "Lặp vô hạn:\n- Dấu `;` ngay sau `while (i < 3)` là thân vòng lặp rỗng\n- `i` không bao giờ thay đổi nên `i < 3` luôn đúng\n- Khối `{ i++; }` nằm ngoài vòng lặp và không bao giờ tới được\n- Không lỗi biên dịch vì điều kiện không phải hằng"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nboolean b = false;\nif (b = true) System.out.print(\"X\");\nelse System.out.print(\"Y\");\n```",
+   "options": [
+    "`Y`",
+    "`X`",
+    "Lỗi biên dịch",
+    "`XY`"
+   ],
+   "answer": 1,
+   "explain": "In `X`:\n- `b = true` là phép gán (không phải so sánh), giá trị của biểu thức là `true` → vào nhánh `if`\n- Biên dịch được vì biểu thức có kiểu `boolean`\n- Nếu `b` là `int` thì `if (b = 1)` mới lỗi biên dịch"
+  },
+  {
+   "q": "Đoạn code sau (trong `main`) cho kết quả gì?\n\n```java\nint x;\nint n = 3;\nif (n > 0) x = 1;\nSystem.out.println(x);\n```",
+   "options": [
+    "In `1`",
+    "In `0`",
+    "Lỗi biên dịch: `x` might not have been initialized",
+    "Ném exception lúc chạy"
+   ],
+   "answer": 2,
+   "explain": "Lỗi biên dịch:\n- Compiler không biết giá trị của `n` (không phải hằng) nên coi nhánh `n > 0` sai là có thể xảy ra\n- Khi đó `x` chưa được gán; biến local không có giá trị mặc định\n- Nếu thêm `else x = 0;` thì hợp lệ"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint count = 0;\nouter:\nfor (int i = 0; i < 3; i++) {\n    for (int j = 0; j < 3; j++) {\n        if (j == i) continue outer;\n        count++;\n    }\n}\nSystem.out.println(count);\n```",
+   "options": [
+    "`0`",
+    "`6`",
+    "`2`",
+    "`3`"
+   ],
+   "answer": 3,
+   "explain": "Kết quả 3 (đếm các cặp j < i). Trace:\n- i = 0: j = 0 bằng i → `continue outer` ngay, count = 0\n- i = 1: j = 0 → count = 1; j = 1 → `continue outer`\n- i = 2: j = 0 → 2; j = 1 → 3; j = 2 → `continue outer`"
+  },
+  {
+   "q": "Đoạn code sau (trong `main`) cho kết quả gì?\n\n```java\nint x = 1;\n{\n    int x = 2;\n    System.out.println(x);\n}\n```",
+   "options": [
+    "In `2`",
+    "In `1`",
+    "In `1` rồi `2`",
+    "Lỗi biên dịch"
+   ],
+   "answer": 3,
+   "explain": "Lỗi biên dịch: variable x is already defined.\n- Khác C/C++, Java không cho khai báo lại biến local `x` trong khối lồng\n- Vì `x` bên ngoài vẫn còn trong scope"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\ndouble d = 10 / 4;\nSystem.out.println(d);\n```",
+   "options": [
+    "`2.5`",
+    "`2`",
+    "`2.0`",
+    "Lỗi biên dịch"
+   ],
+   "answer": 2,
+   "explain": "In `2.0`:\n- `10 / 4` là chia hai `int` → 2 (bỏ phần thập phân)\n- Sau đó mới widening sang `double` → 2.0\n- Muốn 2.5 phải viết `10 / 4.0` hoặc `(double) 10 / 4`\n- In `double` luôn có phần `.0` nên không phải `2`"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nSystem.out.println(5.0 / 0 + \" \" + 0.0 / 0);\n```",
+   "options": [
+    "`Infinity NaN`",
+    "Ném `ArithmeticException`",
+    "`0.0 0.0`",
+    "`Infinity Infinity`"
+   ],
+   "answer": 0,
+   "explain": "Chia số thực cho 0 không ném exception (chỉ số nguyên mới ném):\n- `5.0 / 0` = `Infinity`\n- `0.0 / 0` = `NaN` (không xác định)"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint i = 1;\ni = i++;\ni = i++;\nSystem.out.println(i);\n```",
+   "options": [
+    "`1`",
+    "`2`",
+    "`0`",
+    "`3`"
+   ],
+   "answer": 0,
+   "explain": "Vẫn là 1. Mỗi lệnh `i = i++`:\n- Vế phải trả giá trị cũ (1)\n- `i` tạm tăng lên 2\n- Rồi phép gán ghi đè `i` bằng 1"
+  },
+  {
+   "q": "Sau khai báo `int a[], b;` thì phát biểu nào đúng?",
+   "options": [
+    "`a` và `b` đều là mảng `int[]`",
+    "`a` là mảng `int[]`, `b` là biến `int`",
+    "Lỗi biên dịch",
+    "`a` là `int`, `b` là `int[]`"
+   ],
+   "answer": 1,
+   "explain": "Khi `[]` đặt sau tên biến, nó chỉ áp dụng cho biến đó.\n- Muốn cả hai là mảng thì viết `int[] a, b;`\n- Vì dễ nhầm nên nên đặt `[]` sau kiểu"
+  },
+  {
+   "q": "Đoạn code sau in ra gì?\n\n```java\nint x = 10;\nx *= 2.5;\nx += 0.9;\nSystem.out.println(x);\n```",
+   "options": [
+    "`25`",
+    "`25.9`",
+    "`26`",
+    "Lỗi biên dịch"
+   ],
+   "answer": 0,
+   "explain": "In `25`. Compound assignment có cast ngầm:\n- `x *= 2.5` → `x = (int)(10 * 2.5)` = `(int) 25.0` = 25\n- `x += 0.9` → `x = (int)(25 + 0.9)` = `(int) 25.9` = 25 (cắt, không làm tròn)\n- Không lỗi biên dịch dù vế phải là `double`"
   }
  ]
 }
