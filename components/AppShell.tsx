@@ -28,6 +28,7 @@ function Sidebar({ open }: { open: boolean }) {
         <NavLink href="/quiz/" num="?" name="Quiz tổng hợp" active={is('/quiz')} />
         <NavLink href="/flashcards/" num="▭" name="Flashcards tất cả" active={is('/flashcards')} />
         <NavLink href="/wrong/" num="↺" name={'Ôn câu làm sai' + (wrongN ? ` (${wrongN})` : '')} active={is('/wrong')} />
+        <NavLink href="/git-sandbox/" num="$_" name="Git terminal sandbox" active={is('/git-sandbox')} />
       </div>
       {GROUPS.map((g) => (
         <div key={g.name}>

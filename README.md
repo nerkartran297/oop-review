@@ -30,3 +30,17 @@ Xem kiểu đầy đủ ở `lib/data.ts`.
 - Section vượt ngoài slide thêm hậu tố ` (mở rộng)` vào heading.
 
 `scripts/validate.mjs` kiểm tra JSON, đáp án quiz, cú pháp mermaid, KaTeX, code fence, dấu `$` lạc và độ dài dòng.
+
+## Git terminal sandbox (`/git-sandbox`)
+
+Git giả lập chạy hoàn toàn trên trình duyệt (không cần server), để luyện lệnh trên một repo Java mẫu.
+
+- `lib/gitsim/`: engine
+  - `repo.ts`: mô hình dữ liệu (commit, branch, index, working tree, remote origin), resolve ref, merge cây file
+  - `diff.ts`: diff theo dòng, unified diff, merge 3-way (diff3) sinh conflict markers
+  - `commands.ts`: lệnh shell và git, output giống git thật kèm gợi ý tiếng Việt
+  - `seed.ts`: trạng thái ban đầu (10 file, branch, tag, conflict cài sẵn giữa `main` và `feature/grades`)
+  - `missions.ts`: nhiệm vụ luyện tập tự chấm
+- `components/GitSandbox.tsx`: file explorer, editor, terminal, commit graph, nhiệm vụ
+- Trạng thái lưu trong localStorage (`git-sandbox-v1`), nút "Reset sandbox" để làm lại.
+- Test kịch bản engine: `npm run test:gitsim`

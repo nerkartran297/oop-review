@@ -20,6 +20,12 @@ function Summary({ d }: { d: Lecture }) {
 
   return (
     <div>
+      {d.id === '02-2' && (
+        <Link className="sbx-cta" href="/git-sandbox/">
+          <b>$_ Git terminal sandbox</b>
+          <span>Vọc tay bằng lệnh thật: add, commit, branch, merge, conflict, push bị reject… trên repo giả lập, không sợ hỏng.</span>
+        </Link>
+      )}
       {d.summary && (
         <div className="summary-box">
           <Fmt text={d.summary} />

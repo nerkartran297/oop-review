@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "npx serve out"
+    "start": "npx serve out",
+    "test:gitsim": "tsc --ignoreConfig lib/gitsim/selftest.ts --outDir .gitsim-test --module commonjs --target es2022 --skipLibCheck --esModuleInterop --lib es2022,dom --types node && node .gitsim-test/selftest.js"
   },
   "dependencies": {
     "highlight.js": "^11.12.0",
